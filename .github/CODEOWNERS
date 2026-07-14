@@ -1,0 +1,12 @@
+# Code ownership for review routing.
+# Until the team grows, the founding engineer owns everything. As squads form,
+# replace these with per-area teams (see docs/0013-rfcs.md).
+
+*                       @VamshiKrishnaMarri
+
+/apps/api/              @VamshiKrishnaMarri
+/apps/mobile/           @VamshiKrishnaMarri
+/packages/              @VamshiKrishnaMarri
+/docs/                  @VamshiKrishnaMarri
+/.github/               @VamshiKrishnaMarri
+/infra/                 @VamshiKrishnaMarri

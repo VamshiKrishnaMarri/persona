@@ -1,0 +1,11 @@
+{
+  "extends": ["expo/tsconfig.base", "@persona/tsconfig/react-native.json"],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "nativewind-env.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}

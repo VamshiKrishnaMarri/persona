@@ -1,0 +1,44 @@
+name: Bug report
+description: Something is not working as expected
+labels: ['type: bug', 'status: triage']
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for filing a bug. Please be specific and reproducible.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - mobile
+        - api
+        - packages
+        - infra
+        - docs
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, device/simulator, Node version, commit SHA.
+    validations:
+      required: false

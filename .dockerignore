@@ -1,0 +1,33 @@
+# Docker build-context ignore — repository root.
+#
+# The API image builds from the REPO ROOT (`turbo prune @persona/api --docker`
+# needs the whole workspace as context), and Docker only honours a `.dockerignore`
+# at the context root. So THIS file — not apps/api/.dockerignore — governs what
+# enters the build. It keeps .git, node_modules, and every .env out of the image
+# (build-context bloat + secret-leak surface). See ADR-backed review finding S8.
+
+# Dependencies & build outputs (reinstalled/rebuilt inside the image)
+**/node_modules
+**/dist
+**/build
+**/.turbo
+**/.expo
+**/coverage
+**/*.log
+
+# Secrets — must never enter the build context or an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Version control & local tooling (not needed to build)
+.git
+.gitignore
+.github
+.husky
+.vscode
+
+# Docs & scratch (not needed to build the API)
+docs
+*.md
+!README.md

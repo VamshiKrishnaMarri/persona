@@ -1,0 +1,181 @@
+// Persona database schema.
+//
+// Slice 1 (Auth + Users) implements the first five models of the long-term
+// design in docs/0004-database.md: User (expanded), Profile, BodyProfile,
+// Session, and Consent. The remaining entities (Wardrobe, Recommendation,
+// Memory, Context, …) land in their own slices, model-by-model, per the roadmap
+// (docs/0011-roadmap.md).
+//
+// Every model obeys the five mandatory conventions (docs/0004-database.md):
+//   • UUID v4 primary keys (@db.Uuid)
+//   • audit timestamps (createdAt / updatedAt)
+//   • soft delete (deletedAt; NULL = live)
+//   • explicit indexes on every filtered/joined column (incl. deletedAt + FKs)
+//   • snake_case physical names via @@map / @map
+//
+// Session and Consent were added by ADR 0005; the repository/adapter access
+// pattern is ADR 0006.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Account lifecycle state. `deleted` is set alongside `deletedAt` on erasure.
+enum UserStatus {
+  active
+  suspended
+  deleted
+
+  @@map("user_status")
+}
+
+/// Consentable capabilities. Each maps to an OS permission or data-use grant.
+enum ConsentScope {
+  camera
+  photos
+  location
+  calendar
+  analytics
+
+  @@map("consent_scope")
+}
+
+/// Where a consent decision was captured.
+enum ConsentSource {
+  onboarding
+  settings
+
+  @@map("consent_source")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Identity & account
+//   Users module owns User / Profile / BodyProfile / Consent
+//   Auth module owns Session
+// See docs/0006-backend.md and docs/0021-persona-domain-model.md.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A Persona account holder and the root of the person graph.
+///
+/// `passwordHash` is null for accounts created purely via a third-party identity
+/// (`authProviderId`); email/password accounts store an Argon2id hash (ADR 0007).
+model User {
+  id             String     @id @default(uuid()) @db.Uuid
+  email          String     @unique
+  passwordHash   String?    @map("password_hash")
+  authProviderId String?    @map("auth_provider_id")
+  status         UserStatus @default(active)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  profile     Profile?
+  bodyProfile BodyProfile?
+  sessions    Session[]
+  consents    Consent[]
+
+  @@index([deletedAt])
+  @@map("users")
+}
+
+/// Identity and preference facts captured at onboarding and refined over time.
+/// Stated preferences — distinct from derived Style DNA, which the Memory module
+/// owns (docs/0021-persona-domain-model.md).
+model Profile {
+  id          String  @id @default(uuid()) @db.Uuid
+  userId      String  @unique @map("user_id") @db.Uuid
+  displayName String? @map("display_name")
+  locale      String  @default("en")
+  timezone    String  @default("UTC")
+  /// JSON: fabrics avoided, colors never worn, comfort constraints.
+  preferences Json    @default("{}")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([deletedAt])
+  @@map("profiles")
+}
+
+/// Physical attributes relevant to fit and comfort. Sensitive; subject to
+/// erasure and captured only under explicit consent.
+model BodyProfile {
+  id             String @id @default(uuid()) @db.Uuid
+  userId         String @unique @map("user_id") @db.Uuid
+  heightCm       Int?   @map("height_cm")
+  /// JSON: sizes per garment category.
+  sizes          Json   @default("{}")
+  /// JSON: fit preferences (loose/fitted, etc.).
+  fitPreferences Json   @default("{}") @map("fit_preferences")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([deletedAt])
+  @@map("body_profiles")
+}
+
+/// Server-side session backing short-lived access tokens with refresh and
+/// revocation (ADR 0005). Owned by the Auth module. Stores only a hash of the
+/// opaque refresh token, never the token itself (ADR 0007).
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  userAgent        String?   @map("user_agent")
+  ip               String?
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  lastUsedAt       DateTime? @map("last_used_at")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([deletedAt])
+  @@map("sessions")
+}
+
+/// Append-mostly ledger of consent grants/revocations, honored across the app
+/// (docs/0010-security.md, ADR 0005). Owned by the Users module. The current
+/// state of a scope is its latest row; history is preserved for audit.
+model Consent {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  scope     ConsentScope
+  granted   Boolean
+  grantedAt DateTime      @default(now()) @map("granted_at")
+  revokedAt DateTime?     @map("revoked_at")
+  source    ConsentSource
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([scope])
+  @@index([deletedAt])
+  @@map("consents")
+}

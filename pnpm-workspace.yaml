@@ -1,0 +1,5 @@
+# pnpm workspace definition.
+# Apps are deployable units; packages are shared, internal libraries.
+packages:
+  - 'apps/*'
+  - 'packages/*'

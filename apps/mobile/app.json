@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Persona",
+    "slug": "persona",
+    "scheme": "persona",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "platforms": ["ios", "android"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.persona.app"
+    },
+    "android": {
+      "package": "com.persona.app"
+    },
+    "plugins": []
+  }
+}

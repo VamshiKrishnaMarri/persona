@@ -1,0 +1,45 @@
+# Local development infrastructure for Persona.
+#
+#   docker compose -f infra/docker-compose.yml up -d
+#
+# Starts the stateful dependencies the API talks to. Application processes
+# (API, mobile) run on the host via `pnpm dev` for fast iteration — only the
+# backing services are containerized here. Production uses Neon (Postgres) and
+# a managed Redis (see docs/0012-development.md).
+name: persona-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: persona-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: persona
+      POSTGRES_PASSWORD: persona
+      POSTGRES_DB: persona
+    ports:
+      - '5432:5432'
+    volumes:
+      - persona-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U persona -d persona']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: persona-redis
+    restart: unless-stopped
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  persona-postgres-data:
+    driver: local

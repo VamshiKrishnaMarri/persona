@@ -1,0 +1,5 @@
+{
+  "extends": "@persona/tsconfig/library.json",
+  "include": ["src"],
+  "exclude": ["dist", "node_modules"]
+}

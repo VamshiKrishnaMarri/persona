@@ -1,0 +1,38 @@
+name: Feature / task
+description: Propose a unit of product or engineering work
+labels: ['type: feature', 'status: triage']
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - mobile
+        - api
+        - packages
+        - infra
+        - docs
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What user or engineering problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Sketch the approach. Significant/irreversible decisions need an RFC (see docs/0013-rfcs.md).
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Out of scope
+      description: What this explicitly does not include.
+    validations:
+      required: false

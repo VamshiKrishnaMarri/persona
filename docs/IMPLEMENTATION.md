@@ -1,0 +1,170 @@
+# Implementation Log
+
+A living, review-oriented record of **what has actually been built**, file by file,
+so each change can be tracked and reviewed. It complements — does not replace —
+the design docs (`0001`–`0013`) and the sprint plan
+([`0011-roadmap.md`](0011-roadmap.md), which is authoritative for _when_ things ship).
+
+- **What this is:** ground truth of the code as it exists today.
+- **How to use it:** review each row, tick the box, note issues. `Status` reflects
+  reality, not intent.
+- **Legend:** ✅ done & verified · 🟡 stub/seam (intentionally empty) · ⬜ not started.
+
+---
+
+## Current state
+
+| Gate                    | Result                                     | Command                      |
+| ----------------------- | ------------------------------------------ | ---------------------------- |
+| Typecheck               | ✅ pass (9/9)                              | `pnpm typecheck`             |
+| Lint (strict, no `any`) | ✅ pass (9/9)                              | `pnpm lint`                  |
+| Build (all workspaces)  | ✅ pass                                    | `pnpm build`                 |
+| Tests                   | ✅ pass (11 specs / 3 suites)              | `pnpm test`                  |
+| Boot + `/api/health`    | ✅ verified (boots without Postgres/Redis) | `node apps/api/dist/main.js` |
+
+**Milestone:** M1 complete; **Sprint 2 (Auth + Users) — Slice 1 in progress**.
+**Git:** not yet committed.
+
+---
+
+## Sprint 2 — Slice 1: Auth + Users
+
+Roadmap-aligned first vertical slice (see decisions in
+[ADR 0004–0007](adr/)). Everything is behind an interface (repository ports over
+Prisma, `CachePort` over Redis, `StoragePort` over R2, `IPasswordHasher`), Prisma
+connects lazily, and services are unit-testable with in-memory fakes.
+
+### Data model (Slice-1 subset of the 14-entity design)
+
+| File                                                               | What                                                                                              | Status                    |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------- |
+| [`schema.prisma`](../apps/api/prisma/schema.prisma)                | `User` (expanded), `Profile`, `BodyProfile`, `Session`, `Consent` + 3 enums, convention-compliant | ✅                        |
+| [`migrations/…_slice1_auth_users`](../apps/api/prisma/migrations/) | Generated migration SQL (apply once a DB is reachable)                                            | 🟡 generated, not applied |
+
+### Shared infrastructure (behind interfaces)
+
+| Concern   | Port          | Adapter / notes                                                                 | Status |
+| --------- | ------------- | ------------------------------------------------------------------------------- | ------ |
+| Logging   | —             | `nestjs-pino`, correlation IDs (`x-request-id`), redaction                      | ✅     |
+| Errors    | —             | Global `AllExceptionsFilter` → `{error:{code,message,details,requestId}}`       | ✅     |
+| Cache     | `CachePort`   | `RedisCacheAdapter` (ioredis, lazy, fail-open)                                  | ✅     |
+| Storage   | `StoragePort` | `R2StorageAdapter` (S3 presigned URLs)                                          | ✅     |
+| Config    | —             | Env schema extended (JWT, R2, LOG_LEVEL); fail-fast                             | ✅     |
+| Hardening | —             | `helmet`, `@nestjs/throttler` (100/60s), URI versioning, Swagger at `/api/docs` | ✅     |
+
+### Auth module
+
+| File                                                                    | Responsibility                                                                                                        | Status |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------ |
+| [`token/`](../apps/api/src/modules/auth/token/)                         | `TokenService` (JWT access + opaque refresh + SHA-256 hash), `JwtAuthGuard`, `@CurrentUser`, global `AuthTokenModule` | ✅     |
+| [`domain/`](../apps/api/src/modules/auth/domain/)                       | `SessionRepository` + `PasswordHasher` ports                                                                          | ✅     |
+| [`infra/`](../apps/api/src/modules/auth/infra/)                         | Prisma session adapter, Argon2id hasher, in-memory fakes                                                              | ✅     |
+| [`auth.service.ts`](../apps/api/src/modules/auth/auth.service.ts)       | register / login / refresh (rotating) / logout (revoke)                                                               | ✅     |
+| [`auth.controller.ts`](../apps/api/src/modules/auth/auth.controller.ts) | `POST /api/v1/auth/{register,login,refresh,logout}`, `GET /auth/me`                                                   | ✅     |
+
+### Users module
+
+| File                                                                       | Responsibility                                                              | Status |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------ |
+| [`domain/`](../apps/api/src/modules/users/domain/)                         | `UserRepository`, `ProfileRepository`, `ConsentRepository` ports + entities | ✅     |
+| [`infra/`](../apps/api/src/modules/users/infra/)                           | Prisma adapters (soft-delete filter, error mapping) + in-memory fakes       | ✅     |
+| [`users.service.ts`](../apps/api/src/modules/users/users.service.ts)       | account ops for Auth, profile, onboarding, consent ledger                   | ✅     |
+| [`users.controller.ts`](../apps/api/src/modules/users/users.controller.ts) | `GET/PATCH /users/me…`, onboarding, consents (guarded)                      | ✅     |
+
+### Verified at runtime (no DB required)
+
+`/api/health` 200 · invalid register → 400 `VALIDATION_FAILED` (per-field details) ·
+`users/me` without token → 401 `UNAUTHENTICATED` · Swagger lists all 10 endpoints ·
+11/11 unit tests pass.
+
+### Blocked / deferred
+
+- **Apply migration + DB round-trip e2e** — no Docker/Postgres in this
+  environment; migration is generated and ready (`prisma migrate deploy`).
+- **Wardrobe, Media, Vision, recommendations** — later slices; not started.
+
+---
+
+## Milestone 1 — Engineering Foundation
+
+The goal of M1: a repository a team can build on without asking questions.
+Every module below is either fully implemented (foundation plumbing) or a
+deliberately empty **seam** that becomes real in a later sprint.
+
+### Backend — `apps/api` (NestJS)
+
+| #   | File                                                                                                   | Responsibility                                                                                                                   | Status |
+| --- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | [`main.ts`](../apps/api/src/main.ts)                                                                   | Composition root: global `api` prefix, `ValidationPipe` (whitelist+transform), CORS, shutdown hooks, typed port/host from config | ✅     |
+| 2   | [`app.module.ts`](../apps/api/src/app.module.ts)                                                       | Root module: global `ConfigModule` with **fail-fast env validation**, Prisma, Health, + 10 feature seams registered              | ✅     |
+| 3   | [`infra/prisma/prisma.service.ts`](../apps/api/src/infra/prisma/prisma.service.ts)                     | Lifecycle wrapper over `PrismaClient`. **Lazy connect** (boots without Postgres), clean `$disconnect` on shutdown                | ✅     |
+| 4   | [`infra/prisma/prisma.module.ts`](../apps/api/src/infra/prisma/prisma.module.ts)                       | Provides/exports `PrismaService`                                                                                                 | ✅     |
+| 5   | [`modules/health/health.controller.ts`](../apps/api/src/modules/health/health.controller.ts)           | `GET /api/health` → `{status, name, version}`; dependency-free liveness                                                          | ✅     |
+| 6   | [`modules/health/health.controller.spec.ts`](../apps/api/src/modules/health/health.controller.spec.ts) | Unit test for the liveness contract                                                                                              | ✅     |
+| 7   | [`prisma/schema.prisma`](../apps/api/prisma/schema.prisma)                                             | Single `User` model proving conventions: UUID PK, audit timestamps, soft delete, explicit index, `@@map`                         | ✅     |
+
+**Feature seams** — empty `@Module({})` stubs with boundary docs, registered but
+carrying no logic. Each becomes real in the sprint noted:
+
+| Module                                                                                 | Becomes real in | Status |
+| -------------------------------------------------------------------------------------- | --------------- | ------ |
+| [`auth`](../apps/api/src/modules/auth/auth.module.ts)                                  | Sprint 2        | 🟡     |
+| [`users`](../apps/api/src/modules/users/users.module.ts)                               | Sprint 2        | 🟡     |
+| [`media`](../apps/api/src/modules/media/media.module.ts)                               | Sprint 3        | 🟡     |
+| [`wardrobe`](../apps/api/src/modules/wardrobe/wardrobe.module.ts)                      | Sprint 4        | 🟡     |
+| [`memory`](../apps/api/src/modules/memory/memory.module.ts)                            | Sprint 5        | 🟡     |
+| [`context`](../apps/api/src/modules/context/context.module.ts)                         | Sprint 6        | 🟡     |
+| [`persona-core`](../apps/api/src/modules/persona-core/persona-core.module.ts)          | Sprint 7        | 🟡     |
+| [`recommendations`](../apps/api/src/modules/recommendations/recommendations.module.ts) | Sprint 8        | 🟡     |
+| [`notifications`](../apps/api/src/modules/notifications/notifications.module.ts)       | Sprint 9        | 🟡     |
+| [`analytics`](../apps/api/src/modules/analytics/analytics.module.ts)                   | Sprint 9        | 🟡     |
+
+### Mobile — `apps/mobile` (Expo / React Native)
+
+| #   | File                                                                                    | Responsibility                                                                             | Status |
+| --- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ |
+| 1   | [`src/App.tsx`](../apps/mobile/src/App.tsx)                                             | App root: composition only (providers + navigator + status bar), imports global CSS        | ✅     |
+| 2   | [`src/providers/app-providers.tsx`](../apps/mobile/src/providers/app-providers.tsx)     | Provider stack, order-sensitive: SafeArea → TanStack Query → Navigation                    | ✅     |
+| 3   | [`src/lib/query-client.ts`](../apps/mobile/src/lib/query-client.ts)                     | Shared TanStack Query client (server state); conservative defaults                         | ✅     |
+| 4   | [`src/navigation/root-navigator.tsx`](../apps/mobile/src/navigation/root-navigator.tsx) | Type-safe native-stack navigator; `RootStackParamList` route map                           | ✅     |
+| 5   | [`src/screens/home/home.screen.tsx`](../apps/mobile/src/screens/home/home.screen.tsx)   | Placeholder screen proving `@persona/ui` + NativeWind + nav + safe areas render end-to-end | ✅     |
+| 6   | Metro / Babel / Tailwind / app config                                                   | Monorepo-aware Metro, NativeWind babel, Tailwind theme from tokens                         | ✅     |
+
+### Packages
+
+| Package                                     | Key files                                                                                                                                                                                                                                  | Responsibility                                                                                                                                      | Status |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| [`@persona/types`](../packages/types/src)   | [`common.ts`](../packages/types/src/common.ts), [`ai.ts`](../packages/types/src/ai.ts), [`intents.ts`](../packages/types/src/intents.ts)                                                                                                   | Pure, zero-dep domain vocabulary: `BaseEntity`/`Paginated`, AI provider + capability names, intent names (`prepare_my_day`)                         | ✅     |
+| [`@persona/shared`](../packages/shared/src) | [`result.ts`](../packages/shared/src/result.ts), [`errors.ts`](../packages/shared/src/errors.ts), [`ai-gateway.ts`](../packages/shared/src/ai-gateway.ts), [`intents/agent.contract.ts`](../packages/shared/src/intents/agent.contract.ts) | Runtime contracts: `Result`/`ok`/`err`, `DomainError` hierarchy, **`IAiGateway`** interface (no adapters yet), zod agent request/response envelopes | ✅     |
+| [`@persona/config`](../packages/config/src) | [`env.ts`](../packages/config/src/env.ts), [`constants.ts`](../packages/config/src/constants.ts)                                                                                                                                           | Fail-fast zod env schema (`parseServerEnv`), app constants (`APP_NAME`, `API_GLOBAL_PREFIX`, `API_VERSION`)                                         | ✅     |
+| [`@persona/ui`](../packages/ui/src)         | [`tokens.ts`](../packages/ui/src/tokens.ts), [`Screen.tsx`](../packages/ui/src/components/Screen.tsx), [`Heading.tsx`](../packages/ui/src/components/Heading.tsx)                                                                          | Design tokens (color/spacing/radius/type) + two RN primitives                                                                                       | ✅     |
+| `@persona/eslint-config`                    | [`index.mjs`](../packages/eslint-config/index.mjs)                                                                                                                                                                                         | Shared strict flat ESLint config (no `any`)                                                                                                         | ✅     |
+| `@persona/tsconfig`                         | [`base/library/nestjs/react-native.json`](../packages/tsconfig)                                                                                                                                                                            | Shared TS base configs                                                                                                                              | ✅     |
+
+### Tooling, infra & governance
+
+| Area                   | Where                                                                                                                               | Status |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Monorepo orchestration | [`turbo.json`](../turbo.json), [`pnpm-workspace.yaml`](../pnpm-workspace.yaml), root [`package.json`](../package.json) scripts      | ✅     |
+| Commit hygiene         | [`.husky/`](../.husky), [`commitlint.config.cjs`](../commitlint.config.cjs), lint-staged, [`.prettierrc.json`](../.prettierrc.json) | ✅     |
+| CI                     | [`.github/`](../.github) — format-check, lint, typecheck, build                                                                     | ✅     |
+| Local infra            | [`infra/docker-compose.yml`](../infra/docker-compose.yml) — Postgres + Redis                                                        | ✅     |
+| Env template           | [`.env.example`](../.env.example)                                                                                                   | ✅     |
+| Docs                   | [`docs/0001`–`0013`](.), ADRs `0001`–`0003`, RFC/ADR templates                                                                      | ✅     |
+| Governance             | LICENSE, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT, CODEOWNERS, Dependabot, issue/PR templates                                        | ✅     |
+
+---
+
+## Next up — Sprint 2 (Auth + Users)
+
+Not started (⬜). Planned per [`0011-roadmap.md`](0011-roadmap.md):
+
+- [ ] Auth module: sign-up, sign-in, session tokens, route guards
+- [ ] Users module: `User` + `Profile` persistence, onboarding capture
+- [ ] Concrete auth/session posture from [`0010-security.md`](0010-security.md)
+- [ ] First real Prisma models beyond `User`
+
+---
+
+_Update this log in the same change that implements a feature — a row here should
+never lag behind the code._

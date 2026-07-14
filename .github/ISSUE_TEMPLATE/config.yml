@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/VamshiKrishnaMarri/persona/security/advisories/new
+    about: Please report security issues privately — see SECURITY.md. Do not open a public issue.
+  - name: Architecture discussion / RFC
+    url: https://github.com/VamshiKrishnaMarri/persona/tree/main/docs/rfc
+    about: For significant architecture changes, open an RFC rather than an issue.

@@ -1,0 +1,5 @@
+{
+  "extends": "@persona/tsconfig/react-native.json",
+  "include": ["src"],
+  "exclude": ["node_modules"]
+}

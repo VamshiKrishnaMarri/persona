@@ -1,0 +1,16 @@
+# Normalize line endings to LF across platforms.
+* text=auto eol=lf
+
+# Binary assets should not be diffed or line-normalized.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+
+# Generated / lockfiles: keep out of diffs and language stats.
+pnpm-lock.yaml linguist-generated=true -diff
