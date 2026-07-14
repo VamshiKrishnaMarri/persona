@@ -56,12 +56,13 @@ export class AuthService {
 
   async login(input: CredentialsInput): Promise<AuthResult> {
     const user = await this.users.findByEmailWithCredentials(normalizeEmail(input.email));
-    // Same error whether the user is missing or the password is wrong (no user enumeration).
-    if (user === null || user.passwordHash === null) {
-      throw new UnauthenticatedError('Invalid email or password');
-    }
-    const matches = await this.hasher.verify(user.passwordHash, input.password);
-    if (!matches) {
+    // Always run exactly one hash verification — against the real hash when the
+    // account exists, otherwise a dummy — so response time does not reveal whether
+    // an email is registered (defends against user enumeration via timing). The
+    // error is identical in every failure case for the same reason.
+    const hashToCheck = user?.passwordHash ?? (await this.dummyHash());
+    const matches = await this.hasher.verify(hashToCheck, input.password);
+    if (user === null || user.passwordHash === null || !matches) {
       throw new UnauthenticatedError('Invalid email or password');
     }
     return this.issueSession(user.id, input.userAgent, input.ip);
@@ -90,6 +91,17 @@ export class AuthService {
     if (session !== null && session.revokedAt === null) {
       await this.sessions.revoke(session.id);
     }
+  }
+
+  private dummyHashCache: Promise<string> | null = null;
+
+  /**
+   * A stable dummy Argon2 hash used to equalise login timing when no account
+   * exists. Computed once, lazily, then reused.
+   */
+  private dummyHash(): Promise<string> {
+    this.dummyHashCache ??= this.hasher.hash('persona::timing::dummy');
+    return this.dummyHashCache;
   }
 
   private async issueSession(

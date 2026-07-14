@@ -1,6 +1,17 @@
 import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
+import { AuthResponseDto } from './dto/auth-response.dto';
+
+/** Stricter limit for credential endpoints to blunt brute-force (docs/0010-security.md). */
+const AUTH_RATE_LIMIT = { default: { limit: 10, ttl: 60_000 } };
 import { type AuthResult, AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
@@ -19,14 +30,18 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('register')
+  @Throttle(AUTH_RATE_LIMIT)
   @ApiOperation({ summary: 'Register a new account and open a session.' })
+  @ApiCreatedResponse({ type: AuthResponseDto })
   register(@Body() dto: RegisterDto, @Req() req: Request): Promise<AuthResult> {
     return this.auth.register({ email: dto.email, password: dto.password, ...requestMeta(req) });
   }
 
   @Post('login')
   @HttpCode(200)
+  @Throttle(AUTH_RATE_LIMIT)
   @ApiOperation({ summary: 'Authenticate with email + password and open a session.' })
+  @ApiOkResponse({ type: AuthResponseDto })
   login(@Body() dto: LoginDto, @Req() req: Request): Promise<AuthResult> {
     return this.auth.login({ email: dto.email, password: dto.password, ...requestMeta(req) });
   }
@@ -34,6 +49,7 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(200)
   @ApiOperation({ summary: 'Rotate the refresh token and issue a fresh access token.' })
+  @ApiOkResponse({ type: AuthResponseDto })
   refresh(@Body() dto: RefreshDto): Promise<AuthResult> {
     return this.auth.refresh(dto.refreshToken);
   }

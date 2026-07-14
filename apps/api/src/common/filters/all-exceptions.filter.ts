@@ -25,6 +25,7 @@ const STATUS_TO_CODE: Readonly<Record<number, string>> = {
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
   409: 'CONFLICT',
+  429: 'RATE_LIMITED',
 };
 
 /** The single API error envelope every non-2xx response uses (docs/0017 §3). */

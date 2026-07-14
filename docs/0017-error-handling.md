@@ -67,6 +67,10 @@ Codes are **additive and stable**; an existing code is never repurposed
 ([0009](./0009-api.md)). New domains add new subclasses, not new meanings for old
 codes.
 
+> Not every code has a domain-error class. **`RATE_LIMITED` (429)** originates
+> from the throttler (`@nestjs/throttler`), not a `DomainError`; the global filter
+> normalises the framework's 429 to that stable code (docs/0010-security.md).
+
 ### 2.2 Validation errors
 
 - **Two layers, one code.** Transport-level validation is the global

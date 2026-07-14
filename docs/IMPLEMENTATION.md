@@ -19,11 +19,14 @@ the design docs (`0001`–`0013`) and the sprint plan
 | Typecheck                           | ✅ pass (9/9)                                                         | `pnpm typecheck`             |
 | Lint (strict, no `any`)             | ✅ pass (9/9)                                                         | `pnpm lint`                  |
 | Build (all workspaces)              | ✅ pass                                                               | `pnpm build`                 |
-| Tests                               | ✅ pass (20 specs / 6 suites)                                         | `pnpm test`                  |
+| Tests                               | ✅ pass (48 specs / 11 suites — incl. Supertest e2e)                  | `pnpm test`                  |
 | Boot + `/api/health` + `/api/ready` | ✅ verified (boots without Postgres/Redis; ready → 503 until deps up) | `node apps/api/dist/main.js` |
 
-**Milestone:** M1 complete (tagged `v0.1.0-foundation`); **Sprint 2 — Slice 1 (Auth + Users) done, Slice 2 (Media) in progress**.
-**Git:** foundation + Slice 1 committed; Day-2 work (readiness + Media) uncommitted.
+**Milestone:** M1 (`v0.1.0-foundation`); Sprint 2 Slices 1–2 committed, plus a
+pre-Slice-3 quality pass (security hardening, cross-cutting tests, Supertest
+integration). Slice 3 is gated on the Neon DB milestone.
+**Git:** through Slice 2 committed (`d71a6a3`); the quality-pass work is
+uncommitted. Known debt is tracked in [TECH_DEBT.md](TECH_DEBT.md).
 
 ---
 
