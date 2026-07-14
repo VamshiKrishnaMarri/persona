@@ -76,6 +76,7 @@ erDiagram
     User ||--o| BodyProfile : has
     User ||--o| StyleProfile : has
     User ||--o{ WardrobeItem : owns
+    User ||--o{ WardrobeImage : uploads
     WardrobeItem ||--o{ WardrobeImage : "depicted by"
     User ||--o{ Recommendation : receives
     Recommendation ||--|| Outfit : proposes
@@ -149,12 +150,18 @@ A single garment the person owns, as structured data derived from photos.
 
 #### WardrobeImage
 
-The stored photograph(s) backing a wardrobe item. Images live in Cloudflare R2;
-the DB holds references, never bytes.
+The stored photograph backing (eventually) a wardrobe item. Images live in
+Cloudflare R2; the DB holds references, never bytes. **Owned by the Media module**
+and created at upload time, before any item exists — the item link is deferred
+(see [ADR 0008](./adr/0008-wardrobe-image-media-owned.md)).
 
-- `wardrobeItemId` (FK), `storageKey` (R2 object key), `contentType`, `width`,
-  `height`, `processedAt`, `detectionMeta` (JSON from vision AI).
-- Relation: belongs to one `WardrobeItem`.
+- `userId` (FK — ownership, per-user namespacing, erasure), `wardrobeItemId`
+  (nullable; linked after detection — no FK until Slice 3), `storageKey` (unique
+  R2 key), `contentType`, `sizeBytes`, `width`, `height`, `status`
+  (`pending`/`uploaded`/`processed`/`failed`), `processedAt`, `detectionMeta`
+  (JSON from vision AI, Slice 4).
+- Relations: belongs to one `User`; links to one `WardrobeItem` after detection.
+- Indexes: `userId`, `wardrobeItemId`, `deletedAt`.
 
 #### Recommendation
 

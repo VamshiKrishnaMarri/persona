@@ -72,6 +72,14 @@ export class RedisCacheAdapter implements CachePort, OnModuleDestroy {
     }
   }
 
+  async ping(): Promise<boolean> {
+    try {
+      return (await this.client.ping()) === 'PONG';
+    } catch {
+      return false;
+    }
+  }
+
   async onModuleDestroy(): Promise<void> {
     try {
       await this.client.quit();

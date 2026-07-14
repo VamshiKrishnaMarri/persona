@@ -14,16 +14,16 @@ the design docs (`0001`–`0013`) and the sprint plan
 
 ## Current state
 
-| Gate                    | Result                                     | Command                      |
-| ----------------------- | ------------------------------------------ | ---------------------------- |
-| Typecheck               | ✅ pass (9/9)                              | `pnpm typecheck`             |
-| Lint (strict, no `any`) | ✅ pass (9/9)                              | `pnpm lint`                  |
-| Build (all workspaces)  | ✅ pass                                    | `pnpm build`                 |
-| Tests                   | ✅ pass (11 specs / 3 suites)              | `pnpm test`                  |
-| Boot + `/api/health`    | ✅ verified (boots without Postgres/Redis) | `node apps/api/dist/main.js` |
+| Gate                                | Result                                                                | Command                      |
+| ----------------------------------- | --------------------------------------------------------------------- | ---------------------------- |
+| Typecheck                           | ✅ pass (9/9)                                                         | `pnpm typecheck`             |
+| Lint (strict, no `any`)             | ✅ pass (9/9)                                                         | `pnpm lint`                  |
+| Build (all workspaces)              | ✅ pass                                                               | `pnpm build`                 |
+| Tests                               | ✅ pass (20 specs / 6 suites)                                         | `pnpm test`                  |
+| Boot + `/api/health` + `/api/ready` | ✅ verified (boots without Postgres/Redis; ready → 503 until deps up) | `node apps/api/dist/main.js` |
 
-**Milestone:** M1 complete; **Sprint 2 (Auth + Users) — Slice 1 in progress**.
-**Git:** not yet committed.
+**Milestone:** M1 complete (tagged `v0.1.0-foundation`); **Sprint 2 — Slice 1 (Auth + Users) done, Slice 2 (Media) in progress**.
+**Git:** foundation + Slice 1 committed; Day-2 work (readiness + Media) uncommitted.
 
 ---
 
@@ -82,6 +82,41 @@ connects lazily, and services are unit-testable with in-memory fakes.
 - **Apply migration + DB round-trip e2e** — no Docker/Postgres in this
   environment; migration is generated and ready (`prisma migrate deploy`).
 - **Wardrobe, Media, Vision, recommendations** — later slices; not started.
+
+---
+
+## Sprint 2 — Slice 2: Media + readiness
+
+Signed-upload flow and image references behind the `StoragePort` (R2).
+**Independent of Wardrobe** (ADR 0008): Media owns `WardrobeImage`; the
+wardrobe-item link is a deferred nullable column. No AI/detection.
+
+### Readiness (docs/0015-observability.md §5)
+
+| File                                                                                | What                                                                                | Status                         |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------ |
+| [`readiness.controller.ts`](../apps/api/src/modules/health/readiness.controller.ts) | `GET /api/ready` → 200 when Postgres (`SELECT 1`) + Redis (`ping`) are up, else 503 | ✅ (verified 503 without deps) |
+| `CachePort.ping`                                                                    | added to the cache port + Redis adapter                                             | ✅                             |
+
+### Media
+
+| File                                                                                                  | Responsibility                                                                                     | Status                    |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------- |
+| [`WardrobeImage` in `schema.prisma`](../apps/api/prisma/schema.prisma)                                | user-scoped image ref + `WardrobeImageStatus`; nullable `wardrobeItemId` (no FK yet)               | ✅                        |
+| [`migrations/…_slice2_media`](../apps/api/prisma/migrations/)                                         | generated migration delta                                                                          | 🟡 generated, not applied |
+| [`domain/`](../apps/api/src/modules/media/domain/) + [`infra/`](../apps/api/src/modules/media/infra/) | `WardrobeImageRepository` port + Prisma adapter + in-memory fake                                   | ✅                        |
+| [`media.service.ts`](../apps/api/src/modules/media/media.service.ts)                                  | `createUpload` (validated, per-user key) → `completeUpload` → `getDownloadUrl`                     | ✅                        |
+| [`media.controller.ts`](../apps/api/src/modules/media/media.controller.ts)                            | `POST /media/uploads`, `POST /media/uploads/:id/complete`, `GET /media/:id/download-url` (guarded) | ✅                        |
+
+Verified: `/api/ready` → 503 without deps; media routes guarded (401); Swagger
+lists all 3 media routes + `/api/ready`. 5 Media unit tests (`InMemoryStorage` +
+fake repo).
+
+### Blocked (awaiting Neon `DATABASE_URL`)
+
+- `prisma migrate deploy` (both migrations), schema-integrity check, and the
+  end-to-end auth flow (register → login → refresh → profile → onboarding →
+  consent → logout).
 
 ---
 

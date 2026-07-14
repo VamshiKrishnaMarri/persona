@@ -1,11 +1,19 @@
 import { Module } from '@nestjs/common';
+import { WARDROBE_IMAGE_REPOSITORY } from './domain/wardrobe-image.repository';
+import { PrismaWardrobeImageRepository } from './infra/prisma-wardrobe-image.repository';
+import { MediaController } from './media.controller';
+import { MediaService } from './media.service';
 
 /**
- * Media — upload orchestration and object storage (Cloudflare R2).
- *
- * Boundary: issues signed URLs, tracks media metadata; does not interpret
- * image content (that is Wardrobe/Vision). Status: seam only (M0).
- * See docs/0006-backend.md, docs/0010-security.md.
+ * Media — signed upload/download URLs and WardrobeImage references (ADR 0008).
+ * Uses the global StoragePort (R2). Independent of Wardrobe: it owns image
+ * references only and does not interpret content (docs/0006-backend.md).
  */
-@Module({})
+@Module({
+  controllers: [MediaController],
+  providers: [
+    MediaService,
+    { provide: WARDROBE_IMAGE_REPOSITORY, useClass: PrismaWardrobeImageRepository },
+  ],
+})
 export class MediaModule {}

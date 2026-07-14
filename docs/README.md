@@ -53,6 +53,8 @@ Each milestone receives a permanent engineering review in [`reviews/`](./reviews
 | 0004 | [Vision as an AI Gateway capability](./adr/0004-vision-as-ai-gateway-capability.md)         |
 | 0005 | [Session and Consent entities](./adr/0005-session-and-consent-entities.md)                  |
 | 0006 | [Repository ports with Prisma adapters](./adr/0006-repository-ports-and-prisma-adapters.md) |
+| 0007 | [Sprint 2 dependency baseline & DTO validation](./adr/0007-sprint2-dependency-baseline.md)  |
+| 0008 | [WardrobeImage is Media-owned, user-scoped](./adr/0008-wardrobe-image-media-owned.md)       |
 
 A one-line index of all decisions lives in the root
 [`DECISIONS.md`](../DECISIONS.md).

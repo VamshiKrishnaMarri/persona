@@ -19,6 +19,8 @@ export interface CachePort {
   del(key: string): Promise<void>;
   /** Removes every key beginning with `prefix` (e.g. per-user erasure). */
   delByPrefix(prefix: string): Promise<void>;
+  /** Liveness check for readiness probes; resolves `false` if unreachable. */
+  ping(): Promise<boolean>;
 }
 
 /** DI token for {@link CachePort}. */

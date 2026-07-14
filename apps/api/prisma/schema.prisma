@@ -79,10 +79,11 @@ model User {
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
-  profile     Profile?
-  bodyProfile BodyProfile?
-  sessions    Session[]
-  consents    Consent[]
+  profile        Profile?
+  bodyProfile    BodyProfile?
+  sessions       Session[]
+  consents       Consent[]
+  wardrobeImages WardrobeImage[]
 
   @@index([deletedAt])
   @@map("users")
@@ -178,4 +179,50 @@ model Consent {
   @@index([scope])
   @@index([deletedAt])
   @@map("consents")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Media (Media module owns WardrobeImage + the R2 object lifecycle)
+// See docs/0006-backend.md, docs/0010-security.md, ADR 0008.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Lifecycle of an uploaded image reference.
+enum WardrobeImageStatus {
+  pending /// signed upload URL issued, bytes not yet confirmed
+  uploaded /// client confirmed the upload to R2
+  processed /// vision detection completed (Slice 4)
+  failed
+
+  @@map("wardrobe_image_status")
+}
+
+/// A reference to an image stored in Cloudflare R2 — the DB never holds bytes
+/// (docs/0010-security.md). Owned by the Media module and created at upload time,
+/// BEFORE any wardrobe item exists; `wardrobeItemId` is linked later, after vision
+/// detection (Slice 3/4). It is a plain nullable column here — no FK to a Wardrobe
+/// table — so Media stays independent of Wardrobe (ADR 0008).
+model WardrobeImage {
+  id             String              @id @default(uuid()) @db.Uuid
+  userId         String              @map("user_id") @db.Uuid
+  wardrobeItemId String?             @map("wardrobe_item_id") @db.Uuid
+  storageKey     String              @unique @map("storage_key")
+  contentType    String              @map("content_type")
+  sizeBytes      Int?                @map("size_bytes")
+  width          Int?
+  height         Int?
+  status         WardrobeImageStatus @default(pending)
+  /// JSON emitted by vision AI (filled in Slice 4).
+  detectionMeta  Json?               @map("detection_meta")
+  processedAt    DateTime?           @map("processed_at")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([wardrobeItemId])
+  @@index([deletedAt])
+  @@map("wardrobe_images")
 }

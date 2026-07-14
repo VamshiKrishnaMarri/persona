@@ -1,0 +1,65 @@
+import { Injectable } from '@nestjs/common';
+import type { WardrobeImage as PrismaWardrobeImage } from '@prisma/client';
+import { NotFoundError } from '@persona/shared';
+import { PrismaService } from '../../../infra/prisma/prisma.service';
+import type {
+  CreateImageRefInput,
+  MarkUploadedInput,
+  WardrobeImage,
+} from '../domain/wardrobe-image.entity';
+import type { WardrobeImageRepository } from '../domain/wardrobe-image.repository';
+
+/** Prisma-backed {@link WardrobeImageRepository}. */
+@Injectable()
+export class PrismaWardrobeImageRepository implements WardrobeImageRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(input: CreateImageRefInput): Promise<WardrobeImage> {
+    const row = await this.prisma.wardrobeImage.create({
+      data: { userId: input.userId, storageKey: input.storageKey, contentType: input.contentType },
+    });
+    return toImage(row);
+  }
+
+  async findByIdForUser(id: string, userId: string): Promise<WardrobeImage | null> {
+    const row = await this.prisma.wardrobeImage.findFirst({
+      where: { id, userId, deletedAt: null },
+    });
+    return row === null ? null : toImage(row);
+  }
+
+  async markUploaded(id: string, userId: string, input: MarkUploadedInput): Promise<WardrobeImage> {
+    // Scope by userId first (ownership), then update by the unique id.
+    const existing = await this.prisma.wardrobeImage.findFirst({
+      where: { id, userId, deletedAt: null },
+    });
+    if (existing === null) {
+      throw new NotFoundError('Image not found');
+    }
+    const row = await this.prisma.wardrobeImage.update({
+      where: { id },
+      data: {
+        status: 'uploaded',
+        sizeBytes: input.sizeBytes ?? null,
+        width: input.width ?? null,
+        height: input.height ?? null,
+      },
+    });
+    return toImage(row);
+  }
+}
+
+function toImage(row: PrismaWardrobeImage): WardrobeImage {
+  return {
+    id: row.id,
+    userId: row.userId,
+    wardrobeItemId: row.wardrobeItemId,
+    storageKey: row.storageKey,
+    contentType: row.contentType,
+    sizeBytes: row.sizeBytes,
+    width: row.width,
+    height: row.height,
+    status: row.status,
+    createdAt: row.createdAt,
+  };
+}
