@@ -19,6 +19,15 @@ answer better, faster, or more trustworthy, it is backlog.
 This narrowness is a strategy, not a limitation. A single, genuinely good daily
 answer is a habit. A broad, mediocre feature set is a demo. We ship the habit.
 
+## Who Persona is for
+
+Persona is an AI-powered personal style companion **for everyone**. It is **not**
+a men's app and not a women's app. It reasons over **garments, occasions, fit,
+materials, colors, seasons, and a person's own behaviour and preferences —
+never gender**. Every product, database, AI, and recommendation decision stays
+gender-inclusive: the system learns from how a person actually dresses and
+reacts, not from assumptions about who they are.
+
 ## MVP scope
 
 The MVP is the following nine capabilities, in dependency order. Each is a
@@ -97,6 +106,9 @@ but no MVP sprint delivers them.
 
 ## Principles that shape the product
 
+- **Built for everyone.** Persona is gender-inclusive by design — garments and
+  taste are modeled as attributes and learned from behaviour, never inferred from
+  gender (see "Who Persona is for" above).
 - **One answer, well.** We optimize for the quality and trust of a single daily
   recommendation, not the breadth of the feature list.
 - **Explanations are not optional.** A recommendation without a reason is a

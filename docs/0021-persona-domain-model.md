@@ -484,6 +484,11 @@ tracks them as risks.
 6. **One owner.** Every persisted concept names exactly one owning module above.
    If two modules seem to need to own something, that is a boundary smell — raise
    an RFC, do not share a table.
+7. **Attributes, never gender.** Garments and taste are modeled through
+   **attributes** — type, color, material, `formality`, `season`, fit, occasion —
+   and learned from behaviour and preferences. Persona is gender-inclusive; no
+   entity, field, prompt, or recommendation infers or branches on gender
+   (see [0002](./0002-product.md), "Who Persona is for").
 
 ---
 
