@@ -14,19 +14,24 @@ the design docs (`0001`–`0013`) and the sprint plan
 
 ## Current state
 
-| Gate                                | Result                                                                | Command                      |
-| ----------------------------------- | --------------------------------------------------------------------- | ---------------------------- |
-| Typecheck                           | ✅ pass (9/9)                                                         | `pnpm typecheck`             |
-| Lint (strict, no `any`)             | ✅ pass (9/9)                                                         | `pnpm lint`                  |
-| Build (all workspaces)              | ✅ pass                                                               | `pnpm build`                 |
-| Tests                               | ✅ pass (48 specs / 11 suites — incl. Supertest e2e)                  | `pnpm test`                  |
-| Boot + `/api/health` + `/api/ready` | ✅ verified (boots without Postgres/Redis; ready → 503 until deps up) | `node apps/api/dist/main.js` |
+| Gate                                | Result                                                                                                 | Command                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| Typecheck                           | ✅ pass (9/9)                                                                                          | `pnpm typecheck`             |
+| Lint (strict, no `any`)             | ✅ pass (9/9)                                                                                          | `pnpm lint`                  |
+| Build (all workspaces)              | ✅ pass                                                                                                | `pnpm build`                 |
+| Tests                               | ✅ pass (51 specs / 12 suites — incl. Supertest e2e)                                                   | `pnpm test`                  |
+| Boot + `/api/health` + `/api/ready` | ✅ verified against Neon: health 200; ready 200 `degraded` (Postgres critical-up, Redis optional-down) | `node apps/api/dist/main.js` |
+
+**Database milestone:** migrations applied to Neon + schema integrity verified;
+the full auth journey passed **15/15 against the real database** (test user
+cleaned up); readiness refined to critical/optional (ADR 0009). Remaining for
+full completion: R2 signed-upload verification (needs creds) and P0-2 retention
+policy — Slice 3 stays gated until then.
 
 **Milestone:** M1 (`v0.1.0-foundation`); Sprint 2 Slices 1–2 committed, plus a
-pre-Slice-3 quality pass (security hardening, cross-cutting tests, Supertest
-integration). Slice 3 is gated on the Neon DB milestone.
-**Git:** through Slice 2 committed (`d71a6a3`); the quality-pass work is
-uncommitted. Known debt is tracked in [TECH_DEBT.md](TECH_DEBT.md).
+pre-Slice-3 quality pass and the readiness refinement.
+**Git:** through the quality pass committed (`0113db3`); the readiness refinement
+is uncommitted. Known debt is tracked in [TECH_DEBT.md](TECH_DEBT.md).
 
 ---
 
@@ -96,10 +101,10 @@ wardrobe-item link is a deferred nullable column. No AI/detection.
 
 ### Readiness (docs/0015-observability.md §5)
 
-| File                                                                                | What                                                                                | Status                         |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------ |
-| [`readiness.controller.ts`](../apps/api/src/modules/health/readiness.controller.ts) | `GET /api/ready` → 200 when Postgres (`SELECT 1`) + Redis (`ping`) are up, else 503 | ✅ (verified 503 without deps) |
-| `CachePort.ping`                                                                    | added to the cache port + Redis adapter                                             | ✅                             |
+| File                                                                                | What                                                                                                  | Status                                     |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| [`readiness.controller.ts`](../apps/api/src/modules/health/readiness.controller.ts) | `GET /api/ready` — critical (Postgres) fails → 503; optional (Redis) down → `degraded`/200 (ADR 0009) | ✅ (verified against Neon: 200 `degraded`) |
+| `CachePort.ping`                                                                    | added to the cache port + Redis adapter                                                               | ✅                                         |
 
 ### Media
 

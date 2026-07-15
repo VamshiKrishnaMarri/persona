@@ -20,10 +20,10 @@ Last reviewed: 2026-07-14 (pre-Slice-3 quality pass).
 
 ## P0 — address now / before the milestone closes
 
-| #    | Item                                   | Why it matters                                                                                                                         | Pointer                                       |
-| ---- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| P0-1 | **DB-layer integration is unverified** | Prisma adapters + both migrations have never run against a real Postgres; correctness of the persistence layer is unproven until then. | Blocked on Neon `DATABASE_URL` (DB milestone) |
-| P0-2 | **No concrete data-retention policy**  | 0004/0010 defer the retention window numbers; GDPR-facing, needed before real users.                                                   | [0010](0010-security.md), M1 review R2        |
+| #    | Item                                          | Why it matters                                                                                                            | Pointer                                |
+| ---- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| P0-1 | **✅ CLOSED — DB-layer integration verified** | Migrations applied to Neon, schema integrity checked, auth journey passed **15/15** against real Postgres (2026-07-15).   | DB milestone                           |
+| P0-2 | **No concrete data-retention policy**         | 0004/0010 defer the retention window numbers; GDPR-facing, needed before real users. Needs a product/compliance decision. | [0010](0010-security.md), M1 review R2 |
 
 ## P1 — before public beta
 
@@ -37,6 +37,7 @@ Last reviewed: 2026-07-14 (pre-Slice-3 quality pass).
 | P1-6 | **Dual validation stacks** (zod + class-validator) | Two validation models; decide whether to unify on zod (`nestjs-zod`).                                                                                      | ADR 0007 (T3)                                             |
 | P1-7 | **CI hardening**                                   | No CodeQL/`pnpm audit` gate; Turbo cache not persisted across runs.                                                                                        | `.github/workflows/ci.yml`, M1 review                     |
 | P1-8 | **Audit / erasure-proof store missing**            | The erasure worker needs a tamper-evident record; entity/store undecided.                                                                                  | ADR 0005 (deferred), [0021](0021-persona-domain-model.md) |
+| P1-9 | **Promote Redis to a critical readiness dep**      | Redis is `optional` in readiness (ADR 0009); flip it to `critical` the moment caching/queues/rate-limit storage become load-bearing (Slice 3+).            | `readiness.controller.ts`, ADR 0009                       |
 
 ## P2 — opportunistic
 
@@ -51,8 +52,8 @@ Last reviewed: 2026-07-14 (pre-Slice-3 quality pass).
 
 ## Explicitly accepted (not debt)
 
-- **Readiness 503 body** is `{status,checks}`, not the domain error envelope —
-  intentional (ops probe, not a domain API).
+- **Readiness body** is `{status, dependencies:{critical,optional}}` (ops shape),
+  not the domain error envelope — intentional (ops probe, not a domain API; ADR 0009).
 - **`wardrobeItemId` has no FK until Slice 3** — by design (ADR 0008); Slice 3
   adds the relation.
 - **Repository/cache/storage/AI ports** — the abstractions are proportionate

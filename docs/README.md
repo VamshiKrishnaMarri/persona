@@ -44,17 +44,18 @@ Each milestone receives a permanent engineering review in [`reviews/`](./reviews
 
 ## Architecture Decision Records
 
-| ADR  | Title                                                                                       |
-| ---- | ------------------------------------------------------------------------------------------- |
-| —    | [ADR template](./adr/0000-template.md)                                                      |
-| 0001 | [Record architecture decisions](./adr/0001-record-architecture-decisions.md)                |
-| 0002 | [Monorepo with Turborepo + pnpm](./adr/0002-monorepo-turborepo-pnpm.md)                     |
-| 0003 | [Hybrid intent API (`POST /agent` + REST)](./adr/0003-hybrid-intent-api.md)                 |
-| 0004 | [Vision as an AI Gateway capability](./adr/0004-vision-as-ai-gateway-capability.md)         |
-| 0005 | [Session and Consent entities](./adr/0005-session-and-consent-entities.md)                  |
-| 0006 | [Repository ports with Prisma adapters](./adr/0006-repository-ports-and-prisma-adapters.md) |
-| 0007 | [Sprint 2 dependency baseline & DTO validation](./adr/0007-sprint2-dependency-baseline.md)  |
-| 0008 | [WardrobeImage is Media-owned, user-scoped](./adr/0008-wardrobe-image-media-owned.md)       |
+| ADR  | Title                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------- |
+| —    | [ADR template](./adr/0000-template.md)                                                            |
+| 0001 | [Record architecture decisions](./adr/0001-record-architecture-decisions.md)                      |
+| 0002 | [Monorepo with Turborepo + pnpm](./adr/0002-monorepo-turborepo-pnpm.md)                           |
+| 0003 | [Hybrid intent API (`POST /agent` + REST)](./adr/0003-hybrid-intent-api.md)                       |
+| 0004 | [Vision as an AI Gateway capability](./adr/0004-vision-as-ai-gateway-capability.md)               |
+| 0005 | [Session and Consent entities](./adr/0005-session-and-consent-entities.md)                        |
+| 0006 | [Repository ports with Prisma adapters](./adr/0006-repository-ports-and-prisma-adapters.md)       |
+| 0007 | [Sprint 2 dependency baseline & DTO validation](./adr/0007-sprint2-dependency-baseline.md)        |
+| 0008 | [WardrobeImage is Media-owned, user-scoped](./adr/0008-wardrobe-image-media-owned.md)             |
+| 0009 | [Readiness: critical vs optional dependencies](./adr/0009-readiness-dependency-classification.md) |
 
 A one-line index of all decisions lives in the root
 [`DECISIONS.md`](../DECISIONS.md).

@@ -136,16 +136,36 @@ reference, not bytes, but never the bytes themselves), AI prompts/responses
 
 ## 5. Health & readiness
 
-| Endpoint          | Purpose                               | Checks                                                  | Status                                  |
-| ----------------- | ------------------------------------- | ------------------------------------------------------- | --------------------------------------- |
-| `GET /api/health` | **Liveness** — is the process up?     | none (dependency-free)                                  | ✅ implemented (M0)                     |
-| `GET /api/ready`  | **Readiness** — can it serve traffic? | Postgres reachable, Redis reachable, migrations applied | planned (when deps become load-bearing) |
+| Endpoint          | Purpose                               | Checks                                      | Status         |
+| ----------------- | ------------------------------------- | ------------------------------------------- | -------------- |
+| `GET /api/health` | **Liveness** — is the process up?     | none (dependency-free)                      | ✅ implemented |
+| `GET /api/ready`  | **Readiness** — can it serve traffic? | critical (Postgres) + optional (Redis) deps | ✅ implemented |
 
 The split is deliberate ([0006](./0006-backend.md)): liveness must **not** depend
 on Postgres/Redis (the app boots lazily without them, [0004](./0004-database.md)),
 so an orchestrator's liveness probe doesn't kill a pod during a transient DB blip.
 Readiness _does_ check dependencies and gates load-balancer traffic. Health/ready
 responses are never cached and never authenticated.
+
+**Readiness classifies dependencies** (ADR [0009](./adr/0009-readiness-dependency-classification.md)):
+a **critical** dependency down → `unavailable` / `503`; an **optional** one down
+→ `degraded` / `200` (still ready). A dependency is optional until a shipped
+feature depends on it, then promoted to critical.
+
+- **Critical:** Postgres (`SELECT 1`).
+- **Optional:** Redis (`PING`) — no request path uses it yet; promote to critical
+  when caching/queues become load-bearing.
+
+```jsonc
+// GET /api/ready
+{
+  "status": "healthy" | "degraded" | "unavailable",
+  "dependencies": {
+    "critical": { "postgres": "up" },
+    "optional": { "redis": "up" }
+  }
+}
+```
 
 ---
 
