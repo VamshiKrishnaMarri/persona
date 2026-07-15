@@ -48,7 +48,9 @@ Persona is built for erasure and export from day one (see the erasure design in
 - **Erasure.** A verified "delete my data / account" request soft-deletes
   immediately (data disappears from the product) and enqueues a background
   hard-delete job (BullMQ) that cascades a physical delete across all tables and
-  purges the user's R2 objects within the policy window. Derived data
+  purges the user's R2 objects within the retention window — finalized in
+  [RFC 0001](./rfc/0001-data-retention-and-erasure.md) (Accepted): 30-day grace
+  with hard-delete at day 30, 7-day PITR. Derived data
   (`StyleProfile`, `PersonaMemory`, context/provider blobs) is treated as
   personal data and included.
 - **Export.** A user can request a machine-readable export of their data.

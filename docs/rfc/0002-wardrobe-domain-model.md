@@ -1,6 +1,6 @@
 # RFC 0002 — Wardrobe Domain Model (Slice 3 design review)
 
-Status: **Draft — in review** (design exercise; no implementation)
+Status: **Accepted** — 2026-07-15 (design finalized; implemented in Slice 3)
 Date: 2026-07-15
 Author: Founding engineering team
 Informs: Slice 3 (Wardrobe) · would refine [0004-database](../0004-database.md)
@@ -208,11 +208,20 @@ Feeds Slice 3: on approval, this refines [0004](../0004-database.md)'s
 and Slice 3 implements the MVP buckets. No implementation until Slice 3 begins
 (after the Infrastructure Milestone closes).
 
-## Open questions for review
+## Resolved decisions (2026-07-15)
 
-1. Confirm the **MVP field cut** (Minimum-viable only, or include the
-   Recommended-for-MVP tags — `pattern`/`occasions[]`/`brand`/`size`)?
-2. `colors`/`materials` as **JSON now** (recommended) or normalized tables from
-   the start?
-3. Category enum members — is the proposed shape-based set right and complete?
-4. Confirm **Outfit decoupling** is deferred to Sprint 7 (not Slice 3).
+1. **MVP field cut — include the recommended tags** (all optional/nullable):
+   `pattern`, `occasions[]`, `brand`, `size`, `formality`, `condition`,
+   `provenance`, and an empty `aiMetadata` column, on top of the mandatory shapes.
+2. **Colors & materials — JSON now** plus a denormalized, indexed
+   `primaryColorFamily` column; promote to normalized tables in Sprint 5+ only if
+   recommendation needs indexed matching.
+3. **Category enum — accepted** as the 8-member shape-based set (`TOP`, `BOTTOM`,
+   `ONE_PIECE`, `OUTERWEAR`, `FOOTWEAR`, `ACCESSORY`, `UNDERGARMENT`, `OTHER`);
+   specifics live in the free `subcategory`.
+4. **Outfit decoupling — deferred to Sprint 7.** `Outfit` does not exist yet; it
+   will be modeled decoupled from `Recommendation` when first built
+   (Recommendations module). Nothing in Slice 3.
+
+This shape is implemented in **Slice 3** (which is gated on the Infrastructure
+Milestone closing); it is not built by accepting this RFC.

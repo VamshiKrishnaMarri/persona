@@ -20,10 +20,10 @@ Last reviewed: 2026-07-14 (pre-Slice-3 quality pass).
 
 ## P0 — address now / before the milestone closes
 
-| #    | Item                                          | Why it matters                                                                                                            | Pointer                                |
-| ---- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| P0-1 | **✅ CLOSED — DB-layer integration verified** | Migrations applied to Neon, schema integrity checked, auth journey passed **15/15** against real Postgres (2026-07-15).   | DB milestone                           |
-| P0-2 | **No concrete data-retention policy**         | 0004/0010 defer the retention window numbers; GDPR-facing, needed before real users. Needs a product/compliance decision. | [0010](0010-security.md), M1 review R2 |
+| #    | Item                                          | Why it matters                                                                                                                                            | Pointer                                            |
+| ---- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| P0-1 | **✅ CLOSED — DB-layer integration verified** | Migrations applied to Neon, schema integrity checked, auth journey passed **15/15** against real Postgres (2026-07-15).                                   | DB milestone                                       |
+| P0-2 | **✅ CLOSED — data-retention policy defined** | Finalized in RFC 0001 (Accepted): 30-day grace/erasure, 7-day PITR, GDPR/UK-GDPR baseline. Implementation (erasure worker / export) scheduled, not built. | [RFC 0001](rfc/0001-data-retention-and-erasure.md) |
 
 ## P1 — before public beta
 

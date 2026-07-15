@@ -62,11 +62,11 @@ A one-line index of all decisions lives in the root
 
 ## Requests for Comments
 
-| RFC  | Title                                                                               |
-| ---- | ----------------------------------------------------------------------------------- |
-| —    | [RFC template](./rfc/0000-template.md)                                              |
-| 0001 | [Data Retention & Erasure Policy](./rfc/0001-data-retention-and-erasure.md) (Draft) |
-| 0002 | [Wardrobe Domain Model](./rfc/0002-wardrobe-domain-model.md) (Draft)                |
+| RFC  | Title                                                                                  |
+| ---- | -------------------------------------------------------------------------------------- |
+| —    | [RFC template](./rfc/0000-template.md)                                                 |
+| 0001 | [Data Retention & Erasure Policy](./rfc/0001-data-retention-and-erasure.md) (Accepted) |
+| 0002 | [Wardrobe Domain Model](./rfc/0002-wardrobe-domain-model.md) (Accepted)                |
 
 ## Governance
 

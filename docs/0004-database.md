@@ -141,6 +141,14 @@ module.
 
 A single garment the person owns, as structured data derived from photos.
 
+> **Slice-3 shape finalized in [RFC 0002](./rfc/0002-wardrobe-domain-model.md)
+> (Accepted):** `category` (enum) + free `subcategory`, multi-valued
+> colors/materials (JSON + indexed `primaryColorFamily`), `pattern`, `brand`,
+> `size`, `seasons[]`/`occasions[]`, `formality`, `condition`, `isFavorite`,
+> `status` (active/archived, distinct from soft-delete), `provenance`, wear
+> aggregates, and an `aiMetadata` column (empty until Slice 4). The sketch below
+> is the original M0 outline.
+
 - `userId` (FK), `type` (e.g. shirt, trouser, knit), `color`, `material`,
   `formality` (enum), `season` (enum/array), `condition`, `wearCount`,
   `lastWornAt`.
@@ -265,5 +273,7 @@ data-subject erasure from day one.
   tamper-evident record that erasure occurred (without retaining the erased
   content).
 
-The full erasure runbook, retention windows, and the consent model are specified
-in [0010](./0010-security.md).
+The full erasure runbook and consent model are specified in
+[0010](./0010-security.md); the concrete **retention windows** are finalized in
+[RFC 0001](./rfc/0001-data-retention-and-erasure.md) (Accepted) — 30-day
+grace/erasure, 7-day PITR, GDPR/UK-GDPR baseline.

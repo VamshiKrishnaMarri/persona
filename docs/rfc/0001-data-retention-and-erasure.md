@@ -1,6 +1,6 @@
 # RFC 0001 — Data Retention, Export & Erasure Policy
 
-Status: **Draft — in review** (proposal only; no implementation)
+Status: **Accepted** — 2026-07-15 (policy finalized; implementation scheduled, not yet built)
 Date: 2026-07-15
 Author: Founding engineering team
 Resolves: **P0-2** (no concrete retention policy) · fills the retention windows
@@ -122,9 +122,19 @@ Erasure complete — within 30 days of request (GDPR-aligned SLA)
 
 None of the above is built until scheduled; this RFC only fixes **policy**.
 
-## Open questions for review
+## Resolved decisions (2026-07-15)
 
-1. Confirm windows: **30-day** account-deletion grace, **30-day** erasure SLA,
-   **7-day** orphaned-upload sweep, **30/90/365-day** log tiers, **7-day** export link.
-2. Backup-retention policy (Neon PITR window) — accept defaults or define?
-3. Any jurisdiction we must design to now (EU/UK/US-state) beyond GDPR-style?
+1. **Retention windows — accepted as proposed.** Account-deletion **grace = 30
+   days**, with the **hard-delete firing at day 30** (so the GDPR 30-day erasure
+   SLA is met); orphaned-upload sweep **7 days**; log tiers **30 / 90 / 365 days**
+   (ops / Sentry / security); export links **7 days**.
+2. **Backups / PITR = 7 days.** Backups are used only for whole-system disaster
+   recovery, never selective restore of an erased person; erased data rolls off
+   backups within 7 days.
+3. **Regulatory baseline = GDPR / UK-GDPR.** Design to this strictest common
+   standard now; market-specific deltas (CCPA/CPRA opt-outs, minors, other
+   regions) are handled at launch via a compliance review, not built now.
+
+Implementation (session-cleanup, erasure worker + R2 purge + audit record,
+export endpoint, orphaned-upload sweeper) is scheduled per the Rollout section
+above — **not built by accepting this policy**.
