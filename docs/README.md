@@ -62,9 +62,10 @@ A one-line index of all decisions lives in the root
 
 ## Requests for Comments
 
-| RFC | Title                                  |
-| --- | -------------------------------------- |
-| —   | [RFC template](./rfc/0000-template.md) |
+| RFC  | Title                                                                               |
+| ---- | ----------------------------------------------------------------------------------- |
+| —    | [RFC template](./rfc/0000-template.md)                                              |
+| 0001 | [Data Retention & Erasure Policy](./rfc/0001-data-retention-and-erasure.md) (Draft) |
 
 ## Governance
 
