@@ -31,8 +31,9 @@ typing; the human always disposes. Three properties are non-negotiable:
    overwrites a user-verified field.
 3. **Provider-agnostic, behind the gateway.** Detection is a `vision` +
    `structured` request to `IAiGateway` ([0007](../0007-ai.md)); only gateway
-   adapters touch a vendor SDK. Gemini-first ([ADR 0010](../adr/0010-ai-native-intent-orchestration.md)),
-   swappable by configuration.
+   adapters touch a vendor SDK. The provider is **chosen by benchmark** and
+   swappable by configuration (Gemini a leading candidate,
+   [ADR 0010](../adr/0010-ai-native-intent-orchestration.md)).
 
 Recommendation, one line each:
 
@@ -45,13 +46,38 @@ Recommendation, one line each:
   fields are never pre-filled.
 - **Versioned `aiMetadata` envelope** (JSON column already exists — no migration);
   raw per-image output in `WardrobeImage.detectionMeta`.
-- **Gemini 2.5 Flash** default with ordered fallback; images downscaled and
-  content-hash-deduped to cap cost.
+- **Provider selection stays open pending a vision benchmark** (per-attribute
+  accuracy, cost, latency on a golden set); Gemini is a leading candidate, not a
+  commitment. Ordered fallback; images downscaled and content-hash-deduped to
+  cap cost.
 - **Consent- and privacy-gated** (photos leave to a processor): reuse the
   `photos`/`camera` consent scopes, require a provider data-policy check, align
   retention with [RFC 0001](../rfc/0001-data-retention-and-erasure.md).
 - **Do not implement now.** Lands Slice 4 behind a feature flag, once this review
   and ADR 0011 are approved and the Sprint-3 gateway adapter exists.
+
+---
+
+## Post-approval refinements (2026-07-16)
+
+The design was **approved with four refinements**, folded into
+[ADR 0011](../adr/0011-vision-pipeline.md) and reflected throughout this review:
+
+1. **Image-quality gate before inference** — a cheap server-side check
+   (decodability, minimum resolution, size/aspect, blur/exposure) runs before any
+   AI call; a failing image is never sent to a model (§2, §3).
+2. **Detection separated from attribute extraction** — two distinct conceptual
+   stages (presence + crop, then attributes), even if one provider serves both at
+   first (§1, §2).
+3. **Persona normalization & validation layer** — a domain-owned anti-corruption
+   layer that maps provider vocabulary to Persona's canonical RFC 0002 shapes and
+   validates before persistence; raw AI output is never written directly (§2, §6).
+4. **Provider selection stays open** — decided by a vision benchmark on a golden
+   set (accuracy/cost/latency); Gemini is a candidate, not a commitment (§1, §7,
+   implementation plan).
+
+The refined pipeline is five stages:
+**image-quality gate → detection → extraction → Persona normalization & validation → human-verified persistence.**
 
 ---
 
@@ -119,16 +145,22 @@ job**, not a synchronous request handler.
 
 ```mermaid
 flowchart TD
-  A[Client: upload photo to R2 + complete] --> B[Link image to item / analyze action]
+  A[Client uploads photo to R2 + completes] --> B[Link image / analyze action]
   B --> C[Enqueue DetectGarmentAttributes job]
-  C --> D[Worker: Vision orchestration in Persona Core]
-  D --> E[IAiGateway.analyzeImage - prompt@version + garment schema]
-  E --> F[Gemini vision adapter - fetch bytes from R2, call provider]
-  F --> G[Validate structured JSON vs schema + confidences]
-  G --> H[Write WardrobeImage.detectionMeta - raw, per image]
-  G --> I[Write WardrobeItem.aiMetadata - normalized suggestions + status=suggested]
-  I --> J[Client shows suggestions -> human verification]
+  C --> Q{Image quality gate}
+  Q -- fail --> QR[status rejected_quality — ask user to retake]
+  Q -- pass --> DET[Stage 1 detection — garment present + region/crop]
+  DET --> EXT[Stage 2 extraction — IAiGateway.analyzeImage prompt@version + schema]
+  EXT --> N[Persona normalization + validation — map to RFC 0002, validate]
+  N --> MI[Write WardrobeImage.detectionMeta — quality, region, raw]
+  N --> AI[Write WardrobeItem.aiMetadata — normalized suggestions, status suggested]
+  AI --> J[Client shows suggestions — human verification]
 ```
+
+Stages 1 and 2 may be one provider call in the first implementation but remain
+separate contracts (refinement 2); the normalization/validation node is the
+anti-corruption layer (refinement 3); the quality gate (refinement 1) precedes
+any model call.
 
 - **Trigger.** An explicit **analyze action** (recommended) — the user asks for
   suggestions after attaching a photo — so detection is consent-visible and
@@ -327,9 +359,10 @@ Layered, and always degrading to the **manual baseline** (Slice 3), which is
 fully functional without AI.
 
 1. **Provider fallback (gateway).** Ordered chain per capability
-   ([0007](../0007-ai.md)): primary **Gemini 2.5 Flash** → next configured vision
-   provider (e.g. Gemini 2.5 Pro, or another vendor's vision) on error/timeout/
-   rate-limit. Callers are unaware except `provider` in the response.
+   ([0007](../0007-ai.md)): the **benchmark-selected primary** vision provider →
+   next configured provider on error/timeout/rate-limit. Callers are unaware
+   except `provider` in the response. (Provider is chosen by the Phase-1
+   benchmark, not pre-committed — see the implementation plan.)
 2. **Structured-validation repair.** If the model returns JSON that fails the
    schema, retry **once** with a repair instruction; still failing → treat as a
    detection failure.
@@ -390,16 +423,58 @@ decision**, not a technical detail:
 | Privacy exposure via third-party processor | Consent gate + DPA/no-train + minimization + retention alignment.      |
 | Redis becomes load-bearing (queue)         | Promote Redis to a critical readiness dep (P1-9) when the queue lands. |
 
-## Rollout (Slice 4, when scheduled — not now)
+## Implementation plan (Slice 4)
 
-1. Sprint-3 gateway adapter (text + vision) exists and is provider-agnostic.
-2. Add prompt registry + garment schema + eval golden set.
-3. Implement the async `DetectGarmentAttributes` worker + write-back via services.
-4. Ship the review UI; enable behind a **feature flag**; measure acceptance,
-   cost, latency; tune thresholds/prompt.
-5. Only then consider auto-detect-on-link and/or a conversational intent.
+Not started — sequenced for when Slice 4 is approved. Ordered so **provider
+selection is decided by data**, and each stage is built behind the gateway and a
+feature flag. No production code until the revised [ADR 0011](../adr/0011-vision-pipeline.md)
+is approved.
 
-## Open questions (for ADR 0011 / Slice-4 kickoff)
+**Phase 0 — Prerequisites (gating).**
+
+1. Sprint-3 gateway adapter (text + vision) exists and is provider-agnostic
+   (`IAiGateway.analyzeImage`).
+2. Provider **data-policy / privacy go/no-go** for any hosted intermediary
+   (no-training, retention) — [ADR 0010](../adr/0010-ai-native-intent-orchestration.md).
+3. Consent gating wired to the `photos` / `camera` scopes.
+
+**Phase 1 — Benchmark & contracts (decides the provider — refinements 2 & 4).**
+
+4. Assemble a **golden set** of labeled garment photos (diverse categories,
+   colours, lighting, on/off-body).
+5. Build a scoring harness: **per-attribute accuracy, cost, and latency** across
+   candidate providers.
+6. Define the **detection** and **extraction** contracts (separate interfaces),
+   the garment JSON Schema, and per-stage prompts.
+7. Run the benchmark → **select provider(s)** for detection and extraction (they
+   may differ); record the outcome in a short ADR-0011 update.
+
+**Phase 2 — Pipeline, behind a feature flag (refinements 1 & 3).**
+
+8. **Image-quality gate** — inspection dependency + thresholds (reject → retake).
+9. `DetectGarmentAttributes` worker: quality → detection → extraction via the
+   gateway.
+10. **Persona normalization & validation** module — canonical synonym/mapping
+    table + domain validators; raw AI output never persisted directly.
+11. Write-back via the Wardrobe + Media services; versioned `aiMetadata` envelope
+    - `detectionMeta`.
+12. BullMQ wiring + retries/dead-letter; promote Redis to a **critical** readiness
+    dependency (P1-9).
+
+**Phase 3 — Verification UX & rollout.**
+
+13. Human-verification review UI (mobile): accept / edit / reject per field.
+14. Enable behind the flag for a cohort; measure acceptance, cost, latency; tune
+    thresholds/prompts via the calibration loop.
+15. Only then consider auto-detect-on-link and/or a conversational
+    `analyze_garment` intent.
+
+**Definition of done:** benchmark-selected provider(s); quality + detection +
+extraction + normalization/validation stages covered by unit + integration
+tests; full flow verified against real Neon + R2; docs parity; CI green;
+shipped behind a feature flag.
+
+## Open questions (for the Slice-4 kickoff)
 
 1. **Trigger:** explicit analyze action (recommended) vs. auto-on-link.
 2. **Draft items:** does analyze create a draft item, or return suggestions for a
@@ -407,5 +482,5 @@ decision**, not a technical detail:
 3. **Multi-image synthesis:** how to combine detections from several photos of one
    item (first-photo-wins vs. merge).
 4. **Confidence source:** provider scores where available vs. self-report only.
-5. **Provider for vision:** Gemini direct vs. Vertex vs. OpenRouter (pending the
-   ADR 0010 data-policy review).
+5. **Provider(s):** resolved by the Phase-1 benchmark (accuracy/cost/latency), not
+   pre-committed; detection and extraction may use different providers.

@@ -45,8 +45,12 @@ attribute entry only.
 **Now:** Slice 3 approved and tagged **`v0.2.0-wardrobe`**. **Implementation is
 paused.** The Vision pipeline (Slice 4) is designed but **not built** — see the
 [design review](reviews/0003-vision-pipeline-design.md) and
-[ADR 0011 (Proposed)](adr/0011-vision-pipeline.md). No Vision code, adapters, or
-schema changes exist. ADR 0010 (AI direction) also remains Proposed.
+[ADR 0011](adr/0011-vision-pipeline.md). The design was **approved with four
+refinements** (image-quality gate, detection/extraction separation, a Persona
+normalization/validation layer, provider selection open pending benchmark), now
+folded into ADR 0011 with a phased Slice-4 implementation plan; the ADR is
+**Proposed again, awaiting re-approval**. No Vision code, adapters, or schema
+changes exist. ADR 0010 (AI direction) also remains Proposed.
 **Git:** clean; known debt tracked in [TECH_DEBT.md](TECH_DEBT.md).
 
 ---
