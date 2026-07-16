@@ -22,16 +22,15 @@ the design docs (`0001`–`0013`) and the sprint plan
 | Tests                               | ✅ pass (51 specs / 12 suites — incl. Supertest e2e)                                                   | `pnpm test`                  |
 | Boot + `/api/health` + `/api/ready` | ✅ verified against Neon: health 200; ready 200 `degraded` (Postgres critical-up, Redis optional-down) | `node apps/api/dist/main.js` |
 
-**Database milestone:** migrations applied to Neon + schema integrity verified;
-the full auth journey passed **15/15 against the real database** (test user
-cleaned up); readiness refined to critical/optional (ADR 0009). Remaining for
-full completion: R2 signed-upload verification (needs creds) and P0-2 retention
-policy — Slice 3 stays gated until then.
+**Infrastructure Milestone: CLOSED** — tagged `v0.2.0-infrastructure`.
+Verified against real infrastructure: Neon migrations applied + schema integrity;
+full auth journey **15/15** against real Postgres; Cloudflare R2 signed-upload
+round-trip **verified byte-for-byte** (7/7). Retention (RFC 0001) and Wardrobe
+(RFC 0002) policies accepted; P0-1 and P0-2 closed.
 
-**Milestone:** M1 (`v0.1.0-foundation`); Sprint 2 Slices 1–2 committed, plus a
-pre-Slice-3 quality pass and the readiness refinement.
-**Git:** through the quality pass committed (`0113db3`); the readiness refinement
-is uncommitted. Known debt is tracked in [TECH_DEBT.md](TECH_DEBT.md).
+**Now:** **Slice 3 (Wardrobe)** in progress — implementing the approved RFC 0002
+shape. No Vision AI until Wardrobe CRUD is production-ready.
+**Git:** clean; known debt tracked in [TECH_DEBT.md](TECH_DEBT.md).
 
 ---
 

@@ -7,7 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+- Slice 3 (Wardrobe) — in progress.
+
+## [0.2.0] - 2026-07-16
+
+### Added — Infrastructure Milestone (Auth · Users · Media · hardening)
+
+- **Auth + Users (Slice 1)** — registration, login, and rotating, revocable
+  refresh sessions (Argon2id, `@nestjs/jwt`); JWT guard; profile, onboarding, and
+  a consent ledger. Repository ports + Prisma adapters (ADR 0006); `Session` +
+  `Consent` models (ADR 0005).
+- **Media (Slice 2)** — signed Cloudflare R2 upload/download URLs and
+  `WardrobeImage` references, independent of Wardrobe (ADR 0008); upload validation.
+- **Shared infrastructure behind interfaces** — pino structured logging with
+  correlation IDs, a global exception filter + stable error envelope, `CachePort`
+  (Redis), `StoragePort` (R2), helmet, rate limiting, URI versioning, and
+  Swagger/OpenAPI.
+- **Readiness** — `/api/ready` with critical-vs-optional dependency
+  classification (ADR 0009); `/api/health` unchanged.
+- **Engineering quality** — timing-safe login, `RATE_LIMITED` code, stricter auth
+  throttling, a Supertest integration suite (auth journey + media) on in-memory
+  fakes, and cross-cutting unit tests.
+- **Verified against real infrastructure** — Prisma migrations applied to Neon,
+  schema integrity checked, the full auth journey passed **15/15** against real
+  Postgres, and the Cloudflare R2 signed-upload round-trip verified byte-for-byte.
+- **Decisions & policy** — ADRs 0004–0009 accepted; **RFC 0001 (data retention &
+  erasure)** and **RFC 0002 (wardrobe domain)** accepted; ADR 0010 (AI-native
+  orchestration) proposed. P0-1 and P0-2 technical debt closed.
+
+No Vision AI, recommendations, or agent orchestration — deferred by the roadmap.
+
+## [0.1.0] - 2026-07-14
+
+### Added — Foundation + Slice 1 bootstrap
+
+- First commit of the engineering foundation and the Auth + Users vertical slice
+  (see 0.2.0 for the complete infrastructure milestone), plus the expanded
+  documentation set (`docs/0014`–`0021`) and the M1 architecture review.
 
 ## [0.0.0] - 2026-07-11
 
@@ -35,5 +71,7 @@ _Nothing yet._
 
 No business features are included in this milestone by design.
 
-[Unreleased]: https://github.com/VamshiKrishnaMarri/persona/compare/v0.0.0...HEAD
+[Unreleased]: https://github.com/VamshiKrishnaMarri/persona/compare/v0.2.0-infrastructure...HEAD
+[0.2.0]: https://github.com/VamshiKrishnaMarri/persona/compare/v0.1.0-foundation...v0.2.0-infrastructure
+[0.1.0]: https://github.com/VamshiKrishnaMarri/persona/compare/v0.0.0...v0.1.0-foundation
 [0.0.0]: https://github.com/VamshiKrishnaMarri/persona/releases/tag/v0.0.0
