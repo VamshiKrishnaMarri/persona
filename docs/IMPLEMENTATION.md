@@ -24,9 +24,13 @@ the design docs (`0001`–`0013`) and the sprint plan
 
 **Infrastructure Milestone: CLOSED** — tagged `v0.2.0-infrastructure`.
 Verified against real infrastructure: Neon migrations applied + schema integrity;
-full auth journey **15/15** against real Postgres; Cloudflare R2 signed-upload
-round-trip **verified byte-for-byte** (7/7). Retention (RFC 0001) and Wardrobe
-(RFC 0002) policies accepted; P0-1 and P0-2 closed.
+full auth journey **15/15** against real Postgres; **comprehensive Cloudflare R2
+verification (2026-07-16, 16 checks)** — presigned PUT (short-lived, ≤5 min),
+upload, object confirmed via HEAD, metadata persistence, byte-for-byte download,
+and expired + tampered URLs both rejected (403). Retention (RFC 0001) and Wardrobe
+(RFC 0002) policies accepted; P0-1 and P0-2 closed. Two P1 hardening findings
+tracked: presigned PUT does not enforce size/content-type (P1-4), R2 CORS unset
+(web-launch only) — see [TECH_DEBT.md](TECH_DEBT.md).
 
 **Now:** **Slice 3 (Wardrobe)** in progress — implementing the approved RFC 0002
 shape. No Vision AI until Wardrobe CRUD is production-ready.
