@@ -26,11 +26,25 @@ export interface PresignedUpload {
   readonly expiresAt: string;
 }
 
+/** Authoritative object metadata, read back from storage (not client-reported). */
+export interface StoredObject {
+  /** Actual byte length stored. */
+  readonly contentLength: number;
+  /** Stored MIME type, or null if the store did not record one. */
+  readonly contentType: string | null;
+}
+
 export interface StoragePort {
   /** Issue a signed URL for a direct client → storage upload. */
   createUploadUrl(input: CreateUploadUrlInput): Promise<PresignedUpload>;
   /** Issue a signed URL for a direct client ← storage download. */
   createDownloadUrl(key: string, expiresInSeconds?: number): Promise<string>;
+  /**
+   * Read an object's authoritative metadata; null if the object is absent.
+   * Used to validate a client's direct upload after the fact (the presigned
+   * PUT itself enforces neither size nor content type).
+   */
+  head(key: string): Promise<StoredObject | null>;
   /** Delete an object (used by the GDPR hard-delete cascade). */
   delete(key: string): Promise<void>;
 }

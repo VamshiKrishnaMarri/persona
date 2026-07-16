@@ -2,11 +2,17 @@ import { Injectable } from '@nestjs/common';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import type { CreateUploadUrlInput, PresignedUpload, StoragePort } from './storage.port';
+import type {
+  CreateUploadUrlInput,
+  PresignedUpload,
+  StoragePort,
+  StoredObject,
+} from './storage.port';
 
 export interface R2Config {
   readonly accountId?: string;
@@ -75,6 +81,24 @@ export class R2StorageAdapter implements StoragePort {
     return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), {
       expiresIn: expiresInSeconds,
     });
+  }
+
+  async head(key: string): Promise<StoredObject | null> {
+    const { client, bucket } = this.ensureConfigured();
+    try {
+      const res = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+      return {
+        contentLength: Number(res.ContentLength ?? 0),
+        contentType: res.ContentType ?? null,
+      };
+    } catch (err: unknown) {
+      const name = (err as { name?: string }).name;
+      const status = (err as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+      if (name === 'NotFound' || name === 'NoSuchKey' || status === 404) {
+        return null;
+      }
+      throw err;
+    }
   }
 
   async delete(key: string): Promise<void> {

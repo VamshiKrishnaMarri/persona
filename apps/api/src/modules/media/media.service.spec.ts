@@ -28,17 +28,48 @@ describe('MediaService', () => {
     );
   });
 
-  it('marks an upload complete and records dimensions', async () => {
+  it('marks an upload complete, recording the authoritative size + dimensions', async () => {
     const ticket = await service.createUpload('user-1', 'image/png');
+    storage.simulateUpload(ticket.storageKey, { contentLength: 4096 });
+
     const done = await service.completeUpload('user-1', ticket.imageId, {
-      sizeBytes: 1234,
+      sizeBytes: 999, // advisory; ignored in favour of storage
       width: 800,
       height: 600,
     });
 
     expect(done.status).toBe('uploaded');
+    expect(done.sizeBytes).toBe(4096); // read back from storage, not the client
     expect(done.width).toBe(800);
     expect(done.height).toBe(600);
+  });
+
+  it('rejects completion when the bytes never landed in storage', async () => {
+    const ticket = await service.createUpload('user-1', 'image/png');
+    // no simulateUpload → the object is absent
+    await expect(service.completeUpload('user-1', ticket.imageId, {})).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+  });
+
+  it('rejects an oversized upload and deletes the object', async () => {
+    const ticket = await service.createUpload('user-1', 'image/png');
+    storage.simulateUpload(ticket.storageKey, { contentLength: 16 * 1024 * 1024 });
+
+    await expect(service.completeUpload('user-1', ticket.imageId, {})).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect(storage.deleted.has(ticket.storageKey)).toBe(true);
+  });
+
+  it('rejects a content-type mismatch and deletes the object', async () => {
+    const ticket = await service.createUpload('user-1', 'image/png');
+    storage.simulateUpload(ticket.storageKey, { contentType: 'image/gif' });
+
+    await expect(service.completeUpload('user-1', ticket.imageId, {})).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect(storage.deleted.has(ticket.storageKey)).toBe(true);
   });
 
   it("does not let one user complete another user's image", async () => {

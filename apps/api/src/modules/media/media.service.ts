@@ -7,6 +7,7 @@ import {
   IMAGE_EXTENSION,
   isAllowedImageContentType,
   ALLOWED_IMAGE_CONTENT_TYPES,
+  MAX_UPLOAD_BYTES,
 } from './allowed-content-types';
 import type { MarkUploadedInput, WardrobeImage } from './domain/wardrobe-image.entity';
 import { WARDROBE_IMAGE_REPOSITORY } from './domain/wardrobe-image.repository';
@@ -53,13 +54,48 @@ export class MediaService {
     };
   }
 
-  /** Confirm the client finished uploading; records optional dimensions. */
-  completeUpload(
+  /**
+   * Confirm the client finished uploading. Because a presigned PUT enforces
+   * neither size nor content type, the server reads the object back from
+   * storage (HEAD) and validates it: absent bytes, oversized objects, or a
+   * content type that does not match what was requested are rejected (and the
+   * bad object deleted). Size is taken from storage, not the client (TECH_DEBT
+   * P1-4). Client-reported dimensions are advisory metadata only.
+   */
+  async completeUpload(
     userId: string,
     imageId: string,
     input: MarkUploadedInput,
   ): Promise<WardrobeImage> {
-    return this.images.markUploaded(imageId, userId, input);
+    const image = await this.images.findByIdForUser(imageId, userId);
+    if (image === null) {
+      throw new NotFoundError('Image not found');
+    }
+
+    const object = await this.storage.head(image.storageKey);
+    if (object === null) {
+      throw new ValidationError('Upload not found in storage; the bytes were never received.');
+    }
+    if (object.contentLength > MAX_UPLOAD_BYTES) {
+      await this.storage.delete(image.storageKey);
+      throw new ValidationError('Uploaded file exceeds the maximum allowed size.', {
+        sizeBytes: object.contentLength,
+        maxBytes: MAX_UPLOAD_BYTES,
+      });
+    }
+    if (object.contentType !== null && object.contentType !== image.contentType) {
+      await this.storage.delete(image.storageKey);
+      throw new ValidationError('Uploaded content type does not match the requested type.', {
+        expected: image.contentType,
+        actual: object.contentType,
+      });
+    }
+
+    return this.images.markUploaded(imageId, userId, {
+      sizeBytes: object.contentLength, // authoritative, read from storage
+      width: input.width,
+      height: input.height,
+    });
   }
 
   /** Issue a short-lived signed URL to GET an owned image's bytes from R2. */
