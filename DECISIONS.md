@@ -19,5 +19,7 @@ process for proposing and recording decisions is in
 | [0007](docs/adr/0007-sprint2-dependency-baseline.md)          | Sprint 2 dependency baseline; DTOs validated with class-validator    | Accepted |
 | [0008](docs/adr/0008-wardrobe-image-media-owned.md)           | `WardrobeImage` is Media-owned and user-scoped; item link deferred   | Accepted |
 | [0009](docs/adr/0009-readiness-dependency-classification.md)  | Readiness classifies dependencies as critical vs optional (degraded) | Accepted |
+| [0010](docs/adr/0010-ai-native-intent-orchestration.md)       | AI-native intent orchestration (OpenRouter, LangGraph, LangSmith)    | Proposed |
+| [0011](docs/adr/0011-vision-pipeline.md)                      | Vision pipeline: async, human-verified garment detection             | Proposed |
 
 New ADRs are added in sequence; use [`docs/adr/0000-template.md`](docs/adr/0000-template.md).

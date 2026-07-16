@@ -42,7 +42,11 @@ OpenAPI documented; unit + integration specs added. **Verified 11/11 against rea
 Neon** (enums + JSON persisted, FK set/nulled, soft-delete). No Vision — manual
 attribute entry only.
 
-**Now:** Slice 3 shipped; next is Slice 4 (Vision) when the AI roadmap is approved.
+**Now:** Slice 3 approved and tagged **`v0.2.0-wardrobe`**. **Implementation is
+paused.** The Vision pipeline (Slice 4) is designed but **not built** — see the
+[design review](reviews/0003-vision-pipeline-design.md) and
+[ADR 0011 (Proposed)](adr/0011-vision-pipeline.md). No Vision code, adapters, or
+schema changes exist. ADR 0010 (AI direction) also remains Proposed.
 **Git:** clean; known debt tracked in [TECH_DEBT.md](TECH_DEBT.md).
 
 ---

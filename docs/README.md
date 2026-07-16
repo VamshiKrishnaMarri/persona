@@ -38,9 +38,11 @@ Read them in order for onboarding; jump directly by topic once you know the map.
 
 Each milestone receives a permanent engineering review in [`reviews/`](./reviews/).
 
-| Review | Milestone                                                          |
-| ------ | ------------------------------------------------------------------ |
-| 0001   | [M1 Architecture Review](./reviews/0001-m1-architecture-review.md) |
+| Review | Subject                                                                          |
+| ------ | -------------------------------------------------------------------------------- |
+| 0001   | [M1 Architecture Review](./reviews/0001-m1-architecture-review.md)               |
+| 0002   | [AI-Native Architecture Review](./reviews/0002-ai-native-architecture-review.md) |
+| 0003   | [Vision Pipeline Design Review](./reviews/0003-vision-pipeline-design.md)        |
 
 ## Architecture Decision Records
 
@@ -56,6 +58,8 @@ Each milestone receives a permanent engineering review in [`reviews/`](./reviews
 | 0007 | [Sprint 2 dependency baseline & DTO validation](./adr/0007-sprint2-dependency-baseline.md)        |
 | 0008 | [WardrobeImage is Media-owned, user-scoped](./adr/0008-wardrobe-image-media-owned.md)             |
 | 0009 | [Readiness: critical vs optional dependencies](./adr/0009-readiness-dependency-classification.md) |
+| 0010 | [AI-native intent orchestration](./adr/0010-ai-native-intent-orchestration.md) (Proposed)         |
+| 0011 | [Vision pipeline: async, human-verified detection](./adr/0011-vision-pipeline.md) (Proposed)      |
 
 A one-line index of all decisions lives in the root
 [`DECISIONS.md`](../DECISIONS.md).
