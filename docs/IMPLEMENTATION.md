@@ -19,7 +19,7 @@ the design docs (`0001`–`0013`) and the sprint plan
 | Typecheck                           | ✅ pass (9/9)                                                                                          | `pnpm typecheck`             |
 | Lint (strict, no `any`)             | ✅ pass (9/9)                                                                                          | `pnpm lint`                  |
 | Build (all workspaces)              | ✅ pass                                                                                                | `pnpm build`                 |
-| Tests                               | ✅ pass (51 specs / 12 suites — incl. Supertest e2e)                                                   | `pnpm test`                  |
+| Tests                               | ✅ pass (71 specs / 13 suites — incl. Supertest e2e)                                                   | `pnpm test`                  |
 | Boot + `/api/health` + `/api/ready` | ✅ verified against Neon: health 200; ready 200 `degraded` (Postgres critical-up, Redis optional-down) | `node apps/api/dist/main.js` |
 
 **Infrastructure Milestone: CLOSED** — tagged `v0.2.0-infrastructure`.
@@ -33,8 +33,16 @@ uploads rejected server-side at `complete`** (bad object deleted). Retention
 One finding remains: R2 CORS unset (web-launch only) — see
 [TECH_DEBT.md](TECH_DEBT.md).
 
-**Now:** **Slice 3 (Wardrobe)** in progress — implementing the approved RFC 0002
-shape. No Vision AI until Wardrobe CRUD is production-ready.
+**Slice 3 (Wardrobe): COMPLETE** — the approved RFC 0002 shape, built to Clean
+Architecture (domain entity → repository port → Prisma adapter + in-memory fake
+→ service → thin controller). CRUD + filter/paginate, archive/favourite, soft
+delete, and **WardrobeImage ↔ WardrobeItem linking** (the FK lives on the
+Media-owned image; Wardrobe drives the link one-directionally, ADR 0008).
+OpenAPI documented; unit + integration specs added. **Verified 11/11 against real
+Neon** (enums + JSON persisted, FK set/nulled, soft-delete). No Vision — manual
+attribute entry only.
+
+**Now:** Slice 3 shipped; next is Slice 4 (Vision) when the AI roadmap is approved.
 **Git:** clean; known debt tracked in [TECH_DEBT.md](TECH_DEBT.md).
 
 ---

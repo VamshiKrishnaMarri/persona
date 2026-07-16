@@ -15,5 +15,7 @@ import { MediaService } from './media.service';
     MediaService,
     { provide: WARDROBE_IMAGE_REPOSITORY, useClass: PrismaWardrobeImageRepository },
   ],
+  // Exported so Wardrobe can link images to items (ADR 0008 — one-directional).
+  exports: [WARDROBE_IMAGE_REPOSITORY],
 })
 export class MediaModule {}

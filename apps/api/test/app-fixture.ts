@@ -12,6 +12,8 @@ import { FakePasswordHasher } from '../src/modules/auth/infra/fake-password-hash
 import { InMemorySessionRepository } from '../src/modules/auth/infra/in-memory-session.repository';
 import { WARDROBE_IMAGE_REPOSITORY } from '../src/modules/media/domain/wardrobe-image.repository';
 import { InMemoryWardrobeImageRepository } from '../src/modules/media/infra/in-memory-wardrobe-image.repository';
+import { WARDROBE_ITEM_REPOSITORY } from '../src/modules/wardrobe/domain/wardrobe-item.repository';
+import { InMemoryWardrobeItemRepository } from '../src/modules/wardrobe/infra/in-memory-wardrobe-item.repository';
 import { CONSENT_REPOSITORY } from '../src/modules/users/domain/consent.repository';
 import { PROFILE_REPOSITORY } from '../src/modules/users/domain/profile.repository';
 import { USER_REPOSITORY } from '../src/modules/users/domain/user.repository';
@@ -56,6 +58,8 @@ export async function createTestApp(): Promise<INestApplication> {
     .useValue(new FakePasswordHasher())
     .overrideProvider(WARDROBE_IMAGE_REPOSITORY)
     .useValue(new InMemoryWardrobeImageRepository())
+    .overrideProvider(WARDROBE_ITEM_REPOSITORY)
+    .useValue(new InMemoryWardrobeItemRepository())
     .overrideProvider(STORAGE)
     .useValue(new InMemoryStorage())
     .overrideProvider(CACHE)

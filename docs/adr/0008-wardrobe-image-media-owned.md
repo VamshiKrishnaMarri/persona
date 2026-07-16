@@ -50,10 +50,12 @@ upload time, with the wardrobe-item link deferred.**
 
 **Harder / obligations**
 
-- Slice 3 must add the `WardrobeItem` relation + FK on `wardrobeItemId` (a small
-  additive migration) and enforce that a linked image and item share a `userId`.
-- `wardrobeItemId` has no referential integrity until then (acceptable: it is null
-  until detection, and detection is server-controlled).
+- **Done (Slice 3):** the `WardrobeItem` relation + FK on `wardrobeItemId` were
+  added (`onDelete: SetNull`) in an additive migration. Linking is driven by the
+  Wardrobe service (which validates the item is owned and the image uploaded);
+  the dependency is one-directional (Media still never imports Wardrobe).
+- `wardrobeItemId` had no referential integrity before Slice 3 (accepted: it was
+  null until linked, and linking is server-controlled).
 - Updates the [0004](../0004-database.md) `WardrobeImage` charter (adds `userId`,
   `status`, `sizeBytes`; makes `wardrobeItemId` nullable). Recorded here rather
   than changed silently (docs/0013-rfcs.md).

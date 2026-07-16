@@ -141,20 +141,18 @@ module.
 
 A single garment the person owns, as structured data derived from photos.
 
-> **Slice-3 shape finalized in [RFC 0002](./rfc/0002-wardrobe-domain-model.md)
-> (Accepted):** `category` (enum) + free `subcategory`, multi-valued
-> colors/materials (JSON + indexed `primaryColorFamily`), `pattern`, `brand`,
-> `size`, `seasons[]`/`occasions[]`, `formality`, `condition`, `isFavorite`,
-> `status` (active/archived, distinct from soft-delete), `provenance`, wear
-> aggregates, and an `aiMetadata` column (empty until Slice 4). The sketch below
-> is the original M0 outline.
+> **Implemented in Slice 3 — shape finalized in
+> [RFC 0002](./rfc/0002-wardrobe-domain-model.md) (Accepted).** A shape-based
+> `category` enum with a free-text `subcategory`; multi-valued colors/materials
+> (JSON) alongside an indexed `primaryColorFamily`; `pattern`, `brand`, `size`,
+> `seasons[]`/`occasions[]`, `formality`, `condition`, `isFavorite`; a `status`
+> (active/archived, distinct from soft-delete); `provenance`; wear aggregates
+> (`wearCount`, `lastWornAt`); and an `aiMetadata` column (empty until Slice 4).
 
-- `userId` (FK), `type` (e.g. shirt, trouser, knit), `color`, `material`,
-  `formality` (enum), `season` (enum/array), `condition`, `wearCount`,
-  `lastWornAt`.
-- Relations: belongs to one `User`; has many `WardrobeImage`; participates in
-  many `Outfit`.
-- Indexes: `userId`, `type`, `deletedAt`.
+- Relations: belongs to one `User`; has many `WardrobeImage` (FK added in Slice 3,
+  `onDelete: SetNull` so an image outlives its item); will participate in many
+  `Outfit` (Sprint 7).
+- Indexes: `userId`, `category`, `status`, `deletedAt`.
 
 #### WardrobeImage
 

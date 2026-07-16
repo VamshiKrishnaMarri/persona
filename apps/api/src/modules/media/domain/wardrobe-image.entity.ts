@@ -5,13 +5,17 @@ export type WardrobeImageStatus = 'pending' | 'uploaded' | 'processed' | 'failed
 export interface WardrobeImage {
   readonly id: string;
   readonly userId: string;
-  /** Linked after vision detection (Slice 3/4); null until then. */
+  /** Linked to a wardrobe item once attached (Slice 3); null until then. */
   readonly wardrobeItemId: string | null;
   readonly storageKey: string;
   readonly contentType: string;
   readonly sizeBytes: number | null;
   readonly width: number | null;
   readonly height: number | null;
+  /** True for the item's cover image. */
+  readonly isPrimary: boolean;
+  /** Client-defined ordering within an item's gallery; null if unset. */
+  readonly position: number | null;
   readonly status: WardrobeImageStatus;
   readonly createdAt: Date;
 }

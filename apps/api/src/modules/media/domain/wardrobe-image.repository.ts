@@ -14,6 +14,14 @@ export interface WardrobeImageRepository {
   findByIdForUser(id: string, userId: string): Promise<WardrobeImage | null>;
   /** Mark an owned image `uploaded`; throws `NotFoundError` if not owned/missing. */
   markUploaded(id: string, userId: string, input: MarkUploadedInput): Promise<WardrobeImage>;
+  /**
+   * Attach an owned image to a wardrobe item (or detach with `null`). This is
+   * the one write the Wardrobe module drives on a Media-owned row (the link
+   * lives on `WardrobeImage`). Throws `NotFoundError` if not owned/missing.
+   */
+  attachToItem(id: string, userId: string, wardrobeItemId: string | null): Promise<WardrobeImage>;
+  /** List an item's images, oldest first, for the owning user. */
+  listByItem(wardrobeItemId: string, userId: string): Promise<WardrobeImage[]>;
 }
 
 /** DI token for {@link WardrobeImageRepository}. */

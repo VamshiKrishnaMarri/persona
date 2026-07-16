@@ -1,0 +1,155 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { NotFoundError, ValidationError } from '@persona/shared';
+import type { WardrobeImage } from '../media/domain/wardrobe-image.entity';
+import { WARDROBE_IMAGE_REPOSITORY } from '../media/domain/wardrobe-image.repository';
+import type { WardrobeImageRepository } from '../media/domain/wardrobe-image.repository';
+import type { CreateWardrobeItemDto } from './dto/create-wardrobe-item.dto';
+import type { QueryWardrobeItemsDto } from './dto/query-wardrobe-items.dto';
+import type { UpdateWardrobeItemDto } from './dto/update-wardrobe-item.dto';
+import type { WardrobeItem } from './domain/wardrobe-item.entity';
+import { WARDROBE_ITEM_REPOSITORY } from './domain/wardrobe-item.repository';
+import type { WardrobeItemRepository } from './domain/wardrobe-item.repository';
+
+/** A linked image projected for the item detail (no storage key leaks out). */
+export interface WardrobeItemImageView {
+  readonly id: string;
+  readonly status: WardrobeImage['status'];
+  readonly isPrimary: boolean;
+  readonly position: number | null;
+  readonly contentType: string;
+}
+
+/** A wardrobe item together with its linked images. */
+export type WardrobeItemDetail = WardrobeItem & { images: WardrobeItemImageView[] };
+
+/** A page of items plus pagination echo for the client. */
+export interface WardrobeItemListView {
+  readonly items: WardrobeItem[];
+  readonly total: number;
+  readonly limit: number;
+  readonly offset: number;
+}
+
+const DEFAULT_LIMIT = 50;
+
+/**
+ * Wardrobe application service (RFC 0002). Owns all wardrobe business rules;
+ * controllers stay thin. Depends only on ports: its own item repository and the
+ * Media image repository (to link images — the FK lives on `WardrobeImage`, so
+ * Wardrobe drives that single write while Media stays independent of Wardrobe,
+ * ADR 0008). No Vision here — attributes are entered manually in Slice 3.
+ */
+@Injectable()
+export class WardrobeService {
+  constructor(
+    @Inject(WARDROBE_ITEM_REPOSITORY) private readonly items: WardrobeItemRepository,
+    @Inject(WARDROBE_IMAGE_REPOSITORY) private readonly images: WardrobeImageRepository,
+  ) {}
+
+  create(userId: string, dto: CreateWardrobeItemDto): Promise<WardrobeItem> {
+    return this.items.create({
+      userId,
+      category: dto.category,
+      name: dto.name,
+      subcategory: dto.subcategory,
+      brand: dto.brand,
+      size: dto.size,
+      pattern: dto.pattern,
+      formality: dto.formality,
+      condition: dto.condition,
+      primaryColorFamily: dto.primaryColorFamily,
+      colors: dto.colors,
+      materials: dto.materials,
+      seasons: dto.seasons,
+      occasions: dto.occasions,
+      isFavorite: dto.isFavorite,
+      provenance: dto.provenance,
+    });
+  }
+
+  async list(userId: string, query: QueryWardrobeItemsDto): Promise<WardrobeItemListView> {
+    const limit = query.limit ?? DEFAULT_LIMIT;
+    const offset = query.offset ?? 0;
+    const page = await this.items.list(userId, {
+      category: query.category,
+      status: query.status ?? 'active',
+      isFavorite: query.isFavorite,
+      limit,
+      offset,
+    });
+    return { items: page.items, total: page.total, limit, offset };
+  }
+
+  async getById(userId: string, id: string): Promise<WardrobeItemDetail> {
+    const item = await this.requireItem(userId, id);
+    const images = await this.images.listByItem(id, userId);
+    return { ...item, images: images.map(toImageView) };
+  }
+
+  update(userId: string, id: string, dto: UpdateWardrobeItemDto): Promise<WardrobeItem> {
+    return this.items.update(id, userId, {
+      name: dto.name,
+      category: dto.category,
+      subcategory: dto.subcategory,
+      brand: dto.brand,
+      size: dto.size,
+      pattern: dto.pattern,
+      formality: dto.formality,
+      condition: dto.condition,
+      primaryColorFamily: dto.primaryColorFamily,
+      colors: dto.colors,
+      materials: dto.materials,
+      seasons: dto.seasons,
+      occasions: dto.occasions,
+      isFavorite: dto.isFavorite,
+      status: dto.status,
+      provenance: dto.provenance,
+    });
+  }
+
+  remove(userId: string, id: string): Promise<void> {
+    return this.items.softDelete(id, userId);
+  }
+
+  /** Attach an uploaded image to an item; returns the item with its images. */
+  async linkImage(userId: string, itemId: string, imageId: string): Promise<WardrobeItemDetail> {
+    await this.requireItem(userId, itemId);
+    const image = await this.images.findByIdForUser(imageId, userId);
+    if (image === null) {
+      throw new NotFoundError('Image not found');
+    }
+    if (image.status !== 'uploaded' && image.status !== 'processed') {
+      throw new ValidationError('Image is not uploaded yet.', { status: image.status });
+    }
+    await this.images.attachToItem(imageId, userId, itemId);
+    return this.getById(userId, itemId);
+  }
+
+  /** Detach an image from an item. */
+  async unlinkImage(userId: string, itemId: string, imageId: string): Promise<void> {
+    await this.requireItem(userId, itemId);
+    const image = await this.images.findByIdForUser(imageId, userId);
+    if (image === null || image.wardrobeItemId !== itemId) {
+      throw new NotFoundError('Image is not linked to this item.');
+    }
+    await this.images.attachToItem(imageId, userId, null);
+  }
+
+  private async requireItem(userId: string, id: string): Promise<WardrobeItem> {
+    const item = await this.items.findByIdForUser(id, userId);
+    if (item === null) {
+      throw new NotFoundError('Wardrobe item not found');
+    }
+    return item;
+  }
+}
+
+function toImageView(image: WardrobeImage): WardrobeItemImageView {
+  return {
+    id: image.id,
+    status: image.status,
+    isPrimary: image.isPrimary,
+    position: image.position,
+    contentType: image.contentType,
+  };
+}

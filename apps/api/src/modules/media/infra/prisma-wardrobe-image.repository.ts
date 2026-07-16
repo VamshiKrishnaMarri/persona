@@ -47,6 +47,33 @@ export class PrismaWardrobeImageRepository implements WardrobeImageRepository {
     });
     return toImage(row);
   }
+
+  async attachToItem(
+    id: string,
+    userId: string,
+    wardrobeItemId: string | null,
+  ): Promise<WardrobeImage> {
+    const existing = await this.prisma.wardrobeImage.findFirst({
+      where: { id, userId, deletedAt: null },
+      select: { id: true },
+    });
+    if (existing === null) {
+      throw new NotFoundError('Image not found');
+    }
+    const row = await this.prisma.wardrobeImage.update({
+      where: { id },
+      data: { wardrobeItemId },
+    });
+    return toImage(row);
+  }
+
+  async listByItem(wardrobeItemId: string, userId: string): Promise<WardrobeImage[]> {
+    const rows = await this.prisma.wardrobeImage.findMany({
+      where: { wardrobeItemId, userId, deletedAt: null },
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.map(toImage);
+  }
 }
 
 function toImage(row: PrismaWardrobeImage): WardrobeImage {
@@ -59,6 +86,8 @@ function toImage(row: PrismaWardrobeImage): WardrobeImage {
     sizeBytes: row.sizeBytes,
     width: row.width,
     height: row.height,
+    isPrimary: row.isPrimary,
+    position: row.position,
     status: row.status,
     createdAt: row.createdAt,
   };

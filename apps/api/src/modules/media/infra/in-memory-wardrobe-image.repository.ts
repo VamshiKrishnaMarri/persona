@@ -21,6 +21,8 @@ export class InMemoryWardrobeImageRepository implements WardrobeImageRepository 
       sizeBytes: null,
       width: null,
       height: null,
+      isPrimary: false,
+      position: null,
       status: 'pending',
       createdAt: new Date(),
     };
@@ -47,5 +49,25 @@ export class InMemoryWardrobeImageRepository implements WardrobeImageRepository 
     };
     this.rows.set(id, updated);
     return updated;
+  }
+
+  async attachToItem(
+    id: string,
+    userId: string,
+    wardrobeItemId: string | null,
+  ): Promise<WardrobeImage> {
+    const row = this.rows.get(id);
+    if (row === undefined || row.userId !== userId) {
+      throw new NotFoundError('Image not found');
+    }
+    const updated: WardrobeImage = { ...row, wardrobeItemId };
+    this.rows.set(id, updated);
+    return updated;
+  }
+
+  async listByItem(wardrobeItemId: string, userId: string): Promise<WardrobeImage[]> {
+    return [...this.rows.values()]
+      .filter((r) => r.wardrobeItemId === wardrobeItemId && r.userId === userId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   }
 }

@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Slice 3 (Wardrobe) — in progress.
+### Added — Slice 3: Wardrobe
+
+- **Wardrobe domain** (RFC 0002) — `WardrobeItem` with shape-based `category`
+  enum + free `subcategory`, multi-valued colors/materials (JSON +
+  indexed `primaryColorFamily`), pattern/brand/size, `seasons[]`/`occasions[]`,
+  formality, condition, favourite, active/archived status, provenance, wear
+  aggregates, and an `aiMetadata` column (empty until Slice 4).
+- **CRUD REST API** under `/api/v1/wardrobe/items` — create, list
+  (filter by category/status/favourite + pagination), get one (with images),
+  update (incl. archive/favourite), soft delete. Guarded and user-scoped; built
+  to Clean Architecture (repository port + Prisma adapter, thin controller).
+- **Image linking** — link/unlink an uploaded `WardrobeImage` to an item; the FK
+  lives on the Media-owned image and Wardrobe drives the link one-directionally
+  (ADR 0008). Prisma migration adds `wardrobe_items`, nine enums, and the
+  `wardrobe_images` FK (`onDelete: SetNull`).
+- Unit + integration tests (71 specs / 13 suites); full flow **verified 11/11
+  against real Neon**. No Vision, recommendations, or outfits (deferred).
 
 ## [0.2.0] - 2026-07-16
 
