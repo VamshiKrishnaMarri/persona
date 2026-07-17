@@ -107,4 +107,21 @@ export class MediaService {
     const url = await this.storage.createDownloadUrl(image.storageKey);
     return { url };
   }
+
+  /** Read an owned image reference (used by the analysis pipeline). */
+  async getImage(userId: string, imageId: string): Promise<WardrobeImage> {
+    const image = await this.images.findByIdForUser(imageId, userId);
+    if (image === null) {
+      throw new NotFoundError('Image not found');
+    }
+    return image;
+  }
+
+  /**
+   * Persist the structured analysis record on an owned image (Detection Report +
+   * quality + provenance — never raw provider output, ADR 0011).
+   */
+  recordDetection(userId: string, imageId: string, meta: unknown): Promise<WardrobeImage> {
+    return this.images.setDetectionMeta(imageId, userId, meta);
+  }
 }

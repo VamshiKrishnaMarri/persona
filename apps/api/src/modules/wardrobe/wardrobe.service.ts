@@ -111,6 +111,35 @@ export class WardrobeService {
     return this.items.softDelete(id, userId);
   }
 
+  /**
+   * Persist the AI-analysis envelope (suggestions + provenance). Writes ONLY
+   * `aiMetadata` — never canonical attribute columns (ADR 0011: AI never
+   * bypasses human verification). Called by the analysis pipeline.
+   */
+  recordAnalysis(userId: string, itemId: string, aiMetadata: unknown): Promise<WardrobeItem> {
+    return this.items.setAiMetadata(itemId, userId, aiMetadata);
+  }
+
+  /**
+   * Human verification: apply the person's confirmed attributes to the canonical
+   * columns, then mark the analysis `verified`. This is the ONLY path by which
+   * AI-derived attributes reach the domain model (ADR 0011).
+   */
+  async verifyAnalysis(
+    userId: string,
+    itemId: string,
+    dto: UpdateWardrobeItemDto,
+  ): Promise<WardrobeItem> {
+    const updated = await this.update(userId, itemId, dto);
+    const existing = (updated.aiMetadata ?? {}) as Record<string, unknown>;
+    const aiMetadata = {
+      ...existing,
+      status: 'verified',
+      review: { verifiedAt: new Date().toISOString() },
+    };
+    return this.items.setAiMetadata(itemId, userId, aiMetadata);
+  }
+
   /** Attach an uploaded image to an item; returns the item with its images. */
   async linkImage(userId: string, itemId: string, imageId: string): Promise<WardrobeItemDetail> {
     await this.requireItem(userId, itemId);

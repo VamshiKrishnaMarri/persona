@@ -95,9 +95,10 @@ and validates; the person disposes; the manual wardrobe is never blocked by it.*
 
 10. **Versioned `aiMetadata` envelope (no migration).** The existing JSON column
     holds `{ schemaVersion, status, model{provider,model,promptVersion}, attributes{value,confidence}, review, usage }`
-    — the **normalized** result plus provenance. The quality verdict, detection
-    region, and raw per-image output go to `WardrobeImage.detectionMeta`
-    (Media-owned). Indexing/promoting to columns later is a **schema change → RFC**.
+    — the **normalized** result plus provenance. The structured Detection Report,
+    quality verdict, and provenance go to `WardrobeImage.detectionMeta`
+    (Media-owned) — **never the raw provider blob**. Indexing/promoting to columns
+    later is a **schema change → RFC**.
 
 11. **Ordered fallback, graceful terminal states.** Gateway provider fallback →
     one structured-repair retry → capped job retries → `status:"failed"` (or

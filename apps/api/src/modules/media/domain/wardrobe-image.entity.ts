@@ -17,6 +17,11 @@ export interface WardrobeImage {
   /** Client-defined ordering within an item's gallery; null if unset. */
   readonly position: number | null;
   readonly status: WardrobeImageStatus;
+  /**
+   * Structured analysis record: the Detection Report, quality verdict, and AI
+   * provenance (never the raw provider blob — ADR 0011). Null until analyzed.
+   */
+  readonly detectionMeta: unknown;
   readonly createdAt: Date;
 }
 

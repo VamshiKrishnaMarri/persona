@@ -5,7 +5,7 @@
  * capabilities — never a concrete SDK. The switch between providers is a
  * configuration change (see docs/0007-ai.md).
  */
-export const AI_PROVIDERS = ['gemini', 'claude', 'openai', 'local'] as const;
+export const AI_PROVIDERS = ['gemini', 'claude', 'openai', 'local', 'stub'] as const;
 
 export type AiProviderName = (typeof AI_PROVIDERS)[number];
 

@@ -28,6 +28,49 @@ export interface AiTextResponse {
   readonly provider: AiProviderName;
 }
 
+/** A minimal, provider-agnostic JSON Schema for structured output. */
+export type JsonSchema = Record<string, unknown>;
+
+/**
+ * A stored image the gateway adapter resolves server-side. The API never
+ * streams client bytes; the adapter fetches from storage via a signed URL
+ * (docs/0010-security.md, ADR 0011).
+ */
+export interface AiImageRef {
+  readonly storageKey: string;
+  readonly contentType: string;
+}
+
+/** A structured, image-conditioned request (the `vision` + `structured` path). */
+export interface AiVisionRequest {
+  readonly images: readonly AiImageRef[];
+  /** Prompt text (resolved from the prompt registry by name@version). */
+  readonly prompt: string;
+  readonly system?: string;
+  /** Provider-agnostic JSON Schema the structured result must satisfy. */
+  readonly schema: JsonSchema;
+  readonly maxTokens?: number;
+}
+
+/** Token/usage accounting for a request (cost observability at the choke point). */
+export interface AiUsage {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly imageUnits?: number;
+}
+
+/** The result of a structured request, with provenance for auditing. */
+export interface AiStructuredResponse<T> {
+  /** Provider output. Callers MUST normalize + validate before persisting (ADR 0011). */
+  readonly data: T;
+  /** Which provider actually served the request. */
+  readonly provider: AiProviderName;
+  /** Concrete model identifier (e.g. `gemini-2.5-flash`, `stub-vision-v0`). */
+  readonly model: string;
+  readonly usage: AiUsage;
+  readonly latencyMs: number;
+}
+
 /**
  * The capability-typed gateway. Callers ask for a capability; the gateway
  * resolves the concrete provider from configuration and handles fallback.
@@ -38,6 +81,13 @@ export interface IAiGateway {
 
   /** Generate free-form text. */
   generateText(request: AiTextRequest): Promise<AiTextResponse>;
+
+  /**
+   * Structured understanding of one or more images (the `vision` + `structured`
+   * capability). Returns validated structured data plus provenance. The garment
+   * schema/prompt live above the gateway; only adapters import a vendor SDK.
+   */
+  analyzeImage<T>(request: AiVisionRequest): Promise<AiStructuredResponse<T>>;
 }
 
 /** DI token for the gateway. Bound to a concrete adapter when adapters land (Sprint 3). */

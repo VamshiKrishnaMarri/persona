@@ -83,6 +83,23 @@ export class WardrobeController {
     return this.wardrobe.remove(principal.userId, id);
   }
 
+  @Post(':id/verify')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Confirm AI-suggested attributes (human verification, ADR 0011).',
+    description:
+      'Applies the confirmed attributes to the canonical columns and marks the ' +
+      'analysis verified. This is the only way AI-derived attributes are persisted.',
+  })
+  @ApiOkResponse({ type: WardrobeItemResponseDto })
+  verify(
+    @CurrentUser() principal: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateWardrobeItemDto,
+  ) {
+    return this.wardrobe.verifyAnalysis(principal.userId, id, dto);
+  }
+
   @Post(':id/images')
   @HttpCode(200)
   @ApiOperation({ summary: 'Link an uploaded image to this item.' })

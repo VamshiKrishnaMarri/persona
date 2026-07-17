@@ -45,7 +45,8 @@ Recommendation, one line each:
 - **Confidence-gated suggestions** with configurable thresholds; low-confidence
   fields are never pre-filled.
 - **Versioned `aiMetadata` envelope** (JSON column already exists — no migration);
-  raw per-image output in `WardrobeImage.detectionMeta`.
+  the structured Detection Report + provenance in `WardrobeImage.detectionMeta`
+  (never raw provider output).
 - **Provider selection stays open pending a vision benchmark** (per-attribute
   accuracy, cost, latency on a golden set); Gemini is a leading candidate, not a
   commitment. Ordered fallback; images downscaled and content-hash-deduped to
@@ -152,7 +153,7 @@ flowchart TD
   Q -- pass --> DET[Stage 1 detection — garment present + region/crop]
   DET --> EXT[Stage 2 extraction — IAiGateway.analyzeImage prompt@version + schema]
   EXT --> N[Persona normalization + validation — map to RFC 0002, validate]
-  N --> MI[Write WardrobeImage.detectionMeta — quality, region, raw]
+  N --> MI[Write WardrobeImage.detectionMeta — Detection Report, quality, provenance]
   N --> AI[Write WardrobeItem.aiMetadata — normalized suggestions, status suggested]
   AI --> J[Client shows suggestions — human verification]
 ```
@@ -190,8 +191,8 @@ any model call.
    JSON + `usage`/`latencyMs`/`provider`.
 5. The worker **maps** provider output → RFC 0002 attributes with a confidence
    per field, applies **thresholds** (§4), and writes:
-   - `WardrobeImage.detectionMeta` — raw output, bounding boxes if any, model +
-     prompt version (audit/repro; per image).
+   - `WardrobeImage.detectionMeta` — the structured Detection Report (boxes if
+     any) + quality + provenance (audit/repro; per image). Never the raw blob.
    - `WardrobeItem.aiMetadata` — the normalized suggestion envelope (§6),
      `status = "suggested"`.
 6. **Suggestions do not mutate canonical columns.** They live in `aiMetadata`
@@ -286,8 +287,9 @@ now) — **no migration required**. It holds a **versioned envelope**:
 - **`schemaVersion`** gates forward-compatible evolution; readers ignore unknown
   fields, and a bump is required for a breaking shape change.
 - **Split of concerns.** `WardrobeImage.detectionMeta` (Media-owned) holds the
-  **raw, per-image** provider result (boxes, labels, the untouched JSON) for
-  audit/repro; `WardrobeItem.aiMetadata` (Wardrobe-owned) holds the
+  **structured, per-image Detection Report** + quality + provenance (boxes if
+  any) — never the untouched provider JSON; `WardrobeItem.aiMetadata`
+  (Wardrobe-owned) holds the
   **item-level, normalized** suggestion the human reviews. An item with multiple
   photos synthesizes to one `aiMetadata`.
 - **Querying.** `aiMetadata` is not indexed. If we later need to query by AI

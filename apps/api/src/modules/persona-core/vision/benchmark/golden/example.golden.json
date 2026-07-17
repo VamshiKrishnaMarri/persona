@@ -1,0 +1,28 @@
+[
+  {
+    "id": "s1-blue-oxford",
+    "imageStorageKey": "golden/s1-blue-oxford.jpg",
+    "contentType": "image/jpeg",
+    "expected": {
+      "category": "top",
+      "subcategory": "oxford shirt",
+      "primaryColorFamily": "blue",
+      "colors": ["blue"],
+      "pattern": "solid",
+      "formality": "smart_casual",
+      "seasons": ["all_season"],
+      "occasions": ["work", "casual"]
+    }
+  },
+  {
+    "id": "s2-red-chinos",
+    "imageStorageKey": "golden/s2-red-chinos.jpg",
+    "contentType": "image/jpeg",
+    "expected": {
+      "category": "bottom",
+      "primaryColorFamily": "red",
+      "pattern": "solid",
+      "formality": "casual"
+    }
+  }
+]

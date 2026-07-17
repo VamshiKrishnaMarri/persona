@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Slice 4: Vision Intelligence (behind a feature flag)
+
+- **AI Gateway vision boundary** — `IAiGateway.analyzeImage` (`vision` +
+  `structured`) added to `@persona/shared`; a config-selected binding
+  (`AI_VISION_PROVIDER`) with a deterministic **`stub` adapter**. The production
+  provider stays **unlocked** pending a benchmark (ADR 0011).
+- **Five-stage garment-analysis pipeline** orchestrated by **Persona Core**
+  (ADR 0004), off the request path via a `JobQueue` port (in-process adapter):
+  image-quality gate → **detection** (reusable Detection Report) → **extraction**
+  (separate contract) → **Persona normalization & validation** (anti-corruption
+  to RFC 0002 vocabulary) → persist suggestions.
+- **Human-verified persistence** — analysis writes only `WardrobeItem.aiMetadata`
+  (suggestions) + the image's structured `detectionMeta`; canonical columns are
+  written **only** by `POST /wardrobe/items/:id/verify`. AI never bypasses
+  verification and **raw provider output is never persisted**.
+- **AI provenance** (provider, model, detection/prompt/normalization versions,
+  timestamp) recorded with every analysis; versioned `aiMetadata` envelope.
+- **Benchmark harness + golden evaluation dataset** to score providers by
+  per-attribute accuracy, latency, and token cost.
+- `POST /api/v1/analysis/garment` (feature-flagged via `VISION_ENABLED`, 202 +
+  async). Verified 11/11 against real Neon. No recommendations/shopping/Persona Brain.
+
 ### Added — Slice 3: Wardrobe
 
 - **Wardrobe domain** (RFC 0002) — `WardrobeItem` with shape-based `category`

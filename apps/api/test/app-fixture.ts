@@ -1,3 +1,4 @@
+import './setup-env';
 import { type INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { API_GLOBAL_PREFIX } from '@persona/config';
@@ -39,12 +40,8 @@ const noopCache: CachePort = {
  * request path with NO Postgres, Redis, or R2 (docs/0012-development.md).
  */
 export async function createTestApp(): Promise<INestApplication> {
-  process.env.NODE_ENV = 'test';
-  process.env.DATABASE_URL ??= 'postgresql://persona:persona@localhost:5432/persona';
-  process.env.REDIS_URL ??= 'redis://localhost:6379';
-  process.env.JWT_ACCESS_SECRET ??= 'test-secret-at-least-32-characters-long!!';
-  process.env.LOG_LEVEL = 'error';
-
+  // Environment is configured in ./setup-env (imported before AppModule, since
+  // ConfigModule validates at import time).
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(USER_REPOSITORY)
     .useValue(new InMemoryUserRepository())

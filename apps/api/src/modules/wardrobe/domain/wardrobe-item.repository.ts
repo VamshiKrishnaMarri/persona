@@ -18,6 +18,13 @@ export interface WardrobeItemRepository {
   list(userId: string, filter: ListWardrobeItemsFilter): Promise<WardrobeItemPage>;
   update(id: string, userId: string, patch: UpdateWardrobeItemInput): Promise<WardrobeItem>;
   softDelete(id: string, userId: string): Promise<void>;
+  /**
+   * Store the AI-analysis envelope (`aiMetadata`) — normalized suggestions +
+   * provenance only. This NEVER touches the item's canonical attribute columns
+   * (those change only through human verification, ADR 0011). Throws
+   * `NotFoundError` if the item is missing or not owned.
+   */
+  setAiMetadata(id: string, userId: string, aiMetadata: unknown): Promise<WardrobeItem>;
 }
 
 /** DI token for {@link WardrobeItemRepository}. */

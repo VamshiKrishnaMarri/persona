@@ -19,5 +19,8 @@ import { WardrobeService } from './wardrobe.service';
     WardrobeService,
     { provide: WARDROBE_ITEM_REPOSITORY, useClass: PrismaWardrobeItemRepository },
   ],
+  // Exported so Persona Core can persist analysis suggestions via the service
+  // (ADR 0004: write-back through the Wardrobe service; ADR 0011).
+  exports: [WardrobeService],
 })
 export class WardrobeModule {}

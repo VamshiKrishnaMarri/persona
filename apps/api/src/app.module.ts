@@ -7,8 +7,10 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { parseServerEnv, type ServerEnv } from '@persona/config';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { AiModule } from './infra/ai/ai.module';
 import { CacheModule } from './infra/cache/cache.module';
 import { PrismaModule } from './infra/prisma/prisma.module';
+import { QueueModule } from './infra/queue/queue.module';
 import { StorageModule } from './infra/storage/storage.module';
 import { HealthModule } from './modules/health/health.module';
 import { AuthTokenModule } from './modules/auth/token/auth-token.module';
@@ -79,6 +81,8 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
     PrismaModule,
     CacheModule,
     StorageModule,
+    AiModule,
+    QueueModule,
     AuthTokenModule,
     HealthModule,
     // ── MVP feature modules ───────────────────────────────────────────────────

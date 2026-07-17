@@ -24,6 +24,7 @@ export class InMemoryWardrobeImageRepository implements WardrobeImageRepository 
       isPrimary: false,
       position: null,
       status: 'pending',
+      detectionMeta: null,
       createdAt: new Date(),
     };
     this.rows.set(row.id, row);
@@ -69,5 +70,15 @@ export class InMemoryWardrobeImageRepository implements WardrobeImageRepository 
     return [...this.rows.values()]
       .filter((r) => r.wardrobeItemId === wardrobeItemId && r.userId === userId)
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async setDetectionMeta(id: string, userId: string, meta: unknown): Promise<WardrobeImage> {
+    const row = this.rows.get(id);
+    if (row === undefined || row.userId !== userId) {
+      throw new NotFoundError('Image not found');
+    }
+    const updated: WardrobeImage = { ...row, detectionMeta: meta, status: 'processed' };
+    this.rows.set(id, updated);
+    return updated;
   }
 }

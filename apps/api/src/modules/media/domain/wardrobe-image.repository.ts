@@ -22,6 +22,12 @@ export interface WardrobeImageRepository {
   attachToItem(id: string, userId: string, wardrobeItemId: string | null): Promise<WardrobeImage>;
   /** List an item's images, oldest first, for the owning user. */
   listByItem(wardrobeItemId: string, userId: string): Promise<WardrobeImage[]>;
+  /**
+   * Store the structured analysis record (Detection Report + quality +
+   * provenance) and mark the image `processed`. Never the raw provider blob
+   * (ADR 0011). Throws `NotFoundError` if not owned/missing.
+   */
+  setDetectionMeta(id: string, userId: string, meta: unknown): Promise<WardrobeImage>;
 }
 
 /** DI token for {@link WardrobeImageRepository}. */

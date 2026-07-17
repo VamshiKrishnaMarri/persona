@@ -94,6 +94,13 @@ export class InMemoryWardrobeItemRepository implements WardrobeItemRepository {
     this.deleted.add(id);
   }
 
+  async setAiMetadata(id: string, userId: string, aiMetadata: unknown): Promise<WardrobeItem> {
+    const row = this.mustOwn(id, userId);
+    const updated: WardrobeItem = { ...row, aiMetadata, updatedAt: new Date() };
+    this.rows.set(id, updated);
+    return updated;
+  }
+
   private mustOwn(id: string, userId: string): WardrobeItem {
     const row = this.rows.get(id);
     if (row === undefined || row.userId !== userId || this.deleted.has(id)) {

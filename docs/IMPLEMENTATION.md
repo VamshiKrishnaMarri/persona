@@ -19,7 +19,7 @@ the design docs (`0001`–`0013`) and the sprint plan
 | Typecheck                           | ✅ pass (9/9)                                                                                          | `pnpm typecheck`             |
 | Lint (strict, no `any`)             | ✅ pass (9/9)                                                                                          | `pnpm lint`                  |
 | Build (all workspaces)              | ✅ pass                                                                                                | `pnpm build`                 |
-| Tests                               | ✅ pass (71 specs / 13 suites — incl. Supertest e2e)                                                   | `pnpm test`                  |
+| Tests                               | ✅ pass (93 specs / 18 suites — incl. Supertest e2e)                                                   | `pnpm test`                  |
 | Boot + `/api/health` + `/api/ready` | ✅ verified against Neon: health 200; ready 200 `degraded` (Postgres critical-up, Redis optional-down) | `node apps/api/dist/main.js` |
 
 **Infrastructure Milestone: CLOSED** — tagged `v0.2.0-infrastructure`.
@@ -42,15 +42,24 @@ OpenAPI documented; unit + integration specs added. **Verified 11/11 against rea
 Neon** (enums + JSON persisted, FK set/nulled, soft-delete). No Vision — manual
 attribute entry only.
 
-**Now:** Slice 3 approved and tagged **`v0.2.0-wardrobe`**. **Implementation is
-paused.** The Vision pipeline (Slice 4) is designed but **not built** — see the
-[design review](reviews/0003-vision-pipeline-design.md) and
-[ADR 0011](adr/0011-vision-pipeline.md). The design was **approved with four
-refinements** (image-quality gate, detection/extraction separation, a Persona
-normalization/validation layer, provider selection open pending benchmark), now
-folded into ADR 0011 with a phased Slice-4 implementation plan; the ADR is
-**Proposed again, awaiting re-approval**. No Vision code, adapters, or schema
-changes exist. ADR 0010 (AI direction) also remains Proposed.
+**Slice 4 (Vision Intelligence): IMPLEMENTED (behind a feature flag)** — ADR 0011
+built to Clean Architecture. The five-stage pipeline runs off the request path
+(async `JobQueue` port + in-process adapter), orchestrated by **Persona Core**
+(its first real responsibility, ADR 0004): image-quality gate → **detection**
+(reusable Detection Report) → **extraction** (separate contract) →
+**Persona normalization & validation** (anti-corruption to RFC 0002) → persist
+`aiMetadata` suggestions + structured `detectionMeta`. **AI provenance**
+(provider, model, detection/prompt/normalization versions, timestamp) is stored
+with every analysis; **raw provider output is never persisted**; canonical
+columns change **only through human verification** (`POST /wardrobe/items/:id/verify`).
+The `IAiGateway.analyzeImage` boundary keeps providers replaceable — a **`stub`
+adapter** serves it while a **benchmark harness + golden dataset** compare
+candidates (provider selection stays open). Enabled by `VISION_ENABLED` (off by
+default). Verified **11/11 against real Neon** (async suggestions → provenance →
+structured detectionMeta → human verify writes canonical).
+
+**Now:** Slice 4 shipped behind a flag. No recommendations/shopping/Persona Brain.
+ADR 0010 (AI direction) remains Proposed.
 **Git:** clean; known debt tracked in [TECH_DEBT.md](TECH_DEBT.md).
 
 ---

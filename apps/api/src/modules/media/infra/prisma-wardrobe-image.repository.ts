@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type { WardrobeImage as PrismaWardrobeImage } from '@prisma/client';
 import { NotFoundError } from '@persona/shared';
 import { PrismaService } from '../../../infra/prisma/prisma.service';
@@ -74,6 +75,21 @@ export class PrismaWardrobeImageRepository implements WardrobeImageRepository {
     });
     return rows.map(toImage);
   }
+
+  async setDetectionMeta(id: string, userId: string, meta: unknown): Promise<WardrobeImage> {
+    const existing = await this.prisma.wardrobeImage.findFirst({
+      where: { id, userId, deletedAt: null },
+      select: { id: true },
+    });
+    if (existing === null) {
+      throw new NotFoundError('Image not found');
+    }
+    const row = await this.prisma.wardrobeImage.update({
+      where: { id },
+      data: { detectionMeta: meta as Prisma.InputJsonValue, status: 'processed' },
+    });
+    return toImage(row);
+  }
 }
 
 function toImage(row: PrismaWardrobeImage): WardrobeImage {
@@ -89,6 +105,7 @@ function toImage(row: PrismaWardrobeImage): WardrobeImage {
     isPrimary: row.isPrimary,
     position: row.position,
     status: row.status,
+    detectionMeta: row.detectionMeta ?? null,
     createdAt: row.createdAt,
   };
 }

@@ -38,6 +38,22 @@ export const serverEnvSchema = z.object({
   R2_BUCKET: z.string().min(1).optional(),
   /** Full S3-compatible endpoint; if omitted, derived from R2_ACCOUNT_ID. */
   R2_ENDPOINT: z.string().url().optional(),
+
+  // ── AI Gateway / Vision (Slice 4 · docs/0007-ai.md, ADR 0011) ────────────────
+  /**
+   * Active vision provider adapter. `stub` is a deterministic placeholder used
+   * while the production provider is being benchmarked (ADR 0011 — selection
+   * stays open); real providers are added as adapters behind `IAiGateway`.
+   */
+  AI_VISION_PROVIDER: z.enum(['stub', 'gemini', 'claude', 'openai']).default('stub'),
+  /**
+   * Feature flag for the garment-analysis pipeline. Off by default; the analysis
+   * endpoint is disabled unless this is `true` (ADR 0011 — feature-flagged).
+   */
+  VISION_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

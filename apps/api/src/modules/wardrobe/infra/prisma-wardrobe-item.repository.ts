@@ -98,6 +98,15 @@ export class PrismaWardrobeItemRepository implements WardrobeItemRepository {
     await this.prisma.wardrobeItem.update({ where: { id }, data: { deletedAt: new Date() } });
   }
 
+  async setAiMetadata(id: string, userId: string, aiMetadata: unknown): Promise<WardrobeItem> {
+    await this.ensureOwned(id, userId);
+    const row = await this.prisma.wardrobeItem.update({
+      where: { id },
+      data: { aiMetadata: aiMetadata as Prisma.InputJsonValue },
+    });
+    return toItem(row);
+  }
+
   /** Ownership guard: scope by userId first so a caller cannot touch others' rows. */
   private async ensureOwned(id: string, userId: string): Promise<void> {
     const existing = await this.prisma.wardrobeItem.findFirst({
