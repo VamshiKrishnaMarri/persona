@@ -94,6 +94,7 @@ A one-line index of all decisions lives in the root
 
 Repository-level governance lives at the root:
 
+- [`GETTING_STARTED.md`](../GETTING_STARTED.md) — run the mobile app on a simulator (macOS).
 - [`CONTRIBUTING.md`](../CONTRIBUTING.md) — how to contribute.
 - [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) — expected conduct.
 - [`SECURITY.md`](../SECURITY.md) — responsible disclosure.

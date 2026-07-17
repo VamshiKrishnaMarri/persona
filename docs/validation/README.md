@@ -10,6 +10,7 @@ specifies instrumentation, and gates the beta.
 | 0002 | [Wardrobe-Journey Analytics Events](./0002-wardrobe-analytics-events.md) | The PII-free event catalog that makes the metrics measurable.                      |
 | 0003 | [Vision Evaluation Dashboard](./0003-vision-evaluation-dashboard.md)     | Team dashboard for provider accuracy, calibration, cost, and latency.              |
 | 0004 | [Beta Readiness Checklist](./0004-beta-readiness-checklist.md)           | The exit gate: what must be true before inviting 10 users.                         |
+| 0005 | [Mobile Runtime Checklist](./0005-mobile-runtime-checklist.md)           | Simulator acceptance checks per screen (welcome→errors) before continuing.         |
 
 **Headline recommendation:** launch the beta **manual-first** (Vision off) — the
 production vision provider is pending the benchmark (ADR 0011); enable Vision as a

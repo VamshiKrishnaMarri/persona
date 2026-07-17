@@ -165,8 +165,9 @@ NativeWind is applied last: `module.exports = withNativeWind(config, { input:
 ### Environment
 
 The app reads its API base URL from `EXPO_PUBLIC_API_URL` (default
-`http://localhost:3000`). Expo public env vars are the only client-visible
-configuration; no secrets are ever shipped to the client (see
+`http://localhost:3000/api/v1`; Android emulators must use `http://10.0.2.2:3000/api/v1`).
+Copy `apps/mobile/.env.example` → `.env`. Expo public env vars are the only
+client-visible configuration; no secrets are ever shipped to the client (see
 [0010](./0010-security.md)).
 
 ## Workflow: Expo managed + development builds (CNG)
