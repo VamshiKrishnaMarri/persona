@@ -122,16 +122,27 @@ approval) are provided.
 - **Home hero data** — the persona label, outfit, and "why this works" reasons
   are AI/recommendation output (a later sprint); the layout is faithful with
   clearly-placeholder content until that engine lands.
+- **Garment detail + Edit screens** — no approved mockup. The Wardrobe slice
+  ships collection + favourite + delete (all expressible from the mockup + native
+  patterns); details/edit are **not invented**. Data hooks are ready.
+- **Live auth (mobile)** — the Slice-3 API is JWT-guarded and there is no login
+  slice yet; the token store is wired (dev token via `EXPO_PUBLIC_DEV_TOKEN`),
+  and unauthenticated renders a sign-in prompt. A login slice is the prerequisite
+  for live data on device.
+- **Server-side search + pagination** — the wardrobe list API has no text-search
+  param; search is client-side over the loaded page. A search/pagination API
+  enhancement is tracked.
 
 ## 9. Implementation status
 
-| Area                                                            | State                          |
-| --------------------------------------------------------------- | ------------------------------ |
-| Design tokens (dark premium + gold/iridescent + motion)         | ✅ locked (`@persona/ui`)      |
-| Primitives (buttons, rows, progress, header, placeholder, type) | ✅                             |
-| Onboarding (welcome + goals + style + upload)                   | ✅ mockups 1–3/5               |
-| Bottom-nav shell (Home · Wardrobe · ＋ · Insights · Profile)    | ✅                             |
-| Home ("Today's Persona" hero conversation)                      | ✅ layout; data pending        |
-| Wardrobe collection                                             | ▶ next                         |
-| Upload flow · AI analysis · Review & Verify                     | planned (build order)          |
-| Insights · Profile                                              | ⚠ blocked (no approved design) |
+| Area                                                             | State                              |
+| ---------------------------------------------------------------- | ---------------------------------- |
+| Design tokens (dark premium + gold/iridescent + motion)          | ✅ locked (`@persona/ui`)          |
+| Primitives (buttons, rows, progress, header, placeholder, type)  | ✅                                 |
+| Onboarding (welcome + goals + style + upload)                    | ✅ mockups 1–3/5                   |
+| Bottom-nav shell (Home · Wardrobe · ＋ · Insights · Profile)     | ✅                                 |
+| Home ("Today's Persona" hero conversation)                       | ✅ layout; data pending            |
+| Wardrobe collection (grid/search/filter/states/favourite/delete) | ✅ live Slice-3 API (auth pending) |
+| Garment detail · Edit                                            | ⚠ blocked (no approved design)     |
+| Upload flow · AI analysis · Review & Verify                      | planned (build order)              |
+| Insights · Profile                                               | ⚠ blocked (no approved design)     |

@@ -67,6 +67,30 @@ export function GradientButton({
   );
 }
 
+/** Selectable pill/segmented chip (collection filters, mockup "All · Tops · …"). */
+export function Chip({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}): JSX.Element {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[styles.chip, selected && styles.chipSelected]}
+    >
+      <AppText size={13} weight="medium" tone={selected ? 'onLight' : 'secondary'}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
 /** Selectable list row with icon + check (onboarding goals, mockup 1/5). */
 export function OptionRow({
   label,
@@ -126,6 +150,15 @@ const styles = StyleSheet.create({
   ghost: { borderWidth: 1, borderColor: colors.border },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
+  chip: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: radius.full,
+    backgroundColor: colors.black[800],
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  chipSelected: { backgroundColor: colors.ivory[100], borderColor: colors.ivory[100] },
   gradWrap: { borderRadius: radius.full },
   grad: {
     borderRadius: radius.full,

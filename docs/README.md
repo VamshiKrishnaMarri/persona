@@ -50,6 +50,12 @@ Design implementation reviews live in [`design/`](./design/) — the approved
 mockups are the visual source of truth; see
 [design/0001](./design/0001-mobile-design-implementation.md).
 
+## Product
+
+Per-feature product specs (user goal, metrics, analytics, edge cases, DoD) live
+in [`product/`](./product/) — e.g. the
+[Wardrobe Experience](./product/wardrobe-experience.md).
+
 ## Product validation
 
 Pre-beta validation artifacts live in [`validation/`](./validation/) — usability
