@@ -168,3 +168,63 @@ The app reads its API base URL from `EXPO_PUBLIC_API_URL` (default
 `http://localhost:3000`). Expo public env vars are the only client-visible
 configuration; no secrets are ever shipped to the client (see
 [0010](./0010-security.md)).
+
+## Workflow: Expo managed + development builds (CNG)
+
+Persona uses the **Expo managed workflow with prebuild / development builds**
+(Continuous Native Generation) — **not** bare React Native CLI, and Expo Go only
+for throwaway JS-only checks.
+
+- **No `ios/` or `android/` in git.** Native projects are generated on demand by
+  `expo prebuild` from `app.json` + config plugins (`expo-font`,
+  `expo-image-picker`, …). This keeps SDK upgrades declarative (edit config, not
+  hand-merged native files) — sustainable for a small team.
+- **Development builds** (a custom dev client) are the canonical run target
+  because we use config-plugin native config (permission strings, New
+  Architecture) and will add native modules Expo Go can't ship (push/FCM, secure
+  storage, haptics). Adding native = a config plugin, never an eject to bare.
+- **EAS Build/Submit** is the intended path for shared dev builds, CI, and store
+  delivery (aligns with [0020](./0020-release-strategy.md)); `eas.json` +
+  `expo-dev-client` are added when we cut the first shared build.
+
+Why this fits Persona long-term: it preserves the "everything replaceable,
+minimal custom native" principle — native capability enters through versioned,
+declarative plugins; upgrades stay config-driven; and the single TS/Expo stack
+holds without a bare native project to hand-maintain.
+
+## Running the app
+
+Prereqs: Node + `pnpm install` at the repo root; **iOS** needs macOS + Xcode +
+CocoaPods; **Android** needs Android Studio (SDK + an AVD) + JDK. Point the app
+at the API with `EXPO_PUBLIC_API_URL` (LAN IP for physical devices).
+
+```bash
+# iOS Simulator — builds a dev client, generates ios/ via prebuild, launches
+pnpm --filter @persona/mobile exec expo run:ios
+
+# Android Emulator — start an AVD in Android Studio first, then:
+pnpm --filter @persona/mobile exec expo run:android
+
+# Physical device (dev build over USB)
+pnpm --filter @persona/mobile exec expo run:ios --device      # pick the connected iPhone
+pnpm --filter @persona/mobile exec expo run:android --device  # USB debugging on
+
+# After a dev build is installed, iterate on JS with the dev-client Metro:
+pnpm --filter @persona/mobile exec expo start --dev-client     # press i / a, or scan on device
+
+# Expo Go (JS-only, quick checks; config-plugin permissions do NOT apply):
+pnpm --filter @persona/mobile exec expo start                  # press i / a
+```
+
+For a device or a teammate's machine, prefer an **EAS development build**:
+`eas build --profile development --platform ios|android`, install it, then
+`expo start --dev-client`.
+
+## Slice validation rule
+
+Every mobile slice must be **run on at least one simulator (iOS or Android)** and
+any runtime issues fixed **before the slice is considered complete** — typecheck
+
+- lint + a green `expo export` bundle are necessary but not sufficient. The
+  `expo export` bundle (`pnpm --filter @persona/mobile build`) is the automated
+  proxy run in CI-like checks; the simulator run is the acceptance gate.
