@@ -15,6 +15,15 @@
     "android": {
       "package": "com.persona.app"
     },
-    "plugins": ["expo-font"]
+    "plugins": [
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Persona uses your photos to add garments to your wardrobe.",
+          "cameraPermission": "Persona uses your camera to photograph garments for your wardrobe."
+        }
+      ]
+    ]
   }
 }

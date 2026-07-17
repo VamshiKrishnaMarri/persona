@@ -2,6 +2,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/home/home.screen';
 import { ComingSoonScreen } from '../screens/coming-soon.screen';
 import { CollectionScreen } from '../features/wardrobe/collection.screen';
+import { CaptureScreen } from '../features/wardrobe/capture/capture.screen';
 import { TabBar } from './tab-bar';
 
 /**
@@ -26,11 +27,7 @@ export function MainTabs(): JSX.Element {
     <Tab.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Wardrobe" component={CollectionScreen} />
-      <Tab.Screen name="Add">
-        {() => (
-          <ComingSoonScreen title="Add a garment" note="The upload flow lands in a later step." />
-        )}
-      </Tab.Screen>
+      <Tab.Screen name="Add" component={CaptureScreen} />
       <Tab.Screen name="Insights">
         {() => (
           <ComingSoonScreen

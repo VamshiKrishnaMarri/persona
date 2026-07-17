@@ -10,7 +10,10 @@ export type AnalyticsEvent =
   | 'wardrobe_filter_changed'
   | 'wardrobe_item_favorited'
   | 'wardrobe_item_deleted'
-  | 'wardrobe_item_updated';
+  | 'wardrobe_item_updated'
+  | 'item_create_started'
+  | 'photo_uploaded'
+  | 'garment_analysis_requested';
 
 export type AnalyticsProps = Record<string, string | number | boolean>;
 

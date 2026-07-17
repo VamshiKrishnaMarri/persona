@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Image, StyleSheet, View, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, elevation, gradients, radius, spacing } from '../theme/tokens';
 import { AppText } from './text';
@@ -42,10 +42,13 @@ export function Card({
  */
 export function ImagePlaceholder({
   label,
+  uri,
   style,
   rounded = radius.lg,
 }: {
   label?: string;
+  /** When set, the real photo is shown over the placeholder gradient. */
+  uri?: string;
   style?: ViewStyle;
   rounded?: number;
 }): JSX.Element {
@@ -56,8 +59,16 @@ export function ImagePlaceholder({
       end={{ x: 1, y: 1 }}
       style={[styles.placeholder, { borderRadius: rounded }, style]}
     >
+      {uri !== undefined ? (
+        <Image
+          source={{ uri }}
+          resizeMode="cover"
+          style={[StyleSheet.absoluteFillObject, { borderRadius: rounded }]}
+          accessibilityIgnoresInvertColors
+        />
+      ) : null}
       <View style={[styles.sheen, { borderRadius: rounded }]} pointerEvents="none" />
-      {label !== undefined ? (
+      {label !== undefined && uri === undefined ? (
         <AppText
           tone="tertiary"
           size={12}

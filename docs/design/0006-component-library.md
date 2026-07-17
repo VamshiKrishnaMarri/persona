@@ -66,6 +66,17 @@ Structure: `packages/ui/src/{theme, layout, components}` → single barrel
 "(available)" = built and ready; its first screen consumer arrives with an
 upcoming slice (detail/edit, insights, profile, upload, AI review).
 
+`ImagePlaceholder` also accepts a `uri` to show a real photo (used by the capture
+photo slots) — the curated gradient is the fallback.
+
+## Patterns (`patterns/`)
+
+Composed, reusable UX (larger than a primitive). Extracted here when a UX recurs.
+
+| Pattern          | Purpose                                     | Current consumers | Planned reuse              |
+| ---------------- | ------------------------------------------- | ----------------- | -------------------------- |
+| `StagedProgress` | Animated staged stepper (ADR 0011 analysis) | Garment Capture   | any multi-stage async task |
+
 ## Rules
 
 - **No local UI in screens.** `apps/mobile/src/components/ui` was removed; screens

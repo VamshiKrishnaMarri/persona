@@ -42,3 +42,16 @@ export const updateWardrobeItem = (
 export const deleteWardrobeItem = async (id: string): Promise<void> => {
   await apiFetch<undefined>(`/wardrobe/items/${id}`, { method: 'DELETE' });
 };
+
+/** Create a draft item (e.g. category `other`) — used by the capture flow. */
+export const createWardrobeItem = (input: {
+  category: WardrobeItem['category'];
+}): Promise<WardrobeItem> =>
+  apiFetch<WardrobeItem>('/wardrobe/items', { method: 'POST', body: JSON.stringify(input) });
+
+/** Link an uploaded image to an item (Slice-3 `POST /wardrobe/items/:id/images`). */
+export const linkImageToItem = (itemId: string, imageId: string): Promise<WardrobeItemDetail> =>
+  apiFetch<WardrobeItemDetail>(`/wardrobe/items/${itemId}/images`, {
+    method: 'POST',
+    body: JSON.stringify({ imageId }),
+  });
