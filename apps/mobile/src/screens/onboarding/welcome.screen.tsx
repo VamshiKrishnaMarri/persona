@@ -1,20 +1,18 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, spacing, typography } from '@persona/ui';
+import { colors, spacing, typography } from '@persona/ui';
+import { AppText, Button } from '../../components/ui';
 
 export interface WelcomeScreenProps {
-  /** Begin the onboarding flow. */
   onGetStarted: () => void;
-  /** Route an existing user to sign-in. */
   onSignIn: () => void;
 }
 
 /**
- * Onboarding · welcome (mockup screen 1). Faithful to the approved design: a
- * dark ground with a soft warm glow, the letter-spaced PERSONA wordmark under a
- * champagne sparkle, the tagline, an ivory primary pill, and a quiet sign-in
- * link. The official face-mark logo replaces the sparkle once the vector asset
- * is provided (see the Design Review).
+ * Onboarding · welcome (mockup screen 1). Dark ground with a soft warm glow, the
+ * letter-spaced PERSONA wordmark under a champagne sparkle, the tagline, an ivory
+ * primary pill, and a quiet sign-in link. The official face-mark logo replaces
+ * the sparkle once the vector asset is provided (Design Review 0001).
  */
 export function WelcomeScreen({ onGetStarted, onSignIn }: WelcomeScreenProps): JSX.Element {
   const insets = useSafeAreaInsets();
@@ -29,25 +27,28 @@ export function WelcomeScreen({ onGetStarted, onSignIn }: WelcomeScreenProps): J
       <View style={styles.glow} pointerEvents="none" />
 
       <View style={styles.center}>
-        <Text style={styles.sparkle} accessibilityElementsHidden>
+        <AppText tone="accent" size={24} style={styles.sparkle} accessibilityElementsHidden>
           ✦
-        </Text>
-        <Text style={styles.wordmark} accessibilityRole="header">
+        </AppText>
+        <AppText
+          weight="light"
+          size={30}
+          tracking={typography.tracking.wordmark}
+          accessibilityRole="header"
+        >
           PERSONA
-        </Text>
-        <Text style={styles.tagline}>AI Stylist That{'\n'}Understands You</Text>
+        </AppText>
+        <AppText tone="secondary" size={15} tracking={0.3} style={styles.tagline}>
+          AI Stylist That{'\n'}Understands You
+        </AppText>
       </View>
 
       <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onGetStarted}
-          style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-        >
-          <Text style={styles.ctaLabel}>Get Started</Text>
-        </Pressable>
+        <Button label="Get Started" onPress={onGetStarted} />
         <Pressable accessibilityRole="button" onPress={onSignIn} hitSlop={12}>
-          <Text style={styles.signIn}>I already have an account</Text>
+          <AppText tone="secondary" size={14}>
+            I already have an account
+          </AppText>
         </Pressable>
       </View>
     </View>
@@ -55,13 +56,7 @@ export function WelcomeScreen({ onGetStarted, onSignIn }: WelcomeScreenProps): J
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.black[900],
-    paddingHorizontal: spacing.lg,
-  },
-  // Soft champagne glow behind the wordmark (approximation of the mockup's
-  // radial gradient; a true gradient lands with the gradient primitive).
+  root: { flex: 1, backgroundColor: colors.black[900], paddingHorizontal: spacing.lg },
   glow: {
     position: 'absolute',
     top: '20%',
@@ -71,52 +66,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: 'rgba(201, 162, 94, 0.10)',
   },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-  },
-  sparkle: {
-    color: colors.gold[400],
-    fontSize: 24,
-    marginBottom: spacing.sm,
-  },
-  wordmark: {
-    color: colors.ivory[100],
-    fontSize: 30,
-    fontWeight: typography.weight.light,
-    letterSpacing: typography.tracking.wordmark,
-    fontFamily: typography.fontFamily,
-  },
-  tagline: {
-    color: colors.text.secondary,
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
-    letterSpacing: 0.3,
-  },
-  actions: {
-    alignItems: 'center',
-    gap: spacing.lg,
-  },
-  cta: {
-    width: '100%',
-    backgroundColor: colors.ivory[100],
-    borderRadius: radius.full,
-    paddingVertical: 17,
-    alignItems: 'center',
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  ctaLabel: {
-    color: colors.text.onLight,
-    fontSize: 16,
-    fontWeight: typography.weight.semibold,
-  },
-  signIn: {
-    color: colors.text.secondary,
-    fontSize: 14,
-  },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  sparkle: { marginBottom: spacing.sm },
+  tagline: { textAlign: 'center' },
+  actions: { alignItems: 'center', gap: spacing.lg },
 });

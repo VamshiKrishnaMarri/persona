@@ -83,11 +83,19 @@ export const radius = {
 } as const;
 
 /**
- * Typography scale. Satoshi is the approved product typeface; until the font
- * files are bundled (a Design-Review blocker) it falls back to the system face.
+ * Typography scale. Satoshi is the approved product typeface; **Inter** is the
+ * approved interim face (bundled via `@expo-google-fonts/inter`) until Satoshi
+ * is available. `family` maps each weight to the concrete loaded font — RN
+ * selects a face by family name, not `fontWeight`, so components reference these.
  */
 export const typography = {
-  fontFamily: 'Satoshi',
+  fontFamily: 'Inter',
+  family: {
+    light: 'Inter_300Light',
+    regular: 'Inter_400Regular',
+    medium: 'Inter_500Medium',
+    semibold: 'Inter_600SemiBold',
+  },
   size: {
     caption: 13,
     body: 16,
