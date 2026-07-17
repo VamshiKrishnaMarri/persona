@@ -1,0 +1,388 @@
+<title>Persona · Vision Evaluation</title>
+<style>
+  :root {
+    --ground: #f1f1f5;
+    --surface: #ffffff;
+    --surface-2: #f7f7fb;
+    --ink: #191826;
+    --muted: #65647a;
+    --line: #e3e2ec;
+    --accent: #4f46b5;
+    --accent-2: #c3bfef;
+    --accent-soft: #ecebfa;
+    --good: #2e7d57;
+    --warn: #9c6b12;
+    --crit: #c0453b;
+    --good-soft: #e4f1ea;
+    --warn-soft: #f6edd9;
+    --crit-soft: #f7e4e1;
+    --shadow: 0 1px 2px rgba(25, 24, 38, 0.05), 0 8px 24px rgba(25, 24, 38, 0.05);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #121019;
+      --surface: #1b1927;
+      --surface-2: #211f2f;
+      --ink: #ecebf4;
+      --muted: #9997ae;
+      --line: #302e40;
+      --accent: #8f88f2;
+      --accent-2: #4a4677;
+      --accent-soft: #26233a;
+      --good: #63c295;
+      --warn: #d6a445;
+      --crit: #e67d71;
+      --good-soft: #182a22;
+      --warn-soft: #2a2417;
+      --crit-soft: #2c1d1b;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #f1f1f5; --surface: #ffffff; --surface-2: #f7f7fb; --ink: #191826;
+    --muted: #65647a; --line: #e3e2ec; --accent: #4f46b5; --accent-2: #c3bfef;
+    --accent-soft: #ecebfa; --good: #2e7d57; --warn: #9c6b12; --crit: #c0453b;
+    --good-soft: #e4f1ea; --warn-soft: #f6edd9; --crit-soft: #f7e4e1;
+    --shadow: 0 1px 2px rgba(25, 24, 38, 0.05), 0 8px 24px rgba(25, 24, 38, 0.05);
+  }
+  :root[data-theme="dark"] {
+    --ground: #121019; --surface: #1b1927; --surface-2: #211f2f; --ink: #ecebf4;
+    --muted: #9997ae; --line: #302e40; --accent: #8f88f2; --accent-2: #4a4677;
+    --accent-soft: #26233a; --good: #63c295; --warn: #d6a445; --crit: #e67d71;
+    --good-soft: #182a22; --warn-soft: #2a2417; --crit-soft: #2c1d1b;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 40px) 56px; }
+
+  .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent); margin: 0;
+  }
+  h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.08; letter-spacing: -0.02em; margin: 8px 0 0; text-wrap: balance; }
+  .lede { color: var(--muted); max-width: 62ch; margin: 12px 0 0; font-size: 15px; }
+
+  header.top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; justify-content: space-between; }
+  .status-note {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+  }
+  .status-note .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+
+  section { margin-top: clamp(26px, 4vw, 40px); }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 15px; letter-spacing: -0.01em; margin: 0; }
+  .sec-head .hint { font-size: 12px; color: var(--muted); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* KPI strip */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .kpi { padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; }
+  .kpi .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--good); }
+  .kpi.watch .stripe { background: var(--warn); }
+  .kpi.crit .stripe { background: var(--crit); }
+  .kpi .k-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .kpi .k-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+  .kpi .k-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px; letter-spacing: 0.01em;
+    color: var(--good); background: var(--good-soft);
+  }
+  .pill.watch { color: var(--warn); background: var(--warn-soft); }
+  .pill.crit { color: var(--crit); background: var(--crit-soft); }
+  .pill .tick { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* two-column main */
+  .split { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 780px) { .split { grid-template-columns: 1fr; } }
+
+  .panel-pad { padding: 18px 18px 20px; }
+  .panel-pad h3 { margin: 0; font-size: 14px; letter-spacing: -0.01em; }
+  .panel-pad .sub { margin: 4px 0 16px; font-size: 12px; color: var(--muted); }
+
+  /* attribute accuracy rows */
+  .attr { display: grid; grid-template-columns: 118px 1fr 108px; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .attr:first-of-type { border-top: 0; }
+  .attr .name { font-size: 13px; }
+  .track { position: relative; height: 20px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; transform-origin: left; }
+  .bar.off { background: var(--accent-2); }
+  .bar.on { background: var(--accent); mix-blend-mode: normal; }
+  .attr.watch .bar.on { background: var(--warn); }
+  .attr.crit .bar.on { background: var(--crit); }
+  .target { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: 0.55; }
+  .target::after { content: "target"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--muted); letter-spacing: 0.04em; white-space: nowrap; }
+  .nums { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); text-align: right; }
+  .nums .on-val { color: var(--ink); font-weight: 600; }
+  .legend { display: flex; gap: 16px; margin-top: 14px; font-size: 11px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 3px; }
+
+  canvas { display: block; width: 100%; height: auto; }
+  .calib-legend { display: flex; gap: 14px; margin-top: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+
+  /* reasons + table */
+  .reason { display: grid; grid-template-columns: 130px 1fr 42px; gap: 12px; align-items: center; padding: 8px 0; }
+  .reason .rname { font-size: 13px; }
+  .rtrack { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .rbar { height: 100%; background: var(--accent); border-radius: 4px; }
+  .reason .rval { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; text-align: right; color: var(--muted); }
+
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 460px; }
+  th, td { text-align: left; padding: 11px 14px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .tag.current { color: var(--accent); background: var(--accent-soft); }
+  .tag.cand { color: var(--muted); background: var(--surface-2); }
+
+  footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  footer code { font-family: var(--mono); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+
+  .reveal { opacity: 0; transform: translateY(6px); animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { animation: none; opacity: 1; transform: none; } .bar { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top reveal">
+    <div>
+      <p class="eyebrow">Persona · internal</p>
+      <h1>Vision Evaluation</h1>
+      <p class="lede">How well garment analysis reads clothes — benchmark accuracy against the golden set, and what beta users actually accept. The production provider is <strong>not yet chosen</strong>; it is selected here, by data.</p>
+    </div>
+    <div class="status-note"><span class="dot"></span> Illustrative data · online plane activates when analytics are wired</div>
+  </header>
+
+  <section>
+    <div class="kpis">
+      <div class="card kpi reveal" style="animation-delay:.03s">
+        <span class="stripe"></span>
+        <span class="k-label">Observed accuracy</span>
+        <span class="k-value">72<span style="font-size:16px">%</span></span>
+        <span class="k-meta"><span class="pill"><span class="tick"></span>on track</span> target ≥ 70%</span>
+      </div>
+      <div class="card kpi reveal" style="animation-delay:.06s">
+        <span class="stripe"></span>
+        <span class="k-label">Correction rate</span>
+        <span class="k-value">28<span style="font-size:16px">%</span></span>
+        <span class="k-meta"><span class="pill"><span class="tick"></span>on track</span> target ≤ 30%</span>
+      </div>
+      <div class="card kpi reveal" style="animation-delay:.09s">
+        <span class="stripe"></span>
+        <span class="k-label">Latency P95</span>
+        <span class="k-value">6.4<span style="font-size:16px">s</span></span>
+        <span class="k-meta"><span class="pill"><span class="tick"></span>on track</span> target &lt; 8 s</span>
+      </div>
+      <div class="card kpi reveal" style="animation-delay:.12s">
+        <span class="stripe"></span>
+        <span class="k-label">Cost / detection</span>
+        <span class="k-value">$0.0007</span>
+        <span class="k-meta"><span class="pill"><span class="tick"></span>within budget</span></span>
+      </div>
+      <div class="card kpi reveal" style="animation-delay:.15s">
+        <span class="stripe"></span>
+        <span class="k-label">Quality reject</span>
+        <span class="k-value">9<span style="font-size:16px">%</span></span>
+        <span class="k-meta"><span class="pill"><span class="tick"></span>on track</span> target &lt; 15%</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal" style="animation-delay:.12s">
+    <div class="split">
+      <div class="card panel-pad">
+        <h3>Attribute accuracy — benchmark vs. observed</h3>
+        <p class="sub">Offline = golden-set accuracy (the benchmark harness). Observed = accepted-without-edit in the review flow. Divergence flags a provider that scores well but gets corrected in the wild.</p>
+        <div id="attrs"></div>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--accent-2)"></span> Offline (benchmark)</span>
+          <span><span class="sw" style="background:var(--accent)"></span> Observed (accepted)</span>
+          <span><span class="sw" style="background:var(--ink);opacity:.55;width:2px;height:12px;border-radius:1px"></span> ≥ 85% target</span>
+        </div>
+      </div>
+
+      <div class="card panel-pad">
+        <h3>Confidence calibration</h3>
+        <p class="sub">Does a higher suggested confidence actually predict acceptance? On the diagonal = perfectly calibrated.</p>
+        <canvas id="calib" width="320" height="240" role="img" aria-label="Calibration curve: observed acceptance rate rises with suggested confidence, tracking slightly below the perfect-calibration diagonal."></canvas>
+        <div class="calib-legend">
+          <span><span class="sw" style="background:var(--accent)"></span> Observed acceptance</span>
+          <span><span class="sw" style="background:var(--muted);height:2px;width:14px"></span> Perfect calibration</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal" style="animation-delay:.15s">
+    <div class="split">
+      <div class="card panel-pad">
+        <h3>Quality gate — rejection reasons</h3>
+        <p class="sub">Share of images rejected before any inference. A high rate points to capture guidance, not model quality.</p>
+        <div id="reasons"></div>
+      </div>
+
+      <div class="card panel-pad">
+        <h3>Cost &amp; latency by provider</h3>
+        <p class="sub">Candidates are compared on the golden set before the production choice is locked (ADR 0011).</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Provider</th><th></th><th style="text-align:right">P50</th><th style="text-align:right">P95</th><th style="text-align:right">Cost/det.</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>stub</td><td><span class="tag current">current</span></td><td class="num">0.01s</td><td class="num">0.02s</td><td class="num">$0</td></tr>
+              <tr><td>Gemini 2.5 Flash</td><td><span class="tag cand">candidate</span></td><td class="num">~1.4s</td><td class="num">~3.1s</td><td class="num">~$0.0006</td></tr>
+              <tr><td>Claude vision</td><td><span class="tag cand">candidate</span></td><td class="num">~1.8s</td><td class="num">~4.0s</td><td class="num">~$0.0012</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sub" style="margin:12px 0 0">Candidate figures are placeholders until the benchmark runs against real images.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="reveal" style="animation-delay:.18s">
+    Sources — offline: <code>VisionBenchmark</code> over the golden dataset; online: the wardrobe analytics funnel (<code>suggestion_field_action</code>, <code>garment_analysis_*</code>). No end-user PII: only per-attribute counts and rates. Spec: Validation&nbsp;0003 · Events: Validation&nbsp;0002 · Pipeline: ADR&nbsp;0011.
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var ATTRS = [
+      { k: "category", off: 0.94, on: 0.90, target: 0.85 },
+      { k: "primary colour", off: 0.88, on: 0.83, target: 0.85 },
+      { k: "colours", off: 0.80, on: 0.74, target: null },
+      { k: "pattern", off: 0.90, on: 0.85, target: null },
+      { k: "subcategory", off: 0.71, on: 0.64, target: null },
+      { k: "formality", off: 0.62, on: 0.55, target: null },
+      { k: "occasions", off: 0.60, on: 0.52, target: null },
+      { k: "seasons", off: 0.58, on: 0.49, target: null },
+      { k: "materials", off: 0.38, on: 0.31, target: null }
+    ];
+    var REASONS = [
+      { r: "Low resolution", p: 0.41 },
+      { r: "Too small", p: 0.22 },
+      { r: "Bad aspect ratio", p: 0.18 },
+      { r: "Not uploaded", p: 0.12 },
+      { r: "Unsupported type", p: 0.07 }
+    ];
+    var CALIB = [
+      { x: 0.55, y: 0.44 }, { x: 0.65, y: 0.58 }, { x: 0.75, y: 0.71 },
+      { x: 0.85, y: 0.84 }, { x: 0.95, y: 0.93 }
+    ];
+    var pct = function (n) { return Math.round(n * 100) + "%"; };
+    var band = function (v) { return v >= 0.8 ? "" : v >= 0.6 ? "watch" : "crit"; };
+
+    var attrs = document.getElementById("attrs");
+    ATTRS.forEach(function (a) {
+      var cls = band(a.on);
+      var row = document.createElement("div");
+      row.className = "attr" + (cls ? " " + cls : "");
+      var target = a.target != null ? '<span class="target" style="left:' + (a.target * 100) + '%"></span>' : "";
+      row.innerHTML =
+        '<div class="name">' + a.k + "</div>" +
+        '<div class="track">' +
+          '<span class="bar off" style="width:' + (a.off * 100) + '%"></span>' +
+          '<span class="bar on" style="width:' + (a.on * 100) + '%"></span>' +
+          target +
+        "</div>" +
+        '<div class="nums"><span class="on-val">' + pct(a.on) + "</span> · " + pct(a.off) + "</div>";
+      attrs.appendChild(row);
+    });
+
+    var reasons = document.getElementById("reasons");
+    REASONS.forEach(function (d) {
+      var row = document.createElement("div");
+      row.className = "reason";
+      row.innerHTML =
+        '<div class="rname">' + d.r + "</div>" +
+        '<div class="rtrack"><span class="rbar" style="width:' + (d.p * 100) + '%"></span></div>' +
+        '<div class="rval">' + pct(d.p) + "</div>";
+      reasons.appendChild(row);
+    });
+
+    var canvas = document.getElementById("calib");
+    function tok(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
+    }
+    function draw() {
+      var cssW = canvas.clientWidth || 320;
+      var cssH = 240;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = cssW * dpr;
+      canvas.height = cssH * dpr;
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      var pad = { l: 34, r: 12, t: 10, b: 26 };
+      var w = cssW - pad.l - pad.r, h = cssH - pad.t - pad.b;
+      var X = function (v) { return pad.l + v * w; };
+      var Y = function (v) { return pad.t + (1 - v) * h; };
+      var ink = tok("--ink"), muted = tok("--muted"), line = tok("--line"), accent = tok("--accent");
+
+      // grid
+      ctx.strokeStyle = line; ctx.lineWidth = 1;
+      ctx.font = "10px " + tok("--mono");
+      ctx.fillStyle = muted;
+      for (var g = 0; g <= 1.0001; g += 0.25) {
+        ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(X(0), Y(g)); ctx.lineTo(X(1), Y(g)); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.textAlign = "right"; ctx.textBaseline = "middle";
+        ctx.fillText(Math.round(g * 100) + "", pad.l - 6, Y(g));
+      }
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("conf →", pad.l + w / 2, cssH - 12);
+
+      // perfect-calibration diagonal
+      ctx.strokeStyle = muted; ctx.globalAlpha = 0.5; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(X(0.5), Y(0.5)); ctx.lineTo(X(1), Y(1)); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+      // area under observed curve
+      ctx.beginPath();
+      ctx.moveTo(X(CALIB[0].x), Y(0));
+      CALIB.forEach(function (p) { ctx.lineTo(X(p.x), Y(p.y)); });
+      ctx.lineTo(X(CALIB[CALIB.length - 1].x), Y(0));
+      ctx.closePath();
+      ctx.fillStyle = accent; ctx.globalAlpha = 0.10; ctx.fill(); ctx.globalAlpha = 1;
+
+      // observed line
+      ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.lineJoin = "round";
+      ctx.beginPath();
+      CALIB.forEach(function (p, i) { i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)); });
+      ctx.stroke();
+
+      // points, emphasized endpoint
+      CALIB.forEach(function (p, i) {
+        var last = i === CALIB.length - 1;
+        ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), last ? 4.5 : 3, 0, 7);
+        ctx.fillStyle = accent; ctx.fill();
+        if (last) { ctx.strokeStyle = tok("--surface"); ctx.lineWidth = 2; ctx.stroke(); }
+      });
+    }
+    draw();
+    var ro = new ResizeObserver(draw); ro.observe(canvas);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (window.matchMedia) { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw); }
+  })();
+</script>

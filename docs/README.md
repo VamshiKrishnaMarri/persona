@@ -44,6 +44,12 @@ Each milestone receives a permanent engineering review in [`reviews/`](./reviews
 | 0002   | [AI-Native Architecture Review](./reviews/0002-ai-native-architecture-review.md) |
 | 0003   | [Vision Pipeline Design Review](./reviews/0003-vision-pipeline-design.md)        |
 
+## Product validation
+
+Pre-beta validation artifacts live in [`validation/`](./validation/) — usability
+study + success metrics, the wardrobe analytics event catalog, the Vision
+evaluation dashboard, and the [Beta Readiness Checklist](./validation/0004-beta-readiness-checklist.md).
+
 ## Architecture Decision Records
 
 | ADR  | Title                                                                                             |

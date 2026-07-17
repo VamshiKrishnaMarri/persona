@@ -58,8 +58,12 @@ candidates (provider selection stays open). Enabled by `VISION_ENABLED` (off by
 default). Verified **11/11 against real Neon** (async suggestions → provenance →
 structured detectionMeta → human verify writes canonical).
 
-**Now:** Slice 4 shipped behind a flag. No recommendations/shopping/Persona Brain.
-ADR 0010 (AI direction) remains Proposed.
+**Now: Product Validation** (no new product features, no Slice 5). Deliverables in
+[`docs/validation/`](validation/): usability study + success metrics, wardrobe
+analytics event catalog, Vision evaluation dashboard, and the
+[Beta Readiness Checklist](validation/0004-beta-readiness-checklist.md).
+Recommendation: launch the 10-user beta **manual-first** (Vision off) until the
+provider benchmark completes. ADR 0010 (AI direction) remains Proposed.
 **Git:** clean; known debt tracked in [TECH_DEBT.md](TECH_DEBT.md).
 
 ---
