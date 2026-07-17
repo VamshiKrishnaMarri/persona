@@ -59,7 +59,7 @@ Each milestone receives a permanent engineering review in [`reviews/`](./reviews
 | 0008 | [WardrobeImage is Media-owned, user-scoped](./adr/0008-wardrobe-image-media-owned.md)             |
 | 0009 | [Readiness: critical vs optional dependencies](./adr/0009-readiness-dependency-classification.md) |
 | 0010 | [AI-native intent orchestration](./adr/0010-ai-native-intent-orchestration.md) (Proposed)         |
-| 0011 | [Vision pipeline: async, human-verified detection](./adr/0011-vision-pipeline.md) (Proposed)      |
+| 0011 | [Vision pipeline: async, human-verified detection](./adr/0011-vision-pipeline.md) (Accepted)      |
 
 A one-line index of all decisions lives in the root
 [`DECISIONS.md`](../DECISIONS.md).

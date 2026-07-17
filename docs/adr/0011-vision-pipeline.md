@@ -1,6 +1,6 @@
 # ADR 0011 — Vision pipeline: async, human-verified garment detection
 
-Status: **Proposed** — revised 2026-07-16 (design approved with refinements; awaiting re-approval — see [reviews/0003](../reviews/0003-vision-pipeline-design.md))
+Status: **Accepted** — 2026-07-17 (approved with refinements; implemented in Slice 4 behind `VISION_ENABLED` — see [reviews/0003](../reviews/0003-vision-pipeline-design.md))
 Date: 2026-07-16
 Deciders: Founding engineering team
 
