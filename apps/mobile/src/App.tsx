@@ -10,7 +10,7 @@ import '../global.css';
 export function App(): JSX.Element {
   return (
     <AppProviders>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <RootNavigator />
     </AppProviders>
   );

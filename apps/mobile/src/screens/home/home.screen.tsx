@@ -14,7 +14,7 @@ export function HomeScreen(): JSX.Element {
     <Screen>
       <View className="flex-1 justify-center gap-3" style={{ paddingTop: insets.top }}>
         <Heading>Persona</Heading>
-        <Text className="text-base text-ink/60">
+        <Text className="text-base text-ivory/60">
           Foundation ready. Soon: “What should I wear today?”
         </Text>
       </View>

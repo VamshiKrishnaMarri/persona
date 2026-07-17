@@ -2,6 +2,13 @@
 
 Status: Living document · Milestone: M0 (Engineering Foundation)
 
+> **Superseded direction (2026-07-17).** The approved mockups + brand guide make
+> the visual language a **premium dark, fashion-forward** aesthetic. The active
+> source of truth is the Design Review
+> [design/0001-mobile-design-implementation.md](./design/0001-mobile-design-implementation.md)
+> and the `@persona/ui` tokens it seeds. The M0 direction below is retained for
+> history; where the two differ, the Design Review wins.
+
 Persona's visual system is deliberately a **technology-company** aesthetic —
 premium, minimal, high-whitespace — never a fashion marketplace. This document
 defines the aesthetic, the token scale, and how tokens flow into the app.

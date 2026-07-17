@@ -44,6 +44,12 @@ Each milestone receives a permanent engineering review in [`reviews/`](./reviews
 | 0002   | [AI-Native Architecture Review](./reviews/0002-ai-native-architecture-review.md) |
 | 0003   | [Vision Pipeline Design Review](./reviews/0003-vision-pipeline-design.md)        |
 
+## Design
+
+Design implementation reviews live in [`design/`](./design/) — the approved
+mockups are the visual source of truth; see
+[design/0001](./design/0001-mobile-design-implementation.md).
+
 ## Product validation
 
 Pre-beta validation artifacts live in [`validation/`](./validation/) — usability

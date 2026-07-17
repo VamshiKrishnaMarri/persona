@@ -1,33 +1,65 @@
 /**
  * Persona Design Tokens — the single source of truth for the visual system.
  *
- * The aesthetic is technology-company, not fashion: premium, minimal, high
- * whitespace (Apple / Linear / Arc / Anthropic). These tokens also seed the
- * NativeWind/Tailwind theme in the mobile app (see docs/0008-design-system.md).
+ * The approved visual language (mockups + brand guide, 2026-07-17) is a
+ * **premium, dark, fashion-forward** aesthetic: near-black grounds, an ivory
+ * canvas for type, a champagne-gold accent (the brand mark), and a soft
+ * iridescent gradient for confirming/affirmative actions. See the Design Review
+ * `docs/design/0001-mobile-design-implementation.md` (which supersedes the
+ * earlier light "tech-company" direction in docs/0008-design-system.md) and
+ * seeds the NativeWind/Tailwind theme in the mobile app.
  */
 
-/** Core palette. Black + Ivory canvas, Warm Bronze as the single accent. */
+/** Core palette. Near-black grounds, ivory type, champagne-gold accent. */
 export const colors = {
+  /** Grounds and elevations (dark canvas). */
   black: {
-    900: '#0A0A0A',
-    700: '#1A1A1A',
-    500: '#3D3D3D',
+    900: '#0B0B0D', // app ground
+    800: '#141416', // card surface
+    700: '#1B1B1F', // elevated surface
+    600: '#26262B', // hairline / border
+    500: '#3A3A40', // disabled / faint
   },
+  /** Ivory type + light surfaces (e.g. the primary pill button). */
   ivory: {
-    100: '#FBFAF7',
-    200: '#F5F2EC',
-    300: '#EBE7DE',
+    100: '#F5F3EE',
+    200: '#E7E3DA',
+    300: '#CFCABD',
   },
-  bronze: {
-    600: '#8C5E33',
-    500: '#A8763E',
-    400: '#C29A6B',
+  /** Champagne-gold accent — the brand mark and highlights. */
+  gold: {
+    700: '#8C5E33',
+    600: '#A8763E',
+    500: '#C9A25E',
+    400: '#DEBE84',
+    300: '#E8CC8E',
+  },
+  /** Muted mauve, used sparingly (persona chips, accents). */
+  mauve: {
+    500: '#8B7A9B',
+    400: '#A98BB0',
+  },
+  /** Text tiers on the dark ground. */
+  text: {
+    primary: '#F5F3EE',
+    secondary: '#A7A39B',
+    tertiary: '#6E6A62',
+    onLight: '#0B0B0D', // text on the ivory pill button
+  },
+  /** Gradient stops (consumed by a gradient primitive when one lands). */
+  gradient: {
+    /** Warm brand gradient (logo / glow). */
+    gold: ['#E8CC8E', '#C9A25E', '#A8763E'],
+    /** Soft iridescent — affirmative CTAs ("Looks Good", "I Wore This"). */
+    iridescent: ['#C9B7E8', '#E9C4D6', '#EAD9C2'],
   },
   /** Semantic aliases resolved from the palette above. */
-  surface: '#FBFAF7',
-  onSurface: '#0A0A0A',
-  accent: '#A8763E',
-  muted: '#3D3D3D',
+  surface: '#0B0B0D',
+  surfaceElevated: '#141416',
+  onSurface: '#F5F3EE',
+  accent: '#C9A25E',
+  muted: '#6E6A62',
+  border: '#26262B',
 } as const;
 
 /** 8pt spacing grid. */
@@ -42,7 +74,7 @@ export const spacing = {
   '3xl': 64,
 } as const;
 
-/** Corner radii. Default surfaces use 20px per the design language. */
+/** Corner radii. Cards use 20px; pills/CTAs are fully rounded. */
 export const radius = {
   sm: 8,
   md: 12,
@@ -50,9 +82,12 @@ export const radius = {
   full: 9999,
 } as const;
 
-/** Typography scale. Geist is the product typeface. */
+/**
+ * Typography scale. Satoshi is the approved product typeface; until the font
+ * files are bundled (a Design-Review blocker) it falls back to the system face.
+ */
 export const typography = {
-  fontFamily: 'Geist',
+  fontFamily: 'Satoshi',
   size: {
     caption: 13,
     body: 16,
@@ -60,9 +95,15 @@ export const typography = {
     display: 34,
   },
   weight: {
+    light: '300',
     regular: '400',
     medium: '500',
     semibold: '600',
+  },
+  /** Wordmark spacing — the letter-spaced "P E R S O N A" lockup. */
+  tracking: {
+    wordmark: 8,
+    label: 1.5,
   },
 } as const;
 
