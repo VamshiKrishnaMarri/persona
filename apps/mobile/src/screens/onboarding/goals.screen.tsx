@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Briefcase, Compass, Flame, Heart, Minimize2, Sparkles } from 'lucide-react-native';
-import { colors, spacing } from '@persona/ui';
-import { AppText, Button, OnboardingHeader, OptionRow, ProgressBar } from '../../components/ui';
-import type { IconType } from '../../components/ui';
+import type { LucideIcon } from 'lucide-react-native';
+import { AppText, Button, OptionRow, ProgressStepper, TopBar, colors, spacing } from '@persona/ui';
 
-const GOALS: { id: string; label: string; icon: IconType }[] = [
+const GOALS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'confident', label: 'More confident', icon: Sparkles },
   { id: 'professional', label: 'More professional', icon: Briefcase },
   { id: 'attractive', label: 'More attractive', icon: Heart },
@@ -30,7 +29,14 @@ export function GoalsScreen({ onBack, onNext }: GoalsScreenProps): JSX.Element {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <OnboardingHeader step={1} total={5} onBack={onBack} />
+      <TopBar
+        onBack={onBack}
+        trailing={
+          <AppText tone="secondary" size={14} weight="medium">
+            1/5
+          </AppText>
+        }
+      />
 
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <AppText weight="semibold" size={26} style={styles.title}>
@@ -41,7 +47,7 @@ export function GoalsScreen({ onBack, onNext }: GoalsScreenProps): JSX.Element {
         </AppText>
 
         <View style={styles.progress}>
-          <ProgressBar step={1} total={5} />
+          <ProgressStepper step={1} total={5} />
         </View>
 
         <AppText weight="semibold" size={17} style={styles.section}>

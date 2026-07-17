@@ -10,8 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Heart } from 'lucide-react-native';
-import { colors, radius, spacing } from '@persona/ui';
-import { AppText, ImagePlaceholder, OnboardingHeader } from '../../components/ui';
+import { AppText, ImagePlaceholder, TopBar, colors, radius, spacing } from '@persona/ui';
 
 const STYLES = [
   { id: 'minimal', name: 'Minimal', desc: 'Clean, simple and timeless pieces.' },
@@ -51,7 +50,14 @@ export function StyleScreen({ onBack, onNext, onSkip }: StyleScreenProps): JSX.E
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.headerPad}>
-        <OnboardingHeader step={2} total={5} onBack={onBack} />
+        <TopBar
+          onBack={onBack}
+          trailing={
+            <AppText tone="secondary" size={14} weight="medium">
+              2/5
+            </AppText>
+          }
+        />
       </View>
 
       <AppText weight="semibold" size={26} style={styles.title}>

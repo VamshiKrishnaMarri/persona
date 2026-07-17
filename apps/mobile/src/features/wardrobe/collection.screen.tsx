@@ -1,23 +1,30 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Search, X } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '@persona/ui';
-import { AppText } from '../../components/ui';
+import {
+  AppText,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  SearchBar,
+  Skeleton,
+  colors,
+  radius,
+  spacing,
+} from '@persona/ui';
 import { ApiError } from '../../lib/api-client';
 import { track } from '../../lib/analytics';
 import { FilterChips } from './components/filter-chips';
 import { GarmentTile } from './components/garment-tile';
-import { EmptyState, ErrorState, LoadingGrid } from './components/collection-states';
 import { useDeleteItem, useToggleFavorite, useWardrobeItems } from './api/queries';
 import type { WardrobeCategory } from './api/types';
 
 /**
- * Wardrobe · My Collection (mockup). Live Slice-3 API via TanStack Query:
- * category filter chips, client-side search, loading/empty/error states,
- * pull-to-refresh, and optimistic favourite/delete. Requires an auth token
- * (see the auth-store / Design Review 0001) — unauthenticated renders a sign-in
- * prompt rather than failing hard.
+ * Wardrobe · My Collection (mockup). Live Slice-3 API via TanStack Query. Thin
+ * composition of `@persona/ui` components (SearchBar, Chip, EmptyState,
+ * ErrorState, Skeleton) + the feature's GarmentTile/FilterChips. Optimistic
+ * favourite/delete; unauthenticated renders a sign-in prompt.
  */
 export function CollectionScreen(): JSX.Element {
   const insets = useSafeAreaInsets();
@@ -60,33 +67,21 @@ export function CollectionScreen(): JSX.Element {
         <AppText weight="semibold" size={24}>
           My Collection
         </AppText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={searchOpen ? 'Close search' : 'Search wardrobe'}
-          hitSlop={10}
+        <IconButton
+          icon={searchOpen ? X : Search}
+          label={searchOpen ? 'Close search' : 'Search wardrobe'}
           onPress={toggleSearch}
-        >
-          {searchOpen ? (
-            <X size={22} color={colors.text.secondary} strokeWidth={1.5} />
-          ) : (
-            <Search size={22} color={colors.text.secondary} strokeWidth={1.5} />
-          )}
-        </Pressable>
+        />
       </View>
 
       {searchOpen ? (
-        <View style={styles.searchWrap}>
-          <Search size={16} color={colors.text.tertiary} strokeWidth={1.5} />
-          <TextInput
-            autoFocus
+        <View style={styles.search}>
+          <SearchBar
             value={search}
             onChangeText={setSearch}
-            onSubmitEditing={() => track('wardrobe_search', { hasQuery: search.trim().length > 0 })}
+            onSubmit={() => track('wardrobe_search', { hasQuery: search.trim().length > 0 })}
             placeholder="Search your wardrobe"
-            placeholderTextColor={colors.text.tertiary}
-            style={styles.searchInput}
-            returnKeyType="search"
-            accessibilityLabel="Search your wardrobe"
+            autoFocus
           />
         </View>
       ) : null}
@@ -102,14 +97,25 @@ export function CollectionScreen(): JSX.Element {
       </View>
 
       {query.isLoading ? (
-        <View style={styles.body}>
-          <LoadingGrid />
+        <View style={styles.skeletonGrid}>
+          {[0, 1, 2, 3].map((i) => (
+            <View key={i} style={styles.skeletonTile}>
+              <Skeleton width="100%" height={150} rounded={radius.md} />
+              <Skeleton width="70%" height={12} />
+            </View>
+          ))}
         </View>
       ) : query.isError ? (
         <ErrorState
-          message={query.error instanceof Error ? query.error.message : 'Please try again.'}
-          unauthenticated={isUnauthenticated}
-          onRetry={() => void query.refetch()}
+          title={isUnauthenticated ? 'Sign in to see your wardrobe' : "Couldn't load your wardrobe"}
+          message={
+            isUnauthenticated
+              ? 'Your session has ended.'
+              : query.error instanceof Error
+                ? query.error.message
+                : 'Please try again.'
+          }
+          onRetry={isUnauthenticated ? undefined : () => void query.refetch()}
         />
       ) : (
         <FlatList
@@ -126,7 +132,16 @@ export function CollectionScreen(): JSX.Element {
               tintColor={colors.text.secondary}
             />
           }
-          ListEmptyComponent={<EmptyState filtered={filtered} />}
+          ListEmptyComponent={
+            <EmptyState
+              title={filtered ? 'No matches' : 'Your wardrobe is empty'}
+              message={
+                filtered
+                  ? 'Try a different search or filter.'
+                  : 'Add your first garment with the ＋ button to start building your collection.'
+              }
+            />
+          }
           renderItem={({ item }) => (
             <GarmentTile
               item={item}
@@ -148,27 +163,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: spacing.md,
   },
-  searchWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.black[800],
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    height: 44,
-    marginBottom: spacing.md,
-  },
-  searchInput: {
-    flex: 1,
-    color: colors.text.primary,
-    fontSize: 15,
-    fontFamily: typography.family.regular,
-    padding: 0,
-  },
+  search: { marginBottom: spacing.md },
   chips: { marginBottom: spacing.md },
-  body: { flex: 1 },
+  skeletonGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  skeletonTile: { width: '47%', gap: spacing.sm },
   list: { gap: spacing.md, paddingBottom: spacing['2xl'] },
   column: { gap: spacing.md },
 });

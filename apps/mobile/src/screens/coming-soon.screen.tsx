@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@persona/ui';
-import { AppText } from '../components/ui';
+import { AppText, colors, spacing } from '@persona/ui';
 
 /**
  * Honest placeholder for a tab whose screen is not yet built or whose design is

@@ -2,8 +2,17 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bell, Check, Heart, Menu } from 'lucide-react-native';
-import { colors, radius, spacing } from '@persona/ui';
-import { AppText, Button, GradientButton, ImagePlaceholder } from '../../components/ui';
+import {
+  AppText,
+  Badge,
+  Button,
+  GradientButton,
+  HeroCard,
+  IconButton,
+  SectionHeader,
+  colors,
+  spacing,
+} from '@persona/ui';
 
 const GREETING = (): string => {
   const h = new Date().getHours();
@@ -21,10 +30,9 @@ const REASONS = [
 ];
 
 /**
- * Home — Persona's primary conversation with the user (roadmap adjustment): a
- * single hero recommendation ("Today's Persona") with clear actions, not a
- * dashboard of cards. Recommendation data is wired to Persona Core in a later
- * sprint; here the hero layout + actions are faithful with placeholder content.
+ * Home — Persona's primary conversation (roadmap adjustment): a single hero
+ * recommendation with clear actions, not a dashboard. Composed entirely from
+ * `@persona/ui`. Recommendation data is wired to Persona Core in a later sprint.
  */
 export function HomeScreen(): JSX.Element {
   const insets = useSafeAreaInsets();
@@ -40,7 +48,7 @@ export function HomeScreen(): JSX.Element {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Menu size={22} color={colors.text.secondary} strokeWidth={1.5} />
+          <IconButton icon={Menu} label="Menu" />
           <View style={styles.greeting}>
             <AppText weight="semibold" size={17}>
               {GREETING()}
@@ -49,41 +57,44 @@ export function HomeScreen(): JSX.Element {
               {TODAY()}
             </AppText>
           </View>
-          <Bell size={22} color={colors.text.secondary} strokeWidth={1.5} />
+          <IconButton icon={Bell} label="Notifications" />
         </View>
 
-        <View style={styles.personaRow}>
-          <AppText weight="semibold" size={22}>
-            Today&apos;s Persona
-          </AppText>
-          <View style={styles.chip}>
-            <AppText tone="accent" size={11}>
-              ✦
-            </AppText>
-            <AppText size={12} weight="medium" tone="secondary">
-              Minimal Professional
-            </AppText>
-          </View>
-        </View>
-
-        <View style={styles.hero}>
-          <ImagePlaceholder label="Today's outfit" style={styles.heroImg} />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={saved ? 'Remove from saved' : 'Save look'}
-            onPress={() => setSaved((s) => !s)}
-            style={styles.save}
-          >
-            <Heart
-              size={20}
-              color={saved ? colors.gold[400] : colors.text.primary}
-              fill={saved ? colors.gold[400] : 'transparent'}
-              strokeWidth={1.5}
+        <SectionHeader
+          title="Today's Persona"
+          trailing={
+            <Badge
+              label="Minimal Professional"
+              tone="gold"
+              icon={
+                <AppText tone="accent" size={11}>
+                  ✦
+                </AppText>
+              }
             />
-          </Pressable>
-        </View>
+          }
+        />
 
-        <AppText weight="semibold" size={15} style={styles.whyTitle}>
+        <HeroCard
+          label="Today's outfit"
+          overlay={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={saved ? 'Remove from saved' : 'Save look'}
+              onPress={() => setSaved((s) => !s)}
+              style={styles.save}
+            >
+              <Heart
+                size={20}
+                color={saved ? colors.gold[400] : colors.text.primary}
+                fill={saved ? colors.gold[400] : 'transparent'}
+                strokeWidth={1.5}
+              />
+            </Pressable>
+          }
+        />
+
+        <AppText weight="semibold" size={15}>
           Why this works
         </AppText>
         <View style={styles.reasons}>
@@ -111,24 +122,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: spacing.lg, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   greeting: { alignItems: 'center' },
-  personaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: radius.full,
-    backgroundColor: colors.black[800],
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  hero: { borderRadius: radius.lg, overflow: 'hidden' },
-  heroImg: { width: '100%', aspectRatio: 0.82, borderRadius: radius.lg },
   save: {
-    position: 'absolute',
-    top: spacing.md,
-    right: spacing.md,
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -136,7 +130,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(11,11,13,0.55)',
   },
-  whyTitle: { marginBottom: -spacing.sm },
   reasons: { gap: spacing.sm },
   reason: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   reasonText: { flex: 1 },

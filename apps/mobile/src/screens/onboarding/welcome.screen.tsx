@@ -1,7 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing, typography } from '@persona/ui';
-import { AppText, Button } from '../../components/ui';
+import { AppText, Button, colors, spacing, typography } from '@persona/ui';
 
 export interface WelcomeScreenProps {
   onGetStarted: () => void;

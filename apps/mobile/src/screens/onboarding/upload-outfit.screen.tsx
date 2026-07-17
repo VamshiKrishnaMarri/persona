@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UploadCloud } from 'lucide-react-native';
-import { colors, radius, spacing } from '@persona/ui';
-import { AppText, Button, ImagePlaceholder, OnboardingHeader } from '../../components/ui';
+import { AppText, Button, ImagePlaceholder, TopBar, colors, radius, spacing } from '@persona/ui';
 
 export interface UploadOutfitScreenProps {
   onBack: () => void;
@@ -26,7 +25,14 @@ export function UploadOutfitScreen({
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <OnboardingHeader step={3} total={5} onBack={onBack} />
+      <TopBar
+        onBack={onBack}
+        trailing={
+          <AppText tone="secondary" size={14} weight="medium">
+            3/5
+          </AppText>
+        }
+      />
 
       <View style={styles.body}>
         <AppText weight="semibold" size={26} style={styles.title}>

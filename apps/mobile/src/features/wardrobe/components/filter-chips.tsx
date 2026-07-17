@@ -1,6 +1,5 @@
 import { ScrollView, StyleSheet } from 'react-native';
-import { spacing } from '@persona/ui';
-import { Chip } from '../../../components/ui';
+import { Chip, spacing } from '@persona/ui';
 import type { WardrobeCategory } from '../api/types';
 
 const FILTERS: { label: string; category?: WardrobeCategory }[] = [

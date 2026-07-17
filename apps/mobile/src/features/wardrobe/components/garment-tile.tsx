@@ -1,7 +1,6 @@
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { Heart, MoreHorizontal } from 'lucide-react-native';
-import { colors, radius, spacing } from '@persona/ui';
-import { AppText, ImagePlaceholder } from '../../../components/ui';
+import { AppText, ImagePlaceholder, colors, radius, spacing } from '@persona/ui';
 import type { WardrobeItem } from '../api/types';
 
 /**
