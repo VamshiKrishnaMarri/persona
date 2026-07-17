@@ -115,6 +115,30 @@ export const typography = {
   },
 } as const;
 
-export const tokens = { colors, spacing, radius, typography } as const;
+/**
+ * Motion tokens — durations (ms) + easing control points. Motion is calm and
+ * purposeful (see docs/design/0004-motion.md). Easings are cubic-bezier control
+ * points for `Easing.bezier(...)`; components must animate through these, never
+ * ad-hoc values, so motion stays consistent.
+ */
+export const motion = {
+  duration: {
+    instant: 100,
+    fast: 160,
+    base: 220,
+    slow: 320,
+    entrance: 420,
+  },
+  easing: {
+    /** Standard ease — most transitions. */
+    standard: [0.2, 0, 0, 1],
+    /** Decelerate — elements entering the screen. */
+    decelerate: [0, 0, 0, 1],
+    /** Emphasized — hero / affirmative moments. */
+    emphasized: [0.2, 0.7, 0.2, 1],
+  },
+} as const;
+
+export const tokens = { colors, spacing, radius, typography, motion } as const;
 
 export type Tokens = typeof tokens;

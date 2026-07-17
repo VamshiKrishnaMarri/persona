@@ -102,3 +102,36 @@ Everything above is derivable from the mockups without improvising. The remainin
 screens depend on the §4 assets; per the brief they are **not** approximated —
 they are planned here and built once the assets (or explicit placeholder
 approval) are provided.
+
+## 8. Roadmap adjustments (2026-07-17)
+
+- **Journey → Insights** in the bottom navigation. The tab set is now
+  **Home · Wardrobe · ＋ · Insights · Profile** (Shop→＋, Journey→Insights).
+- **Home is Persona's primary conversation** — a single hero recommendation
+  ("Today's Persona") with clear actions (Suggest another / Looks good), not a
+  dashboard of cards. Implemented to that intent.
+- **Motion** is now specified in [0004-motion.md](./0004-motion.md); all screens
+  animate through the `@persona/ui` `motion` tokens.
+
+### New Design-Review blockers (no approved design yet)
+
+- **Insights screen** — new per this adjustment; no mockup exists. Placeholder in
+  the shell until a design is provided.
+- **Profile screen** — appears in the nav but has no screen mockup. Placeholder
+  until a design is provided.
+- **Home hero data** — the persona label, outfit, and "why this works" reasons
+  are AI/recommendation output (a later sprint); the layout is faithful with
+  clearly-placeholder content until that engine lands.
+
+## 9. Implementation status
+
+| Area                                                            | State                          |
+| --------------------------------------------------------------- | ------------------------------ |
+| Design tokens (dark premium + gold/iridescent + motion)         | ✅ locked (`@persona/ui`)      |
+| Primitives (buttons, rows, progress, header, placeholder, type) | ✅                             |
+| Onboarding (welcome + goals + style + upload)                   | ✅ mockups 1–3/5               |
+| Bottom-nav shell (Home · Wardrobe · ＋ · Insights · Profile)    | ✅                             |
+| Home ("Today's Persona" hero conversation)                      | ✅ layout; data pending        |
+| Wardrobe collection                                             | ▶ next                         |
+| Upload flow · AI analysis · Review & Verify                     | planned (build order)          |
+| Insights · Profile                                              | ⚠ blocked (no approved design) |

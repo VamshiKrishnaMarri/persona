@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { HomeScreen } from '../screens/home/home.screen';
+import { MainTabs } from './main-tabs';
 import { WelcomeScreen } from '../screens/onboarding/welcome.screen';
 import { GoalsScreen } from '../screens/onboarding/goals.screen';
 import { StyleScreen } from '../screens/onboarding/style.screen';
@@ -19,17 +19,16 @@ export type RootStackParamList = {
   Goals: undefined;
   Style: undefined;
   UploadOutfit: undefined;
-  Home: undefined;
+  Main: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
- * Root navigation stack. Runs the approved onboarding flow (welcome → goals →
- * style → upload a loved outfit) into the app. The bottom-tab shell — Home ·
- * Wardrobe · ＋ · Journey · Profile (Shop replaced by ＋, deviation #1) — lands
- * with Home. Onboarding answers will be lifted into shared state as those flows
- * are wired to the API.
+ * Root navigation. The approved onboarding flow (welcome → goals → style →
+ * upload a loved outfit) leads into the main tab shell — Home · Wardrobe · ＋ ·
+ * Insights · Profile (Shop→＋; Journey→Insights). Onboarding answers lift into
+ * shared state when wired to the API.
  */
 export function RootNavigator(): JSX.Element {
   return (
@@ -40,7 +39,7 @@ export function RootNavigator(): JSX.Element {
         {({ navigation }) => (
           <WelcomeScreen
             onGetStarted={() => navigation.navigate('Goals')}
-            onSignIn={() => navigation.navigate('Home')}
+            onSignIn={() => navigation.navigate('Main')}
           />
         )}
       </Stack.Screen>
@@ -65,12 +64,12 @@ export function RootNavigator(): JSX.Element {
         {({ navigation }) => (
           <UploadOutfitScreen
             onBack={() => navigation.goBack()}
-            onNext={() => navigation.navigate('Home')}
-            onSkip={() => navigation.navigate('Home')}
+            onNext={() => navigation.navigate('Main')}
+            onSkip={() => navigation.navigate('Main')}
           />
         )}
       </Stack.Screen>
-      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Main" component={MainTabs} />
     </Stack.Navigator>
   );
 }
