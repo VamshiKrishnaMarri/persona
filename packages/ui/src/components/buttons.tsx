@@ -1,8 +1,16 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
 import { colors, gradients, radius } from '../theme/tokens';
 import { AppText } from './text';
+
+// Press feedback is driven by local state + a *static* style array rather than
+// Pressable's `style={({ pressed }) => …}` render-prop. Under the New
+// Architecture with NativeWind's JSX transform, a function `style` on Pressable
+// is dropped (the resolved styles never apply and the pill collapses to nothing
+// — the Welcome "Get Started" button was invisible for exactly this reason).
+// A static array is merged correctly, so we compute `pressed` ourselves.
 
 /** Ivory primary pill (mockup "Primary Button") + a quiet ghost variant. */
 export function Button({
@@ -17,12 +25,15 @@ export function Button({
   disabled?: boolean;
 }): JSX.Element {
   const ghost = variant === 'ghost';
+  const [pressed, setPressed] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      style={[
         styles.btn,
         ghost ? styles.ghost : styles.primary,
         pressed && styles.pressed,
@@ -44,11 +55,14 @@ export function GradientButton({
   label: string;
   onPress?: () => void;
 }): JSX.Element {
+  const [pressed, setPressed] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.gradWrap, pressed && styles.pressed]}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      style={[styles.gradWrap, pressed && styles.pressed]}
     >
       <LinearGradient
         colors={gradients.iridescent}
@@ -86,13 +100,16 @@ export function IconButton({
         ? 'rgba(11,11,13,0.55)'
         : 'transparent';
   const color = variant === 'solid' ? colors.text.onLight : colors.text.primary;
+  const [pressed, setPressed] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
       hitSlop={8}
-      style={({ pressed }) => [
+      style={[
         {
           width: dim,
           height: dim,
@@ -113,6 +130,12 @@ const styles = StyleSheet.create({
   btn: {
     borderRadius: radius.full,
     paddingVertical: 17,
+    paddingHorizontal: 24,
+    // Primary CTAs are full-width pills. Own the width here so the button never
+    // depends on the parent's cross-axis alignment — in a centered container a
+    // width-less pill collapses and the label vanishes (caught on the Welcome
+    // screen during simulator validation).
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -120,7 +143,7 @@ const styles = StyleSheet.create({
   ghost: { borderWidth: 1, borderColor: colors.border },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
-  gradWrap: { borderRadius: radius.full },
+  gradWrap: { borderRadius: radius.full, alignSelf: 'stretch' },
   grad: {
     borderRadius: radius.full,
     paddingVertical: 17,
