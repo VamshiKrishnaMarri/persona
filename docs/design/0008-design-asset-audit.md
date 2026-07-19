@@ -1,92 +1,105 @@
 # Design 0008 — Design Asset Audit
 
-Status: **Blocking Design Review** · Date: 2026-07-20
+Status: **Awaiting production assets** · Date: 2026-07-20
 
-Triggered by a runtime-fidelity review: the app is not using the official
-Persona logo / splash. This audit records, per asset, the expected asset, the
-current implementation, and a compliance status.
+Records, per asset, the expected asset, current implementation, and a compliance
+status. Updated 2026-07-20 with canonical brand decisions and the `brand/`
+scaffolding; a full rerun follows once production assets are delivered.
 
 ## Headline finding
 
-**No official brand-asset source file exists in this repository** — not the
-logo, wordmark, app icon, splash, or brand fonts. The Persona logo and branding
-were shown as **raster mockups in conversation**, but no integrable source file
-(SVG / PNG / OTF) was ever committed. Verified four ways:
+**No production brand-asset source file exists in this repository yet** — not the
+logo, wordmark, app icon, or splash. The Persona branding was shown as **raster
+mockup boards** (`persona1–3.jpeg`, design references only). Re-verified
+2026-07-20: no `brand/` binaries on disk, in history, or in Downloads.
 
-| Check                                   | Result                  |
-| --------------------------------------- | ----------------------- |
-| `git ls-files` (tracked assets)         | none                    |
-| filesystem scan (svg/png/jpg/ttf/otf/…) | none                    |
-| full git history `--diff-filter=A`      | none ever committed     |
-| all branches + stashes                  | only `main`, no stashes |
+Per policy the raster boards are **not traced, cropped, upscaled, or recreated**.
+The infrastructure to consume real exports is now in place (below); the assets
+themselves are pending delivery from design.
 
-(The only images on disk are in `apps/mobile/dist/…`, which is **gitignored
-`expo export` build output** — content-hashed Inter font/bundle files, not brand
-assets.)
+## Canonical decisions (2026-07-20)
 
-Consequently there is **nothing to integrate**: replacing a placeholder requires
-an approved source file to replace it _with_. Per the standing rule — and the
-policy restated for this task — the raster mockups are **not traced or
-recreated**. This matches [design 0001 §4](./0001-mobile-design-implementation.md)
-("Asset gaps — Design-Review blockers"), which already recorded every item below
-as un-provided.
+1. **Tagline:** **WEAR YOUR CONFIDENCE** (the board's "Become your best self"
+   variant is superseded).
+2. **Brand surfaces** (app icon, splash, marketing) → the **gold face/profile
+   mark + wordmark**.
+3. **Product surfaces** (Welcome + in-app) → the approved mockups: **keep the ✦
+   sparkle + PERSONA wordmark**. This is the approved treatment, **not a
+   placeholder** — corrects the earlier classification of these items.
+4. **Production assets only** — no tracing/cropping/upscaling from the boards.
+
+## Scaffolding in place (2026-07-20)
+
+- **`brand/`** kit created — `logo/`, `icons/`, `splash/` (each with a README
+  specifying required files: name, format, dimensions, usage), plus `colors.md`,
+  `typography.md`, `usage.md` populated from the locked tokens + decisions above.
+- **`apps/mobile/app.config.js`** — dynamic Expo config that wires the icon /
+  splash / adaptive-icon / favicon **only when the files exist** under `brand/`.
+  Verified: with assets absent it resolves to app.json unchanged (no `icon`, no
+  `splash`, package + plugins intact) — **no behavior change, no build break**.
 
 ## Compliance report
 
-Status legend: **Correct** (official asset in use) · **Placeholder** (approved
-interim, awaiting source) · **Missing** (nothing in place) · **Incorrect**
-(wrong asset in use).
+Legend: **Correct** (approved asset/treatment in use) · **Placeholder** (approved
+interim, awaiting source) · **Missing** (production asset pending) · **Incorrect**.
 
-| Asset             | Expected (approved source of truth)                                   | Current implementation                                                                     | Status          |
-| ----------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------- |
-| **Persona logo**  | "P + profile + loop" face-mark, vector (mono + gold variants)         | ✦ sparkle glyph (`AppText`) on Welcome — explicit placeholder                              | **Placeholder** |
-| **Splash screen** | Branded splash (mark on dark ground)                                  | None configured in `app.json` → Expo blank default                                         | **Missing**     |
-| **App icon**      | Branded icon (iOS 1024², Android adaptive foreground + bg)            | None in `app.json` → Expo blank default                                                    | **Missing**     |
-| **Wordmark**      | "PERSONA" logotype in the brand face                                  | Letter-spaced **Inter** text (tracking 8) — typographic stand-in                           | **Placeholder** |
-| **Brand colors**  | Approved palette                                                      | Locked in `@persona/ui` tokens (`#0B0B0D`, `#141416`, `#F5F3EE`, gold, …), used everywhere | **Correct**\*   |
-| **Gradients**     | Champagne-gold + iridescent CTA stops                                 | Tokenized (`gradients.iridescent`, gold); verified rendering on device                     | **Correct**\*   |
-| **Typography**    | **Satoshi** family (Light/Regular/Medium/Bold)                        | **Inter** via `@expo-google-fonts` (approved interim); scale/tracking match                | **Placeholder** |
-| **Icons**         | Thin-line set (home, hanger, bag, chart, person, heart, sparkle)      | **Lucide** (approved interim); verified rendering                                          | **Correct**\*   |
-| **Welcome**       | Mockup 1 — mark + wordmark + tagline + ivory pill                     | Built faithfully; sparkle + Inter stand-ins; primary pill fixed 2026-07-19                 | **Placeholder** |
-| **Onboarding**    | Goals / style-swipe / upload-outfit                                   | Built; Inter + curated placeholders for style-card imagery                                 | **Placeholder** |
-| **Navigation**    | Bottom shell: Home · Wardrobe · ＋ · Insights · Profile               | Built; Lucide icons; matches approved deviations; verified on device                       | **Correct**\*   |
-| **Home hero**     | "Today's Persona" hero with outfit photography                        | Layout built; `ImagePlaceholder` gradient (no product photography)                         | **Placeholder** |
-| **Collection**    | Wardrobe grid with garment photography                                | Layout + live API built; `ImagePlaceholder` tiles (no imagery)                             | **Placeholder** |
-| **Buttons**       | Ivory primary pill · iridescent CTA · ghost                           | Built + fixed 2026-07-19 (were invisible); verified on device                              | **Correct**     |
-| **Motion**        | [Motion spec 0004](./0004-motion.md) — staged progress, press, paging | Implemented; press feedback restored in the button fix                                     | **Correct**     |
+| Asset                         | Expected (source of truth)                       | Current                                                                | Status                     |
+| ----------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------- | -------------------------- |
+| **Brand mark (face/profile)** | Gold mark, vector — brand surfaces               | `brand/logo/persona-mark.svg` **pending delivery**                     | **Missing**                |
+| **Brand wordmark**            | "persona" logotype, vector                       | `brand/logo/persona-wordmark.svg` pending                              | **Missing**                |
+| **App icon**                  | Mark on ground, 1024² opaque                     | `brand/icons/app-icon-1024.png` pending; `app.config.js` ready to wire | **Missing**                |
+| **Splash**                    | Mark (+ wordmark) on `#0B0B0D`                   | `brand/splash/splash-logo.png` pending; config ready                   | **Missing**                |
+| **Favicon (web)**             | Simplified mark                                  | `brand/icons/favicon.png` pending; config ready                        | **Missing**                |
+| **Product wordmark**          | Letter-spaced **PERSONA** (approved mockup)      | Implemented (Inter interim); verified on device                        | **Correct** (font interim) |
+| **Sparkle (product mark)**    | ✦ on Welcome/in-app (approved mockup)            | Implemented                                                            | **Correct**                |
+| **Brand colors**              | Approved palette                                 | Tokens; mirrored in `brand/colors.md`                                  | **Correct**\*              |
+| **Gradients**                 | Gold + iridescent CTA                            | Tokens; verified on device                                             | **Correct**\*              |
+| **Typography**                | **Satoshi**                                      | **Inter** interim (approved)                                           | **Placeholder**            |
+| **Icons (UI)**                | Thin-line set                                    | **Lucide** interim (approved); verified                                | **Correct**\*              |
+| **Welcome**                   | Approved mockup 1                                | Sparkle + PERSONA + ivory pill; verified on device                     | **Correct**                |
+| **Onboarding**                | Goals / style / upload                           | Built; Inter + placeholder style imagery                               | **Placeholder**            |
+| **Navigation**                | Bottom shell (Home·Wardrobe·＋·Insights·Profile) | Built; Lucide; verified on device                                      | **Correct**\*              |
+| **Home hero**                 | Hero + outfit photography                        | Layout built; `ImagePlaceholder` (no photography)                      | **Placeholder**            |
+| **Collection**                | Grid + garment photography                       | Layout + live API; `ImagePlaceholder` tiles                            | **Placeholder**            |
+| **Buttons**                   | Ivory pill · iridescent CTA · ghost              | Fixed 2026-07-19; verified on device                                   | **Correct**                |
+| **Motion**                    | [Motion 0004](./0004-motion.md)                  | Implemented                                                            | **Correct**                |
 
-\* **Correct** = matches an **approved decision** (tokens locked; Lucide/Inter
-approved as interim). Two open confirmations remain from 0001 §4: exact hex /
-gradient stops vs. the design source, and Satoshi replacing Inter.
+\* Matches an **approved decision** (tokens locked; Lucide/Inter interim). Open
+confirmations from 0001 §4: exact hex/gradient vs. source, and Satoshi.
 
-## Required source files (to unblock)
+## Required files → exact destinations
 
-Drop-in locations under `apps/mobile/assets/` (create the dir), then wire
-`app.json` + the logo component:
+Design delivers into `brand/` (see each folder README for full specs):
 
-1. **Logo / face-mark** — `persona-mark.svg` (+ `-gold`, `-mono` variants).
-   Rendered on Welcome via `react-native-svg` in place of the ✦ sparkle.
-2. **Wordmark** — if a drawn logotype (not just the word in Satoshi):
-   `persona-wordmark.svg`.
-3. **App icon** — `icon.png` (1024×1024) + `adaptive-icon.png` (Android
-   foreground) + background hex → `app.json` `expo.icon` / `android.adaptiveIcon`.
-4. **Splash** — `splash-icon.png` (+ background hex) → `app.json` splash config.
-5. **Satoshi fonts** — `Satoshi-Light/Regular/Medium/Bold.otf` (+ license) →
-   `expo-font` + token family map.
-6. **Product / outfit photography** — image set (or an approved sourcing
-   strategy) for Home hero, collection, outfit detail.
-7. _(optional)_ confirmed **hex + gradient spec** to lock tokens against the
-   source rather than the current sampled values.
+| Required file                       | Destination path                  | Consumed by                                 |
+| ----------------------------------- | --------------------------------- | ------------------------------------------- |
+| `persona-mark.svg` (+ mono)         | `brand/logo/persona-mark.svg`     | brand source; master for icon/splash        |
+| `persona-wordmark.svg`              | `brand/logo/persona-wordmark.svg` | brand source                                |
+| `logo-horizontal.svg`               | `brand/logo/logo-horizontal.svg`  | marketing                                   |
+| `logo-stacked.svg`                  | `brand/logo/logo-stacked.svg`     | marketing / splash master                   |
+| `app-icon-1024.png` (1024², opaque) | `brand/icons/app-icon-1024.png`   | `app.config.js` → `expo.icon`               |
+| `adaptive-icon.png` (1024², α)      | `brand/icons/adaptive-icon.png`   | `expo.android.adaptiveIcon.foregroundImage` |
+| `favicon.png` (48²)                 | `brand/icons/favicon.png`         | `expo.web.favicon`                          |
+| `splash-logo.png` (α, ~2048²)       | `brand/splash/splash-logo.png`    | `expo.splash.image`                         |
+| Satoshi `*.otf` (+ license)         | (font pipeline — separate)        | `expo-font` + token `family` map            |
+| Outfit/garment photography          | (image strategy — separate)       | Home hero, collection, outfit detail        |
 
-Screenshots/mockups do **not** satisfy 1–4: a screenshot is not integrable and
-tracing it is a recreation (forbidden).
+## Remaining integration work (once files land)
+
+1. Validate each file (icon 1024²/opaque, splash transparent, SVGs parse).
+2. No code change needed for icon/splash/favicon — `app.config.js` auto-wires
+   them. Confirm the **out-of-root path** resolves in `expo prebuild`; if not,
+   relocate the four PNGs to `apps/mobile/assets/` and repoint `BRAND_DIR`.
+3. **Re-verify icon + splash on the booted simulator** (screenshot).
+4. Reconcile `brand/colors.md` + `typography.md` against tokens; flag deltas.
+5. Satoshi + photography are separate tracks (their own gaps).
+6. Flip statuses (App icon / Splash / Favicon → Correct) and **rerun this audit**.
 
 ## Outcome
 
-- **Screens updated with official assets:** none — no source files exist to
-  integrate. (No asset code was changed; changing `app.json` to point at
-  non-existent files would break the build.)
-- **Screens still blocked on official assets:** Welcome (mark, wordmark),
-  Onboarding (Satoshi, style imagery), Home hero (photography), Collection
-  (photography), and **app-wide**: app icon + splash (branding) and Satoshi
-  (typography on every screen).
+- **Scaffolding:** `brand/` kit + `app.config.js` consumption path in place and
+  verified inert while assets are absent.
+- **Screens changed:** none — no UI/navigation/branding behavior altered
+  (per instruction; production assets not yet present).
+- **Blocked on delivery:** app icon, splash, favicon, brand logo/wordmark SVGs
+  (+ Satoshi, photography on their own tracks).
