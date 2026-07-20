@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import {
@@ -9,6 +10,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { AppProviders } from './providers/app-providers';
 import { RootNavigator } from './navigation/root-navigator';
+import { bootstrapDevSession } from './lib/auth-store';
 import '../global.css';
 
 /**
@@ -23,6 +25,12 @@ export function App(): JSX.Element {
     Inter_500Medium,
     Inter_600SemiBold,
   });
+
+  // Establish a dev API session up front (temporary until real auth ships) so
+  // guarded screens (Wardrobe, Capture) work without a first-call 401.
+  useEffect(() => {
+    void bootstrapDevSession();
+  }, []);
 
   return (
     <AppProviders>

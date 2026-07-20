@@ -6,7 +6,6 @@ import {
   AppText,
   BottomSheet,
   Button,
-  EmptyState,
   ErrorState,
   GradientButton,
   Row,
@@ -14,7 +13,10 @@ import {
   StagedProgress,
   spacing,
 } from '@persona/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import type { MainTabsParamList } from '../../../navigation/main-tabs';
+import { wardrobeKeys } from '../api/queries';
+import { AttributeReview } from './components/attribute-review';
 import { PhotoSlot } from './components/photo-slot';
 import {
   CAPTURE_SLOTS,
@@ -33,10 +35,19 @@ export function CaptureScreen(): JSX.Element {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp<MainTabsParamList>>();
   const capture = useGarmentCapture();
+  const qc = useQueryClient();
   const [sheetSlot, setSheetSlot] = useState<SlotName | null>(null);
 
   const photoFor = (slot: SlotName): CapturePhoto | undefined =>
     capture.photos.find((p) => p.slot === slot);
+
+  const onSave = async (): Promise<void> => {
+    const ok = await capture.save();
+    if (!ok) return;
+    await qc.invalidateQueries({ queryKey: wardrobeKeys.lists() });
+    capture.reset();
+    navigation.navigate('Wardrobe');
+  };
 
   const pickInto = (source: 'camera' | 'gallery'): void => {
     const slot = sheetSlot;
@@ -99,22 +110,31 @@ export function CaptureScreen(): JSX.Element {
             </View>
           </View>
         ) : capture.phase === 'done' ? (
-          <EmptyState
-            title="Suggestions ready"
-            message="We've drafted this garment's details. Review and confirm what fits."
-            action={
-              <View style={styles.doneActions}>
-                <GradientButton
-                  label="Review"
-                  onPress={() => {
-                    capture.reset();
-                    navigation.navigate('Wardrobe');
-                  }}
-                />
+          <View style={styles.fill}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
+              <AppText weight="semibold" size={20}>
+                Here&apos;s what we found
+              </AppText>
+              <AppText tone="secondary" size={14}>
+                Review the details, then save it to your wardrobe.
+              </AppText>
+              {capture.analysis !== null ? <AttributeReview attributes={capture.analysis} /> : null}
+              {capture.error !== null ? (
+                <AppText tone="secondary" size={13}>
+                  {capture.error}
+                </AppText>
+              ) : null}
+            </ScrollView>
+            <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+              <GradientButton
+                label={capture.saving ? 'Saving…' : 'Save to wardrobe'}
+                onPress={() => void onSave()}
+              />
+              <View style={styles.addAnother}>
                 <Button label="Add another" variant="ghost" onPress={capture.reset} />
               </View>
-            }
-          />
+            </View>
+          </View>
         ) : (
           <View style={styles.center}>
             <ErrorState
@@ -150,6 +170,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   centerNote: { marginTop: spacing.xs },
   stages: { marginTop: spacing['2xl'], alignSelf: 'stretch', paddingHorizontal: spacing.md },
-  doneActions: { gap: spacing.md, width: 220 },
+  addAnother: { marginTop: spacing.sm },
   errorBack: { width: 180 },
 });

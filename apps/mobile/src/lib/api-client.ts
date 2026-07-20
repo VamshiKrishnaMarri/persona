@@ -1,5 +1,5 @@
 import { config } from './config';
-import { getAccessToken } from './auth-store';
+import { bootstrapDevSession, getAccessToken } from './auth-store';
 
 /** A domain-coded API error (mirrors the backend error envelope, docs/0009). */
 export class ApiError extends Error {
@@ -22,7 +22,7 @@ interface ErrorEnvelope {
  * present, parses the stable error envelope into an {@link ApiError}, and
  * returns typed JSON (or `undefined` for 204). Callers never touch `fetch`.
  */
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiFetch<T>(path: string, init?: RequestInit, retry = true): Promise<T> {
   const token = getAccessToken();
   const res = await fetch(`${config.apiBaseUrl}${path}`, {
     ...init,
@@ -32,6 +32,14 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
       ...(init?.headers ?? {}),
     },
   });
+
+  // Dev session missing/expired → sign in once and retry transparently.
+  if (res.status === 401 && retry) {
+    const refreshed = await bootstrapDevSession();
+    if (refreshed !== null) {
+      return apiFetch<T>(path, init, false);
+    }
+  }
 
   if (res.status === 204) {
     return undefined as T;

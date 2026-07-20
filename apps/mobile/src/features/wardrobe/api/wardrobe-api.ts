@@ -1,10 +1,27 @@
 import { apiFetch } from '../../../lib/api-client';
 import type {
   UpdateWardrobeItemInput,
+  WardrobeCategory,
+  WardrobeColor,
   WardrobeFilters,
   WardrobeItem,
   WardrobeItemPage,
+  WardrobeMaterial,
 } from './types';
+
+/** Confirmed attributes applied when the user saves an analyzed garment. */
+export interface VerifyWardrobeItemInput {
+  name?: string;
+  category?: WardrobeCategory;
+  subcategory?: string;
+  pattern?: string;
+  formality?: string;
+  primaryColorFamily?: string;
+  colors?: WardrobeColor[];
+  materials?: WardrobeMaterial[];
+  seasons?: string[];
+  occasions?: string[];
+}
 
 /** Item detail includes its linked images (Slice-3 `GET /wardrobe/items/:id`). */
 export interface WardrobeItemDetail extends WardrobeItem {
@@ -54,4 +71,18 @@ export const linkImageToItem = (itemId: string, imageId: string): Promise<Wardro
   apiFetch<WardrobeItemDetail>(`/wardrobe/items/${itemId}/images`, {
     method: 'POST',
     body: JSON.stringify({ imageId }),
+  });
+
+/**
+ * Confirm AI-suggested attributes and persist them (Slice-3 `POST
+ * /wardrobe/items/:id/verify`, ADR 0011). This is how a captured garment is
+ * saved into the wardrobe.
+ */
+export const verifyWardrobeItem = (
+  id: string,
+  input: VerifyWardrobeItemInput,
+): Promise<WardrobeItem> =>
+  apiFetch<WardrobeItem>(`/wardrobe/items/${id}/verify`, {
+    method: 'POST',
+    body: JSON.stringify(input),
   });

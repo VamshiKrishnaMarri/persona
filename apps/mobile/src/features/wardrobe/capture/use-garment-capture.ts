@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { track } from '../../../lib/analytics';
-import { createWardrobeItem, getWardrobeItem, linkImageToItem } from '../api/wardrobe-api';
+import {
+  createWardrobeItem,
+  getWardrobeItem,
+  linkImageToItem,
+  verifyWardrobeItem,
+} from '../api/wardrobe-api';
+import type { VerifyWardrobeItemInput } from '../api/wardrobe-api';
 import { completeUpload, createUpload, uploadBytes } from './api/media-api';
 import { requestAnalysis } from './api/analysis-api';
 
@@ -20,6 +26,33 @@ export interface CapturePhoto {
   status: PhotoStatus;
   imageId?: string;
 }
+
+/** One AI-extracted attribute with the model's confidence. */
+export interface ExtractedAttribute<T> {
+  value: T;
+  confidence: number;
+}
+
+/** The structured attributes the analysis pipeline suggests (ADR 0011). */
+export interface ExtractedAttributes {
+  category?: ExtractedAttribute<string>;
+  subcategory?: ExtractedAttribute<string>;
+  primaryColorFamily?: ExtractedAttribute<string>;
+  pattern?: ExtractedAttribute<string>;
+  formality?: ExtractedAttribute<string>;
+  colors?: ExtractedAttribute<{ hex?: string; name?: string; family: string }[]>;
+  materials?: ExtractedAttribute<{ name: string; percentage?: number }[]>;
+  seasons?: ExtractedAttribute<string[]>;
+  occasions?: ExtractedAttribute<string[]>;
+}
+
+function parseAttributes(aiMetadata: unknown): ExtractedAttributes | null {
+  const attrs = (aiMetadata as { attributes?: unknown } | null)?.attributes;
+  if (attrs === null || attrs === undefined || typeof attrs !== 'object') return null;
+  return attrs as ExtractedAttributes;
+}
+
+const titleCase = (s: string): string => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** Client-facing stage labels for the analysis animation (mirrors ADR 0011). */
 export const CAPTURE_STAGES = [
@@ -64,11 +97,16 @@ export function useGarmentCapture(): {
   analyze: () => Promise<void>;
   backToCapture: () => void;
   reset: () => void;
+  analysis: ExtractedAttributes | null;
+  saving: boolean;
+  save: () => Promise<boolean>;
 } {
   const [photos, setPhotos] = useState<CapturePhoto[]>([]);
   const [phase, setPhase] = useState<CapturePhase>('capturing');
   const [stageIndex, setStageIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<ExtractedAttributes | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const draftItemId = useRef<string | null>(null);
   const keySeq = useRef(0);
@@ -185,6 +223,7 @@ export function useGarmentCapture(): {
         const status = (item.aiMetadata as AiMetaShape | null)?.status;
         if (status === 'suggested' || status === 'verified') {
           if (!mounted.current) return;
+          setAnalysis(parseAttributes(item.aiMetadata));
           setStageIndex(CAPTURE_STAGES.length);
           setPhase('done');
           return;
@@ -222,8 +261,58 @@ export function useGarmentCapture(): {
     setPhotos([]);
     setStageIndex(0);
     setError(null);
+    setAnalysis(null);
     setPhase('capturing');
   }, []);
+
+  /**
+   * Persist the reviewed garment: confirm the AI-suggested attributes onto the
+   * item (`/verify`). Returns true on success so the screen can navigate to the
+   * Wardrobe. Accepts the suggestions as-is (the MVP review is confirm-only).
+   */
+  const save = useCallback(async (): Promise<boolean> => {
+    const itemId = draftItemId.current;
+    if (itemId === null || analysis === null) return false;
+    setSaving(true);
+    try {
+      const a = analysis;
+      const payload: VerifyWardrobeItemInput = {};
+      if (a.category?.value !== undefined) {
+        payload.category = a.category.value as VerifyWardrobeItemInput['category'];
+      }
+      if (a.subcategory?.value !== undefined) {
+        payload.subcategory = a.subcategory.value;
+        payload.name = titleCase(a.subcategory.value);
+      }
+      if (a.pattern?.value !== undefined) payload.pattern = a.pattern.value;
+      if (a.formality?.value !== undefined) payload.formality = a.formality.value;
+      if (a.primaryColorFamily?.value !== undefined) {
+        payload.primaryColorFamily = a.primaryColorFamily.value;
+      }
+      if (Array.isArray(a.colors?.value)) {
+        payload.colors = a.colors.value.map((c) => ({
+          family: c.family,
+          name: c.name,
+          hex: c.hex,
+        }));
+      }
+      if (Array.isArray(a.materials?.value)) {
+        payload.materials = a.materials.value.map((m) => ({
+          name: m.name,
+          percentage: m.percentage,
+        }));
+      }
+      if (Array.isArray(a.seasons?.value)) payload.seasons = a.seasons.value;
+      if (Array.isArray(a.occasions?.value)) payload.occasions = a.occasions.value;
+      await verifyWardrobeItem(itemId, payload);
+      return true;
+    } catch {
+      if (mounted.current) setError("Couldn't save this garment. Try again.");
+      return false;
+    } finally {
+      if (mounted.current) setSaving(false);
+    }
+  }, [analysis]);
 
   const canAnalyze = photos.some((p) => p.status === 'uploaded');
 
@@ -239,5 +328,8 @@ export function useGarmentCapture(): {
     analyze,
     backToCapture,
     reset,
+    analysis,
+    saving,
+    save,
   };
 }
