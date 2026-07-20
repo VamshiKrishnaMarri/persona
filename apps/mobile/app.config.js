@@ -41,7 +41,9 @@ module.exports = ({ config }) => {
   if (present(ASSETS.splash)) {
     config.splash = {
       image: assetPath(ASSETS.splash),
-      resizeMode: 'contain',
+      // The mark PNG carries its own dark ground; `cover` fills the screen with
+      // it so there's no letterbox band against the splash background.
+      resizeMode: 'cover',
       backgroundColor: GROUND,
     };
   }
