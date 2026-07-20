@@ -6,8 +6,8 @@
   "main": "index.ts",
   "scripts": {
     "dev": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "build": "expo export --platform all --output-dir dist",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

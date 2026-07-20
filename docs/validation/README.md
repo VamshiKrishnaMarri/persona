@@ -11,6 +11,7 @@ specifies instrumentation, and gates the beta.
 | 0003 | [Vision Evaluation Dashboard](./0003-vision-evaluation-dashboard.md)     | Team dashboard for provider accuracy, calibration, cost, and latency.              |
 | 0004 | [Beta Readiness Checklist](./0004-beta-readiness-checklist.md)           | The exit gate: what must be true before inviting 10 users.                         |
 | 0005 | [Mobile Runtime Checklist](./0005-mobile-runtime-checklist.md)           | Simulator acceptance checks per screen (welcome→errors) before continuing.         |
+| 0006 | [Brand Runtime Validation](./0006-brand-runtime-validation.md)           | Icon/splash/theme/nav verified on the iOS dev build; Android deferred.             |
 
 **Headline recommendation:** launch the beta **manual-first** (Vision off) — the
 production vision provider is pending the benchmark (ADR 0011); enable Vision as a
