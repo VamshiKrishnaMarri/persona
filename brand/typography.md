@@ -43,6 +43,24 @@ a single change to the token `family` map + `expo-font` load list.
 | `wordmark` | 8     | The **PERSONA** product-surface wordmark |
 | `label`    | 1.5   | Uppercase labels / eyebrows              |
 
+## Text styles
+
+The named styles for the app + brand. Sizes map to the token `size` scale where
+one exists; `H1–H3`, `Button`, and `Label` extend it (proposed — confirm before
+locking into tokens). All use the interim Inter family until Satoshi lands.
+
+| Style   | Size | Weight   | Tracking | Token size   | Use                        |
+| ------- | ---- | -------- | -------- | ------------ | -------------------------- |
+| Display | 34   | light    | 0        | `display`    | Hero / display headings    |
+| H1      | 28   | semibold | 0        | _(proposed)_ | Screen titles              |
+| H2      | 24   | semibold | 0        | _(proposed)_ | Section headings           |
+| H3      | 20   | medium   | 0        | _(proposed)_ | Sub-headings               |
+| Title   | 22   | semibold | 0        | `title`      | Card / group titles        |
+| Body    | 16   | regular  | 0        | `body`       | Body copy, labels          |
+| Caption | 13   | regular  | 0        | `caption`    | Captions, meta             |
+| Button  | 16   | semibold | 0        | `body`       | Button labels              |
+| Label   | 12   | medium   | 1.5      | _(proposed)_ | Uppercase eyebrows / chips |
+
 ## Wordmark
 
 - **Product surfaces (Welcome + in-app):** `PERSONA` — uppercase, letter-spaced

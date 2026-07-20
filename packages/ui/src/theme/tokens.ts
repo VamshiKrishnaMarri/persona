@@ -56,6 +56,16 @@ export const colors = {
   accent: '#C9A25E',
   muted: '#6E6A62',
   border: '#26262B',
+  /**
+   * Functional status colors — muted, desaturated tones chosen to sit inside the
+   * luxury palette (never neon/alert-bright). Defined per the brand token spec;
+   * see brand/colors.md.
+   */
+  status: {
+    success: '#7FA98B',
+    warning: '#E0A94A',
+    error: '#CC6F63',
+  },
 } as const;
 
 /** 8pt spacing grid. */

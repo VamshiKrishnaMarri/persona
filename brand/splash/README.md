@@ -3,6 +3,10 @@
 The launch splash, shown on a solid brand ground while the app boots. Consumed by
 [`apps/mobile/app.config.js`](../../apps/mobile/app.config.js) once present.
 
+**Delivered (v1, 2026-07-20):** `splash-logo.png` (1024², transparent) + editable
+master `splash-logo.svg`. Rendered `contain` on `#0B0B0D`. Verified via
+`expo prebuild` (native splash assets generate cleanly).
+
 ## Required file
 
 | File              | Format | Dimensions            | Spec                                                                  | Wires to (`app.config.js`)                                |

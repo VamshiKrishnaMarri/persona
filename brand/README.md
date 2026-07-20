@@ -21,11 +21,17 @@ are used.
 
 ## Status
 
-The asset folders currently contain **specs only** — the production files listed
-in each folder's README are **not yet delivered**. Until they are, the app uses
-Expo defaults (no custom icon/splash); nothing in the UI is affected. See
+**Master vector kit v1 delivered (2026-07-20).** The logo/icon/splash vectors and
+PNG exports are present and wired into the app via
+[`apps/mobile/app.config.js`](../apps/mobile/app.config.js) (verified with
+`expo prebuild` — the native iOS icon + splash generate cleanly). This is an
+original production build of the approved concept, authored from one shared
+geometry; review and request refinements. See
 [`../docs/design/0008-design-asset-audit.md`](../docs/design/0008-design-asset-audit.md)
-for the live compliance status.
+for the compliance status and [`export.md`](./export.md) for the master→export map.
+
+Follow-ups: wordmark is editable live text (set in Satoshi + outline for final);
+PDF export needs a vector app.
 
 The single source of truth for **tokens** (colors, type, spacing, motion) remains
 [`packages/ui/src/theme/tokens.ts`](../packages/ui/src/theme/tokens.ts);

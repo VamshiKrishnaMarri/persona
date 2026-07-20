@@ -1,8 +1,12 @@
 # Logo — required production files
 
 Vector source for the Persona logo: the gold **face/profile "P" mark** (a woman's
-profile forming the bowl of a P, with a hanger-loop). These are **brand-surface**
+profile forming the bowl of a P, with a hanger hook). These are **brand-surface**
 assets (marketing + the master the app-icon/splash PNGs are exported from).
+
+**Delivered (v1, 2026-07-20):** `persona-mark.svg` (gold) + `-gold` / `-white` /
+`-black` / `-mono` variants, `persona-wordmark.svg`, `logo-horizontal.svg`,
+`logo-stacked.svg`. Original vector build of the approved concept — editable SVG.
 
 > **Not bundled into app screens.** Per the canonical decision (see
 > [`../usage.md`](../usage.md)), product surfaces (Welcome + in-app) keep the ✦

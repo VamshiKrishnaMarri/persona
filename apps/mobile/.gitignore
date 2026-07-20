@@ -1,0 +1,4 @@
+
+# Native projects are generated on demand (CNG); never commit them.
+/ios/
+/android/

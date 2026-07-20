@@ -4,6 +4,10 @@ App-icon PNGs, exported from `logo/persona-mark.svg` on the brand ground. These
 are consumed automatically by [`apps/mobile/app.config.js`](../../apps/mobile/app.config.js)
 once present.
 
+**Delivered (v1, 2026-07-20):** `app-icon-1024.png` (1024², opaque),
+`adaptive-icon.png` (1024², transparent), `favicon.png` (48²), plus editable
+masters `app-icon.svg` and `adaptive-foreground.svg`. Verified via `expo prebuild`.
+
 ## Required files
 
 | File                | Format | Dimensions  | Spec                                                                                         | Wires to (`app.config.js`)                                 |

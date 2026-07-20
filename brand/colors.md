@@ -53,6 +53,17 @@ CTAs.
 | `text.tertiary`  | `#6E6A62` | Captions / muted        |
 | `text.onLight`   | `#0B0B0D` | Text on ivory (pills)   |
 
+## Status colors
+
+Functional only — muted, desaturated tones chosen to sit inside the luxury
+palette (never neon/alert-bright). Defined in `colors.status` (tokens).
+
+| Token            | Hex       | Use                    |
+| ---------------- | --------- | ---------------------- |
+| `status.success` | `#7FA98B` | Success / confirmation |
+| `status.warning` | `#E0A94A` | Warning / caution      |
+| `status.error`   | `#CC6F63` | Error / destructive    |
+
 ## Gradients
 
 | Token                  | Stops                         | Direction / use                     |
