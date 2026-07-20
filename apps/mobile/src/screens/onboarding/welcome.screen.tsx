@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button, colors, spacing, typography } from '@persona/ui';
+import personaMark from '../../../assets/brand/persona-mark.png';
 
 export interface WelcomeScreenProps {
   onGetStarted: () => void;
@@ -23,12 +24,13 @@ export function WelcomeScreen({ onGetStarted, onSignIn }: WelcomeScreenProps): J
         { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl },
       ]}
     >
-      <View style={styles.glow} pointerEvents="none" />
-
       <View style={styles.center}>
-        <AppText tone="accent" size={24} style={styles.sparkle} accessibilityElementsHidden>
-          ✦
-        </AppText>
+        <Image
+          source={personaMark}
+          style={styles.mark}
+          resizeMode="contain"
+          accessibilityLabel="Persona"
+        />
         <AppText
           weight="light"
           size={30}
@@ -56,17 +58,8 @@ export function WelcomeScreen({ onGetStarted, onSignIn }: WelcomeScreenProps): J
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.black[900], paddingHorizontal: spacing.lg },
-  glow: {
-    position: 'absolute',
-    top: '20%',
-    alignSelf: 'center',
-    width: 340,
-    height: 340,
-    borderRadius: 999,
-    backgroundColor: 'rgba(201, 162, 94, 0.10)',
-  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  sparkle: { marginBottom: spacing.sm },
+  mark: { width: 148, height: 148, borderRadius: 24, marginBottom: spacing.md },
   tagline: { textAlign: 'center' },
   actions: { alignItems: 'center', gap: spacing.lg },
 });
