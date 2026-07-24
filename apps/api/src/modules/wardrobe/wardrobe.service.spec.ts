@@ -1,4 +1,5 @@
 import { NotFoundError, ValidationError } from '@persona/shared';
+import { InMemoryStorage } from '../../infra/storage/in-memory-storage';
 import { InMemoryWardrobeImageRepository } from '../media/infra/in-memory-wardrobe-image.repository';
 import { InMemoryWardrobeItemRepository } from './infra/in-memory-wardrobe-item.repository';
 import { WardrobeService } from './wardrobe.service';
@@ -12,7 +13,7 @@ describe('WardrobeService', () => {
   beforeEach(() => {
     items = new InMemoryWardrobeItemRepository();
     images = new InMemoryWardrobeImageRepository();
-    service = new WardrobeService(items, images);
+    service = new WardrobeService(items, images, new InMemoryStorage());
   });
 
   const uploadedImage = async (userId = USER) => {

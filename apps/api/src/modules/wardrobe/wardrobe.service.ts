@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { NotFoundError, ValidationError } from '@persona/shared';
+import { STORAGE } from '../../infra/storage/storage.port';
+import type { StoragePort } from '../../infra/storage/storage.port';
 import type { WardrobeImage } from '../media/domain/wardrobe-image.entity';
 import { WARDROBE_IMAGE_REPOSITORY } from '../media/domain/wardrobe-image.repository';
 import type { WardrobeImageRepository } from '../media/domain/wardrobe-image.repository';
@@ -22,9 +24,12 @@ export interface WardrobeItemImageView {
 /** A wardrobe item together with its linked images. */
 export type WardrobeItemDetail = WardrobeItem & { images: WardrobeItemImageView[] };
 
+/** An item enriched with a ready-to-render signed URL for its primary image. */
+export type WardrobeItemListEntry = WardrobeItem & { imageUrl: string | null };
+
 /** A page of items plus pagination echo for the client. */
 export interface WardrobeItemListView {
-  readonly items: WardrobeItem[];
+  readonly items: WardrobeItemListEntry[];
   readonly total: number;
   readonly limit: number;
   readonly offset: number;
@@ -44,7 +49,19 @@ export class WardrobeService {
   constructor(
     @Inject(WARDROBE_ITEM_REPOSITORY) private readonly items: WardrobeItemRepository,
     @Inject(WARDROBE_IMAGE_REPOSITORY) private readonly images: WardrobeImageRepository,
+    @Inject(STORAGE) private readonly storage: StoragePort,
   ) {}
+
+  /** Signed URL for an item's primary (or first) uploaded image, or null. */
+  private async primaryImageUrl(itemId: string, userId: string): Promise<string | null> {
+    const linked = await this.images.listByItem(itemId, userId);
+    // Any image with bytes in storage — 'uploaded' or 'processed' (analysis
+    // flips the status), but not 'pending'/'failed'.
+    const usable = linked.filter((img) => img.status === 'uploaded' || img.status === 'processed');
+    const chosen = usable.find((img) => img.isPrimary) ?? usable[0] ?? null;
+    if (chosen === null) return null;
+    return this.storage.createDownloadUrl(chosen.storageKey);
+  }
 
   create(userId: string, dto: CreateWardrobeItemDto): Promise<WardrobeItem> {
     return this.items.create({
@@ -77,7 +94,13 @@ export class WardrobeService {
       limit,
       offset,
     });
-    return { items: page.items, total: page.total, limit, offset };
+    const items = await Promise.all(
+      page.items.map(async (item) => ({
+        ...item,
+        imageUrl: await this.primaryImageUrl(item.id, userId),
+      })),
+    );
+    return { items, total: page.total, limit, offset };
   }
 
   async getById(userId: string, id: string): Promise<WardrobeItemDetail> {

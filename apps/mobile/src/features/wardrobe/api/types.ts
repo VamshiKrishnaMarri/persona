@@ -46,6 +46,8 @@ export interface WardrobeItem {
   wearCount: number;
   lastWornAt: string | null;
   aiMetadata: unknown;
+  /** Signed URL for the item's primary image (from the list endpoint); null if none. */
+  imageUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }

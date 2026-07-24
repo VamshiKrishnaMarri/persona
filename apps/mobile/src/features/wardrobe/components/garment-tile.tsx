@@ -1,4 +1,4 @@
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 import { Heart, MoreHorizontal } from 'lucide-react-native';
 import { AppText, ImagePlaceholder, colors, radius, spacing } from '@persona/ui';
 import type { WardrobeItem } from '../api/types';
@@ -40,7 +40,11 @@ export function GarmentTile({
   return (
     <View style={styles.tile}>
       <View style={styles.imgWrap}>
-        <ImagePlaceholder style={styles.img} rounded={radius.md} />
+        {item.imageUrl != null ? (
+          <Image source={{ uri: item.imageUrl }} style={styles.img} resizeMode="cover" />
+        ) : (
+          <ImagePlaceholder style={styles.img} rounded={radius.md} />
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={

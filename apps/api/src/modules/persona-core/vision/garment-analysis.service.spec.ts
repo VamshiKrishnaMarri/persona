@@ -64,7 +64,7 @@ describe('GarmentAnalysisService', () => {
     images = new InMemoryWardrobeImageRepository();
     items = new InMemoryWardrobeItemRepository();
     media = new MediaService(storage, images);
-    wardrobe = new WardrobeService(items, images);
+    wardrobe = new WardrobeService(items, images, storage);
     service = build();
   });
 
