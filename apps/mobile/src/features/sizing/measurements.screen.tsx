@@ -3,8 +3,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Ruler } from 'lucide-react-native';
-import { AppText, Button, GradientButton, colors, radius, spacing } from '@persona/ui';
+import { ChevronLeft, Ruler } from 'lucide-react-native';
+import { AppText, Button, GradientButton, IconButton, colors, radius, spacing } from '@persona/ui';
 import { MEASUREMENT_LABELS, type Measurement, type MeasurementKey } from '@persona/types';
 import { MeasurementField } from './components/measurement-field';
 import { BrandCard } from './components/brand-card';
@@ -110,6 +110,7 @@ export function MeasurementsScreen(): JSX.Element {
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
+          <IconButton icon={ChevronLeft} label="Back" onPress={() => navigation.goBack()} />
           <Ruler size={22} color={colors.gold[400]} />
           <AppText weight="semibold" size={24}>
             Find your size

@@ -1,5 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { Measurement, SizeRecommendation } from '@persona/types';
+import { SizingIntroScreen } from './intro.screen';
 import { MeasurementsScreen } from './measurements.screen';
 import { RecommendationScreen } from './recommendation.screen';
 
@@ -10,6 +11,7 @@ import { RecommendationScreen } from './recommendation.screen';
  */
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- must be a `type` for React Navigation's ParamListBase index-signature constraint.
 export type SizingStackParamList = {
+  SizingIntro: undefined;
   Measurements: undefined;
   Recommendation: {
     recommendation: SizeRecommendation;
@@ -29,6 +31,7 @@ export function SizingStack(): JSX.Element {
     <Stack.Navigator
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0B0B0D' } }}
     >
+      <Stack.Screen name="SizingIntro" component={SizingIntroScreen} />
       <Stack.Screen name="Measurements" component={MeasurementsScreen} />
       <Stack.Screen name="Recommendation" component={RecommendationScreen} />
     </Stack.Navigator>
