@@ -19,6 +19,8 @@ export interface WardrobeItemImageView {
   readonly isPrimary: boolean;
   readonly position: number | null;
   readonly contentType: string;
+  /** Signed download URL, or null while the image has no bytes yet. */
+  readonly url: string | null;
 }
 
 /** A wardrobe item together with its linked images. */
@@ -105,8 +107,24 @@ export class WardrobeService {
 
   async getById(userId: string, id: string): Promise<WardrobeItemDetail> {
     const item = await this.requireItem(userId, id);
-    const images = await this.images.listByItem(id, userId);
-    return { ...item, images: images.map(toImageView) };
+    const linked = await this.images.listByItem(id, userId);
+    const images = await Promise.all(
+      sortImagesForDisplay(linked).map((img) => this.toImageView(img)),
+    );
+    return { ...item, images };
+  }
+
+  /** Project a linked image for the client, signing a URL when bytes exist. */
+  private async toImageView(image: WardrobeImage): Promise<WardrobeItemImageView> {
+    const hasBytes = image.status === 'uploaded' || image.status === 'processed';
+    return {
+      id: image.id,
+      status: image.status,
+      isPrimary: image.isPrimary,
+      position: image.position,
+      contentType: image.contentType,
+      url: hasBytes ? await this.storage.createDownloadUrl(image.storageKey) : null,
+    };
   }
 
   update(userId: string, id: string, dto: UpdateWardrobeItemDto): Promise<WardrobeItem> {
@@ -196,12 +214,15 @@ export class WardrobeService {
   }
 }
 
-function toImageView(image: WardrobeImage): WardrobeItemImageView {
-  return {
-    id: image.id,
-    status: image.status,
-    isPrimary: image.isPrimary,
-    position: image.position,
-    contentType: image.contentType,
-  };
+/**
+ * Display order for a garment's images: the primary first, then by explicit
+ * `position` (unset sinks to the end), ties keeping repository order (stable).
+ */
+function sortImagesForDisplay(images: WardrobeImage[]): WardrobeImage[] {
+  return [...images].sort((a, b) => {
+    if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+    const pa = a.position ?? Number.MAX_SAFE_INTEGER;
+    const pb = b.position ?? Number.MAX_SAFE_INTEGER;
+    return pa - pb;
+  });
 }

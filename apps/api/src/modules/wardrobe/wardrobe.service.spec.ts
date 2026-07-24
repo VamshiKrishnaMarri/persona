@@ -124,6 +124,8 @@ describe('WardrobeService', () => {
     const detail = await service.linkImage(USER, item.id, image.id);
     expect(detail.images).toHaveLength(1);
     expect(detail.images[0]?.id).toBe(image.id);
+    // Uploaded images carry a signed download URL the client can render.
+    expect(detail.images[0]?.url).toEqual(expect.any(String));
 
     const persisted = await images.findByIdForUser(image.id, USER);
     expect(persisted?.wardrobeItemId).toBe(item.id);
