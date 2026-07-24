@@ -8,6 +8,7 @@ import { Check, ChevronLeft, Minus, TriangleAlert } from 'lucide-react-native';
 import { AppText, GradientButton, IconButton, colors, radius, spacing } from '@persona/ui';
 import { FIT_STYLES, MEASUREMENT_LABELS, type FitStyle, type SizeFit } from '@persona/types';
 import { useRecommendForFit, useSaveRecommendation } from './api/queries';
+import { monogramOf } from './components/brand-card';
 import type { SizingStackParamList } from './sizing-stack';
 
 type Nav = NativeStackNavigationProp<SizingStackParamList, 'Recommendation'>;
@@ -32,17 +33,11 @@ const confidenceLabel = (c: number): string =>
 
 const titleCase = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Brand name + a deterministic accent + monogram, derived from the chart name. */
-function brandFrom(chartName: string): { name: string; monogram: string; accent: string } {
-  const name = (chartName.split('—')[0] ?? chartName).trim() || chartName;
-  const monogram = name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join('');
+/** Deterministic accent fallback when the brand didn't supply one. */
+function hashAccent(name: string): string {
   let hash = 0;
   for (let i = 0; i < name.length; i += 1) hash = (hash * 31 + name.charCodeAt(i)) % 360;
-  return { name, monogram, accent: `hsl(${hash}, 42%, 42%)` };
+  return `hsl(${hash}, 42%, 42%)`;
 }
 
 /** The payoff: brand, recommended size, confidence, fit selector, and why. */
@@ -51,6 +46,10 @@ export function RecommendationScreen(): JSX.Element {
   const navigation = useNavigation<Nav>();
   const params = useRoute<RouteProp<SizingStackParamList, 'Recommendation'>>().params;
   const { chartId, chartName, measurements } = params;
+
+  const brandName =
+    params.brandName ?? ((chartName.split('—')[0] ?? chartName).trim() || chartName);
+  const accent = params.accentColor ?? hashAccent(brandName);
 
   const [rec, setRec] = useState(params.recommendation);
   const [fit, setFit] = useState<FitStyle>(params.recommendation.fit);
@@ -64,7 +63,6 @@ export function RecommendationScreen(): JSX.Element {
     Animated.timing(anim, { toValue: 1, duration: 420, useNativeDriver: true }).start();
   }, [anim]);
 
-  const brand = brandFrom(chartName);
   const pct = Math.round(rec.confidence * 100);
 
   const chooseFit = (next: FitStyle): void => {
@@ -92,14 +90,21 @@ export function RecommendationScreen(): JSX.Element {
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.backRow}>
         <IconButton icon={ChevronLeft} label="Back" onPress={() => navigation.goBack()} />
-        <View style={[styles.monogram, { backgroundColor: brand.accent }]}>
+        <View style={[styles.monogram, { backgroundColor: accent }]}>
           <AppText size={13} weight="semibold">
-            {brand.monogram}
+            {monogramOf(brandName)}
           </AppText>
         </View>
-        <AppText size={15} weight="medium">
-          {brand.name}
-        </AppText>
+        <View style={styles.brandText}>
+          <AppText size={15} weight="medium">
+            {brandName}
+          </AppText>
+          {params.fitPhilosophy !== undefined ? (
+            <AppText tone="tertiary" size={12} numberOfLines={1}>
+              {params.fitPhilosophy}
+            </AppText>
+          ) : null}
+        </View>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
@@ -232,6 +237,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  brandText: { flex: 1 },
   body: { gap: spacing.md, paddingBottom: spacing.lg },
   hero: {
     alignItems: 'center',

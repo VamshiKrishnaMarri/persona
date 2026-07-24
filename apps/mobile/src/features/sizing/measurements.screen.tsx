@@ -4,9 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ruler } from 'lucide-react-native';
-import { AppText, Button, Chip, GradientButton, colors, radius, spacing } from '@persona/ui';
+import { AppText, Button, GradientButton, colors, radius, spacing } from '@persona/ui';
 import { MEASUREMENT_LABELS, type Measurement, type MeasurementKey } from '@persona/types';
 import { MeasurementField } from './components/measurement-field';
+import { BrandCard } from './components/brand-card';
 import { useBodyProfile, useSaveAndRecommend, useSizeCharts } from './api/queries';
 import type { SizingStackParamList } from './sizing-stack';
 
@@ -90,6 +91,15 @@ export function MeasurementsScreen(): JSX.Element {
             recommendation,
             chartId,
             chartName: selectedChart?.name ?? 'Size chart',
+            ...(selectedChart?.brandName !== undefined
+              ? { brandName: selectedChart.brandName }
+              : {}),
+            ...(selectedChart?.accentColor !== undefined
+              ? { accentColor: selectedChart.accentColor }
+              : {}),
+            ...(selectedChart?.fitPhilosophy !== undefined
+              ? { fitPhilosophy: selectedChart.fitPhilosophy }
+              : {}),
             measurements,
           }),
       },
@@ -106,28 +116,30 @@ export function MeasurementsScreen(): JSX.Element {
           </AppText>
         </View>
         <AppText tone="secondary" size={14}>
-          Enter your measurements and we&apos;ll recommend the best size for each brand.
+          Enter your measurements once — Persona finds your size at any brand.
         </AppText>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
         <AppText size={12} weight="medium" tone="secondary" tracking={0.5}>
-          BRAND
+          CHOOSE A BRAND
         </AppText>
-        <View style={styles.chartRow}>
+        <View style={styles.brandList}>
           {charts.isLoading ? (
             <AppText tone="tertiary" size={14}>
-              Loading charts…
+              Loading brands…
             </AppText>
           ) : (charts.data ?? []).length === 0 ? (
             <AppText tone="tertiary" size={14}>
-              No size charts available yet.
+              No brands available yet.
             </AppText>
           ) : (
             (charts.data ?? []).map((c) => (
-              <Chip
+              <BrandCard
                 key={c.id}
-                label={c.name}
+                name={c.brandName ?? c.name}
+                philosophy={c.fitPhilosophy ?? `${titleCase(c.garmentCategory)} sizing`}
+                accent={c.accentColor ?? colors.gold[500]}
                 selected={c.id === chartId}
                 onPress={() => setChartId(c.id)}
               />
@@ -202,7 +214,7 @@ const styles = StyleSheet.create({
   header: { gap: spacing.xs, marginBottom: spacing.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   body: { gap: spacing.md, paddingBottom: spacing.lg },
-  chartRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  brandList: { gap: spacing.sm },
   card: {
     backgroundColor: colors.black[800],
     borderRadius: radius.lg,

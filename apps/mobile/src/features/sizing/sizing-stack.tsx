@@ -15,6 +15,9 @@ export type SizingStackParamList = {
     recommendation: SizeRecommendation;
     chartId: string;
     chartName: string;
+    brandName?: string;
+    accentColor?: string;
+    fitPhilosophy?: string;
     measurements: Measurement[];
   };
 };
