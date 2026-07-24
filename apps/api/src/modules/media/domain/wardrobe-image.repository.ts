@@ -17,9 +17,15 @@ export interface WardrobeImageRepository {
   /**
    * Attach an owned image to a wardrobe item (or detach with `null`). This is
    * the one write the Wardrobe module drives on a Media-owned row (the link
-   * lives on `WardrobeImage`). Throws `NotFoundError` if not owned/missing.
+   * lives on `WardrobeImage`). Optional `placement` sets the display `position`
+   * at the same time. Throws `NotFoundError` if not owned/missing.
    */
-  attachToItem(id: string, userId: string, wardrobeItemId: string | null): Promise<WardrobeImage>;
+  attachToItem(
+    id: string,
+    userId: string,
+    wardrobeItemId: string | null,
+    placement?: { position?: number },
+  ): Promise<WardrobeImage>;
   /** List an item's images, oldest first, for the owning user. */
   listByItem(wardrobeItemId: string, userId: string): Promise<WardrobeImage[]>;
   /**

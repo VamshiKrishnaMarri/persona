@@ -109,7 +109,7 @@ export class WardrobeController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: LinkImageDto,
   ) {
-    return this.wardrobe.linkImage(principal.userId, id, dto.imageId);
+    return this.wardrobe.linkImage(principal.userId, id, dto.imageId, dto.position);
   }
 
   @Delete(':id/images/:imageId')

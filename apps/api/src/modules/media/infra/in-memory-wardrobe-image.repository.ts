@@ -56,12 +56,17 @@ export class InMemoryWardrobeImageRepository implements WardrobeImageRepository 
     id: string,
     userId: string,
     wardrobeItemId: string | null,
+    placement?: { position?: number },
   ): Promise<WardrobeImage> {
     const row = this.rows.get(id);
     if (row === undefined || row.userId !== userId) {
       throw new NotFoundError('Image not found');
     }
-    const updated: WardrobeImage = { ...row, wardrobeItemId };
+    const updated: WardrobeImage = {
+      ...row,
+      wardrobeItemId,
+      ...(placement?.position !== undefined ? { position: placement.position } : {}),
+    };
     this.rows.set(id, updated);
     return updated;
   }

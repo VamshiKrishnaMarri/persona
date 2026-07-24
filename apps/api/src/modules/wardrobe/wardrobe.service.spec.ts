@@ -16,10 +16,12 @@ describe('WardrobeService', () => {
     service = new WardrobeService(items, images, new InMemoryStorage());
   });
 
+  let imageSeq = 0;
   const uploadedImage = async (userId = USER) => {
+    imageSeq += 1;
     const img = await images.create({
       userId,
-      storageKey: `k/${userId}/x.jpg`,
+      storageKey: `k/${userId}/${imageSeq}.jpg`,
       contentType: 'image/jpeg',
     });
     await images.markUploaded(img.id, userId, {});
@@ -129,6 +131,25 @@ describe('WardrobeService', () => {
 
     const persisted = await images.findByIdForUser(image.id, USER);
     expect(persisted?.wardrobeItemId).toBe(item.id);
+  });
+
+  it('orders linked images by position, and the list thumbnail follows suit', async () => {
+    const item = await service.create(USER, { category: 'top' });
+    const back = await uploadedImage();
+    const front = await uploadedImage();
+
+    // Link out of display order: back first (position 1), then front (position 0).
+    await service.linkImage(USER, item.id, back.id, 1);
+    await service.linkImage(USER, item.id, front.id, 0);
+
+    const detail = await service.getById(USER, item.id);
+    expect(detail.images.map((i) => i.id)).toEqual([front.id, back.id]);
+    expect(detail.images[0]?.position).toBe(0);
+
+    // The collection thumbnail uses the position-0 (front) image, not upload order.
+    const list = await service.list(USER, {});
+    const listed = list.items.find((i) => i.id === item.id);
+    expect(listed?.imageUrl).toBe(detail.images[0]?.url);
   });
 
   it('rejects linking an image that has not been uploaded', async () => {

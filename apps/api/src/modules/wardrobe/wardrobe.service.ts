@@ -54,13 +54,15 @@ export class WardrobeService {
     @Inject(STORAGE) private readonly storage: StoragePort,
   ) {}
 
-  /** Signed URL for an item's primary (or first) uploaded image, or null. */
+  /** Signed URL for an item's primary (first in display order) image, or null. */
   private async primaryImageUrl(itemId: string, userId: string): Promise<string | null> {
     const linked = await this.images.listByItem(itemId, userId);
     // Any image with bytes in storage — 'uploaded' or 'processed' (analysis
     // flips the status), but not 'pending'/'failed'.
     const usable = linked.filter((img) => img.status === 'uploaded' || img.status === 'processed');
-    const chosen = usable.find((img) => img.isPrimary) ?? usable[0] ?? null;
+    // Same ordering the detail gallery uses (primary flag, then position), so
+    // the tile thumbnail matches the first photo shown on the detail screen.
+    const chosen = sortImagesForDisplay(usable)[0] ?? null;
     if (chosen === null) return null;
     return this.storage.createDownloadUrl(chosen.storageKey);
   }
@@ -182,7 +184,12 @@ export class WardrobeService {
   }
 
   /** Attach an uploaded image to an item; returns the item with its images. */
-  async linkImage(userId: string, itemId: string, imageId: string): Promise<WardrobeItemDetail> {
+  async linkImage(
+    userId: string,
+    itemId: string,
+    imageId: string,
+    position?: number,
+  ): Promise<WardrobeItemDetail> {
     await this.requireItem(userId, itemId);
     const image = await this.images.findByIdForUser(imageId, userId);
     if (image === null) {
@@ -191,7 +198,7 @@ export class WardrobeService {
     if (image.status !== 'uploaded' && image.status !== 'processed') {
       throw new ValidationError('Image is not uploaded yet.', { status: image.status });
     }
-    await this.images.attachToItem(imageId, userId, itemId);
+    await this.images.attachToItem(imageId, userId, itemId, { position });
     return this.getById(userId, itemId);
   }
 

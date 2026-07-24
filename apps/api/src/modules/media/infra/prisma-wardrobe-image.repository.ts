@@ -53,6 +53,7 @@ export class PrismaWardrobeImageRepository implements WardrobeImageRepository {
     id: string,
     userId: string,
     wardrobeItemId: string | null,
+    placement?: { position?: number },
   ): Promise<WardrobeImage> {
     const existing = await this.prisma.wardrobeImage.findFirst({
       where: { id, userId, deletedAt: null },
@@ -63,7 +64,10 @@ export class PrismaWardrobeImageRepository implements WardrobeImageRepository {
     }
     const row = await this.prisma.wardrobeImage.update({
       where: { id },
-      data: { wardrobeItemId },
+      data: {
+        wardrobeItemId,
+        ...(placement?.position !== undefined ? { position: placement.position } : {}),
+      },
     });
     return toImage(row);
   }
