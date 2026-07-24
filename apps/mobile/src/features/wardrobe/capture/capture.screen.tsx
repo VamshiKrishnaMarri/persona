@@ -15,8 +15,9 @@ import {
 } from '@persona/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import type { MainTabsParamList } from '../../../navigation/main-tabs';
+import type { VerifyWardrobeItemInput } from '../api/wardrobe-api';
 import { wardrobeKeys } from '../api/queries';
-import { AttributeReview } from './components/attribute-review';
+import { AttributeEditor } from './components/attribute-editor';
 import { PhotoSlot } from './components/photo-slot';
 import {
   CAPTURE_SLOTS,
@@ -37,12 +38,14 @@ export function CaptureScreen(): JSX.Element {
   const capture = useGarmentCapture();
   const qc = useQueryClient();
   const [sheetSlot, setSheetSlot] = useState<SlotName | null>(null);
+  const [edited, setEdited] = useState<VerifyWardrobeItemInput | null>(null);
 
   const photoFor = (slot: SlotName): CapturePhoto | undefined =>
     capture.photos.find((p) => p.slot === slot);
 
   const onSave = async (): Promise<void> => {
-    const ok = await capture.save();
+    if (edited === null) return;
+    const ok = await capture.save(edited);
     if (!ok) return;
     await qc.invalidateQueries({ queryKey: wardrobeKeys.lists() });
     capture.reset();
@@ -116,9 +119,11 @@ export function CaptureScreen(): JSX.Element {
                 Here&apos;s what we found
               </AppText>
               <AppText tone="secondary" size={14}>
-                Review the details, then save it to your wardrobe.
+                Edit anything that isn&apos;t right, then save it to your wardrobe.
               </AppText>
-              {capture.analysis !== null ? <AttributeReview attributes={capture.analysis} /> : null}
+              {capture.analysis !== null ? (
+                <AttributeEditor initial={capture.analysis} onChange={setEdited} />
+              ) : null}
               {capture.error !== null ? (
                 <AppText tone="secondary" size={13}>
                   {capture.error}
