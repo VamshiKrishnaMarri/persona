@@ -71,11 +71,18 @@ export const createWardrobeItem = (input: {
 }): Promise<WardrobeItem> =>
   apiFetch<WardrobeItem>('/wardrobe/items', { method: 'POST', body: JSON.stringify(input) });
 
-/** Link an uploaded image to an item (Slice-3 `POST /wardrobe/items/:id/images`). */
-export const linkImageToItem = (itemId: string, imageId: string): Promise<WardrobeItemDetail> =>
+/**
+ * Link an uploaded image to an item (Slice-3 `POST /wardrobe/items/:id/images`).
+ * `position` sets its display order within the garment (0 = shown first).
+ */
+export const linkImageToItem = (
+  itemId: string,
+  imageId: string,
+  position?: number,
+): Promise<WardrobeItemDetail> =>
   apiFetch<WardrobeItemDetail>(`/wardrobe/items/${itemId}/images`, {
     method: 'POST',
-    body: JSON.stringify({ imageId }),
+    body: JSON.stringify(position !== undefined ? { imageId, position } : { imageId }),
   });
 
 /**

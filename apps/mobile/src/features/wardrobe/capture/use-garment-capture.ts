@@ -68,6 +68,9 @@ export const CAPTURE_SLOTS: { slot: PhotoSlot; label: string }[] = [
   { slot: 'detail', label: 'Detail' },
 ];
 
+/** Display order for each slot — the front shot leads (thumbnail + gallery). */
+const SLOT_POSITION: Record<PhotoSlot, number> = { front: 0, back: 1, detail: 2 };
+
 const POLL_INTERVAL_MS = 700;
 const POLL_MAX_TRIES = 40;
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -138,7 +141,7 @@ export function useGarmentCapture(): {
           height: photo.height,
         });
         const itemId = await ensureDraft();
-        await linkImageToItem(itemId, created.imageId);
+        await linkImageToItem(itemId, created.imageId, SLOT_POSITION[photo.slot]);
         if (!mounted.current) return;
         patch(photo.key, { status: 'uploaded', imageId: created.imageId });
         track('photo_uploaded', {});
