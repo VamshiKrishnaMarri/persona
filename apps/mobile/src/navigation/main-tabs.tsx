@@ -1,7 +1,9 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import type { NavigatorScreenParams } from '@react-navigation/native';
 import { HomeScreen } from '../screens/home/home.screen';
 import { ComingSoonScreen } from '../screens/coming-soon.screen';
 import { WardrobeStack } from '../features/wardrobe/wardrobe-stack';
+import type { WardrobeStackParamList } from '../features/wardrobe/wardrobe-stack';
 import { CaptureScreen } from '../features/wardrobe/capture/capture.screen';
 import { TabBar } from './tab-bar';
 
@@ -14,7 +16,7 @@ import { TabBar } from './tab-bar';
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- must be a `type` to satisfy React Navigation's ParamListBase index-signature constraint.
 export type MainTabsParamList = {
   Home: undefined;
-  Wardrobe: undefined;
+  Wardrobe: NavigatorScreenParams<WardrobeStackParamList> | undefined;
   Add: undefined;
   Insights: undefined;
   Profile: undefined;
