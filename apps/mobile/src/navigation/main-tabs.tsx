@@ -5,20 +5,20 @@ import { ComingSoonScreen } from '../screens/coming-soon.screen';
 import { WardrobeStack } from '../features/wardrobe/wardrobe-stack';
 import type { WardrobeStackParamList } from '../features/wardrobe/wardrobe-stack';
 import { CaptureScreen } from '../features/wardrobe/capture/capture.screen';
+import { SizingStack } from '../features/sizing/sizing-stack';
 import { TabBar } from './tab-bar';
 
 /**
- * Main app shell. `Add` is the ＋ action (Shop removed); `Insights` replaces
- * Journey (roadmap adjustment). Wardrobe is the next screen to build; Insights
- * and Profile have no approved design yet, so they show honest placeholders and
- * are raised in the Design Review — not invented here.
+ * Main app shell. `Add` is the ＋ action; `Fit` hosts the Body Profile → size
+ * recommendation flow (Phase 2, the brand-facing demo). `Profile` has no
+ * approved design yet, so it shows an honest placeholder.
  */
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- must be a `type` to satisfy React Navigation's ParamListBase index-signature constraint.
 export type MainTabsParamList = {
   Home: undefined;
   Wardrobe: NavigatorScreenParams<WardrobeStackParamList> | undefined;
   Add: undefined;
-  Insights: undefined;
+  Fit: undefined;
   Profile: undefined;
 };
 
@@ -30,14 +30,7 @@ export function MainTabs(): JSX.Element {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Wardrobe" component={WardrobeStack} />
       <Tab.Screen name="Add" component={CaptureScreen} />
-      <Tab.Screen name="Insights">
-        {() => (
-          <ComingSoonScreen
-            title="Insights"
-            note="Design not yet in the approved source — raised in Design Review 0001."
-          />
-        )}
-      </Tab.Screen>
+      <Tab.Screen name="Fit" component={SizingStack} />
       <Tab.Screen name="Profile">
         {() => (
           <ComingSoonScreen

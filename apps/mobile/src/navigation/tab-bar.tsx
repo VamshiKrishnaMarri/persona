@@ -1,13 +1,13 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { BarChart3, House, Plus, Shirt, User, type LucideIcon } from 'lucide-react-native';
+import { House, Plus, Ruler, Shirt, User, type LucideIcon } from 'lucide-react-native';
 import { BottomNavigation, type NavItem } from '@persona/ui';
 
 const ICONS: Record<string, LucideIcon> = {
   Home: House,
   Wardrobe: Shirt,
   Add: Plus,
-  Insights: BarChart3,
+  Fit: Ruler,
   Profile: User,
 };
 
