@@ -54,6 +54,11 @@ export const serverEnvSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+
+  /** Google Gemini API key — enables the real vision adapter (AI_VISION_PROVIDER=gemini). */
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  /** Gemini model id used for garment vision analysis. */
+  GEMINI_MODEL: z.string().min(1).default('gemini-2.0-flash'),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
