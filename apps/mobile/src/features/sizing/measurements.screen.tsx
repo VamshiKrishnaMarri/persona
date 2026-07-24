@@ -1,11 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChevronLeft, Ruler } from 'lucide-react-native';
-import { AppText, Button, GradientButton, IconButton, colors, radius, spacing } from '@persona/ui';
-import { MEASUREMENT_LABELS, type Measurement, type MeasurementKey } from '@persona/types';
+import {
+  AppText,
+  Button,
+  Chip,
+  GradientButton,
+  IconButton,
+  colors,
+  radius,
+  spacing,
+} from '@persona/ui';
+import {
+  MEASUREMENT_LABELS,
+  type Measurement,
+  type MeasurementKey,
+  type SizeChart,
+} from '@persona/types';
 import { MeasurementField } from './components/measurement-field';
 import { BrandCard } from './components/brand-card';
 import { useBodyProfile, useSaveAndRecommend, useSizeCharts } from './api/queries';
@@ -43,6 +57,7 @@ export function MeasurementsScreen(): JSX.Element {
     thigh: '',
   });
   const [chartId, setChartId] = useState<string | undefined>(undefined);
+  const [selectedBrand, setSelectedBrand] = useState<string | undefined>(undefined);
 
   // Prefill from the saved profile once it loads.
   useEffect(() => {
@@ -57,16 +72,46 @@ export function MeasurementsScreen(): JSX.Element {
     });
   }, [profile.data]);
 
-  // Default to the first chart once charts load.
-  useEffect(() => {
-    if (chartId === undefined && charts.data && charts.data.length > 0) {
-      setChartId(charts.data[0]?.id);
+  // Group charts into brands, each with its identity and category charts.
+  const brandGroups = useMemo(() => {
+    const map = new Map<
+      string,
+      { brandName: string; accent: string; philosophy: string; charts: SizeChart[] }
+    >();
+    for (const c of charts.data ?? []) {
+      const key = c.brandName ?? c.name;
+      const group = map.get(key) ?? {
+        brandName: key,
+        accent: c.accentColor ?? colors.gold[500],
+        philosophy: c.fitPhilosophy ?? '',
+        charts: [],
+      };
+      group.charts.push(c);
+      map.set(key, group);
     }
-  }, [charts.data, chartId]);
+    return [...map.values()];
+  }, [charts.data]);
+
+  // Default to the first brand + its first category once charts load.
+  useEffect(() => {
+    if (selectedBrand === undefined && brandGroups.length > 0) {
+      const first = brandGroups[0];
+      if (first !== undefined) {
+        setSelectedBrand(first.brandName);
+        setChartId(first.charts[0]?.id);
+      }
+    }
+  }, [brandGroups, selectedBrand]);
+
+  const chooseBrand = (group: { brandName: string; charts: SizeChart[] }): void => {
+    setSelectedBrand(group.brandName);
+    setChartId(group.charts[0]?.id);
+  };
 
   const setField = (key: MeasurementKey, v: string): void =>
     setFields((prev) => ({ ...prev, [key]: v }));
 
+  const activeBrand = brandGroups.find((g) => g.brandName === selectedBrand);
   const selectedChart = charts.data?.find((c) => c.id === chartId);
   const hasAnyMeasurement = FIELD_KEYS.some((k) => num(fields[k]) !== undefined);
   const canSubmit = chartId !== undefined && hasAnyMeasurement && !saveAndRecommend.isPending;
@@ -130,23 +175,41 @@ export function MeasurementsScreen(): JSX.Element {
             <AppText tone="tertiary" size={14}>
               Loading brands…
             </AppText>
-          ) : (charts.data ?? []).length === 0 ? (
+          ) : brandGroups.length === 0 ? (
             <AppText tone="tertiary" size={14}>
               No brands available yet.
             </AppText>
           ) : (
-            (charts.data ?? []).map((c) => (
+            brandGroups.map((g) => (
               <BrandCard
-                key={c.id}
-                name={c.brandName ?? c.name}
-                philosophy={c.fitPhilosophy ?? `${titleCase(c.garmentCategory)} sizing`}
-                accent={c.accentColor ?? colors.gold[500]}
-                selected={c.id === chartId}
-                onPress={() => setChartId(c.id)}
+                key={g.brandName}
+                name={g.brandName}
+                philosophy={g.philosophy || 'Sizing'}
+                accent={g.accent}
+                selected={g.brandName === selectedBrand}
+                onPress={() => chooseBrand(g)}
               />
             ))
           )}
         </View>
+
+        {activeBrand !== undefined && activeBrand.charts.length > 0 ? (
+          <>
+            <AppText size={12} weight="medium" tone="secondary" tracking={0.5}>
+              CATEGORY
+            </AppText>
+            <View style={styles.categoryRow}>
+              {activeBrand.charts.map((c) => (
+                <Chip
+                  key={c.id}
+                  label={c.name}
+                  selected={c.id === chartId}
+                  onPress={() => setChartId(c.id)}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
 
         <View style={styles.card}>
           <AppText
@@ -216,6 +279,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   body: { gap: spacing.md, paddingBottom: spacing.lg },
   brandList: { gap: spacing.sm },
+  categoryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   card: {
     backgroundColor: colors.black[800],
     borderRadius: radius.lg,
