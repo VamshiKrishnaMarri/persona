@@ -41,10 +41,15 @@ export function CollectionScreen(): JSX.Element {
   }, []);
 
   const items = useMemo(() => {
-    const all = query.data?.items ?? [];
+    // Only saved garments belong in the wardrobe. A capture draft is created
+    // before/while analysing (aiMetadata null → 'suggested'); it becomes a real
+    // garment only when the user taps Save, which marks the analysis 'verified'.
+    const saved = (query.data?.items ?? []).filter(
+      (it) => (it.aiMetadata as { status?: string } | null)?.status === 'verified',
+    );
     const q = search.trim().toLowerCase();
-    if (q === '') return all;
-    return all.filter((it) =>
+    if (q === '') return saved;
+    return saved.filter((it) =>
       [it.name, it.subcategory, it.brand, it.category].some(
         (field) => field !== null && field.toLowerCase().includes(q),
       ),
