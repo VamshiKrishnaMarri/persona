@@ -16,11 +16,56 @@ export interface GeminiAiGatewayOptions {
 }
 
 interface GeminiResponse {
-  candidates?: { content?: { parts?: { text?: string }[] } }[];
+  candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
+  promptFeedback?: { blockReason?: string };
   usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
 }
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+/** Default output budget for a structured vision response (headroom for JSON). */
+const VISION_MAX_TOKENS = 2048;
+
+/**
+ * Pull the model's text out of a Gemini response, failing loudly on the modes
+ * that otherwise surface as empty/garbage attributes: a blocked prompt, a
+ * missing/blocked candidate, or a response truncated by the token limit.
+ */
+function extractText(json: GeminiResponse): string {
+  const block = json.promptFeedback?.blockReason;
+  if (block !== undefined) {
+    throw new Error(`Gemini blocked the request (${block}).`);
+  }
+  const candidate = json.candidates?.[0];
+  if (candidate === undefined) {
+    throw new Error('Gemini returned no candidates.');
+  }
+  const finish = candidate.finishReason;
+  if (finish !== undefined && finish !== 'STOP' && finish !== 'MAX_TOKENS') {
+    throw new Error(`Gemini stopped early (${finish}).`);
+  }
+  const text = (candidate.content?.parts ?? [])
+    .map((p) => p.text ?? '')
+    .join('')
+    .trim();
+  if (finish === 'MAX_TOKENS' && text === '') {
+    throw new Error('Gemini response was truncated before any output.');
+  }
+  return text;
+}
+
+/** Parse JSON, tolerating stray ```json fences and failing with context. */
+function parseJson<T>(text: string): T {
+  const cleaned = text
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    throw new Error(`Gemini returned invalid JSON: ${cleaned.slice(0, 200)}`);
+  }
+}
 
 /**
  * Real vision adapter over Google Gemini, behind {@link IAiGateway} so providers
@@ -37,7 +82,7 @@ export class GeminiAiGateway implements IAiGateway {
 
   async generateText(request: AiTextRequest): Promise<AiTextResponse> {
     const json = await this.call([{ text: request.prompt }], request.system, request.maxTokens);
-    const text = json.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+    const text = (json.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('');
     return { text, provider: 'gemini' };
   }
 
@@ -66,12 +111,11 @@ export class GeminiAiGateway implements IAiGateway {
     const json = await this.call(
       [{ text: instruction }, ...imageParts],
       request.system,
-      request.maxTokens ?? 1024,
+      request.maxTokens ?? VISION_MAX_TOKENS,
       true,
     );
 
-    const raw = json.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
-    const data = JSON.parse(raw) as T;
+    const data = parseJson<T>(extractText(json));
     return {
       data,
       provider: 'gemini',
