@@ -92,14 +92,10 @@ const emptyResult = (summary: string): SizeRecommendation => ({
 });
 
 /**
- * Recommend a size from `measurements` against `chart`. Returns a null-size
- * result (confidence 0) when there is nothing to go on — no sizes, or no
- * overlap between the person's measurements and the chart's.
+ * The default strategy: score each size by how well the measurements fall
+ * within its ranges. Registered as `'range'`; brands can register their own.
  */
-export function recommendSize(
-  measurements: readonly Measurement[],
-  chart: SizeChart,
-): SizeRecommendation {
+function rangeStrategy(measurements: readonly Measurement[], chart: SizeChart): SizeRecommendation {
   const byKey = new Map<MeasurementKey, Measurement>();
   for (const m of measurements) byKey.set(m.key, m);
 
@@ -144,7 +140,9 @@ export function recommendSize(
       ? runnerUp.entry.label
       : undefined;
 
-  // Confidence = chart-measurement coverage × fit quality × estimation trust.
+  // Confidence = coverage × fit quality × estimation trust × decisiveness.
+  // The margin factor drops confidence when the runner-up is nearly as good
+  // (a genuine "between sizes" call) and leaves a clear winner untouched.
   const coverage = usedKeys.length / chartKeys.size;
   const fitQuality = 1 - Math.min(best.avgPenalty, 1);
   const estConf = usedKeys.reduce((min, key) => {
@@ -152,7 +150,9 @@ export function recommendSize(
     const c = m === undefined || m.source !== 'estimated' ? 1 : (m.confidence ?? 0.5);
     return Math.min(min, c);
   }, 1);
-  const confidence = round2(coverage * fitQuality * estConf);
+  const margin = runnerUp !== undefined ? runnerUp.avgPenalty - best.avgPenalty : 1;
+  const marginFactor = Math.min(1, 0.7 + margin);
+  const confidence = round2(coverage * fitQuality * estConf * marginFactor);
 
   return {
     recommendedSize: best.entry.label,
@@ -162,4 +162,34 @@ export function recommendSize(
     usedKeys,
     summary: buildSummary(best.entry.label, alternateSize, best.notes),
   };
+}
+
+/** A pluggable sizing strategy — a brand can supply bespoke logic. */
+export type SizingStrategy = (
+  measurements: readonly Measurement[],
+  chart: SizeChart,
+) => SizeRecommendation;
+
+const STRATEGIES = new Map<string, SizingStrategy>([['range', rangeStrategy]]);
+
+/**
+ * Register a named sizing strategy. A {@link SizeChart} selects it via its
+ * `strategy` field, so new brand logic plugs in without touching the engine.
+ */
+export function registerSizingStrategy(name: string, strategy: SizingStrategy): void {
+  STRATEGIES.set(name, strategy);
+}
+
+/**
+ * Recommend a size from `measurements` against `chart`, dispatching to the
+ * chart's chosen strategy (default `'range'`). Returns a null-size result
+ * (confidence 0) when there is nothing to go on — no sizes, or no overlap
+ * between the person's measurements and the chart's.
+ */
+export function recommendSize(
+  measurements: readonly Measurement[],
+  chart: SizeChart,
+): SizeRecommendation {
+  const strategy = STRATEGIES.get(chart.strategy ?? 'range') ?? rangeStrategy;
+  return strategy(measurements, chart);
 }

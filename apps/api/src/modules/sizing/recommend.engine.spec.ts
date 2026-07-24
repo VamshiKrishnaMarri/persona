@@ -1,4 +1,4 @@
-import { recommendSize } from '@persona/shared';
+import { recommendSize, registerSizingStrategy } from '@persona/shared';
 import type { Measurement, SizeChart } from '@persona/types';
 
 /** A brand men's-tops chart: S/M/L constrained by chest + waist (cm). */
@@ -94,5 +94,19 @@ describe('recommendSize', () => {
     const rec = recommendSize([manual('inseam', 80)], TOPS_CHART);
     expect(rec.recommendedSize).toBeNull();
     expect(rec.summary.toLowerCase()).toContain('add your measurements');
+  });
+
+  it('lets a brand plug in a custom strategy without changing the engine', () => {
+    registerSizingStrategy('always-xl', () => ({
+      recommendedSize: 'XL',
+      confidence: 1,
+      fitNotes: [],
+      usedKeys: [],
+      summary: 'Brand rule: always XL.',
+    }));
+    const rec = recommendSize([manual('chest', 100)], { ...TOPS_CHART, strategy: 'always-xl' });
+    expect(rec.recommendedSize).toBe('XL');
+    // Default charts are unaffected by another brand's registered strategy.
+    expect(recommendSize([manual('chest', 100)], TOPS_CHART).recommendedSize).toBe('M');
   });
 });

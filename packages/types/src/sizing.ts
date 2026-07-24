@@ -79,6 +79,12 @@ export interface SizeChart {
   garmentCategory: string;
   /** Optional owning brand. */
   brandId?: string;
+  /**
+   * Which recommendation strategy to run (Agent 4 registry key). Lets a brand
+   * plug in bespoke sizing logic without changing the engine. Defaults to
+   * `'range'` — measurement ranges — when unset.
+   */
+  strategy?: string;
   entries: SizeChartEntry[];
 }
 
