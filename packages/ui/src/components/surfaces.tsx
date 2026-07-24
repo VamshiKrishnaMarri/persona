@@ -86,10 +86,13 @@ export function ImagePlaceholder({
 /** Large media card with an overlay slot (mockup Home / outfit hero). */
 export function HeroCard({
   label,
+  uri,
   aspectRatio = 0.82,
   overlay,
 }: {
   label?: string;
+  /** Real photo shown over the placeholder gradient (e.g. a wardrobe garment). */
+  uri?: string;
   aspectRatio?: number;
   overlay?: ReactNode;
 }): JSX.Element {
@@ -97,6 +100,7 @@ export function HeroCard({
     <View style={[styles.hero, { aspectRatio }]}>
       <ImagePlaceholder
         label={label}
+        uri={uri}
         style={StyleSheet.absoluteFillObject as ViewStyle}
         rounded={radius.lg}
       />
