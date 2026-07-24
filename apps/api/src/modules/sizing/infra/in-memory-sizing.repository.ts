@@ -1,6 +1,7 @@
 import type { SizeChart } from '@persona/types';
 import type {
   SaveBodyProfileInput,
+  SavedSize,
   SizingRepository,
   StoredBodyProfile,
 } from '../domain/sizing.repository';
@@ -9,6 +10,7 @@ import type {
 export class InMemorySizingRepository implements SizingRepository {
   private readonly profiles = new Map<string, StoredBodyProfile>();
   private readonly charts = new Map<string, SizeChart>();
+  private readonly saved = new Map<string, Record<string, SavedSize>>();
 
   constructor(charts: SizeChart[] = []) {
     for (const chart of charts) this.charts.set(chart.id, chart);
@@ -38,5 +40,14 @@ export class InMemorySizingRepository implements SizingRepository {
 
   async getChart(id: string): Promise<SizeChart | null> {
     return this.charts.get(id) ?? null;
+  }
+
+  async saveRecommendedSize(userId: string, chartId: string, saved: SavedSize): Promise<void> {
+    const current = this.saved.get(userId) ?? {};
+    this.saved.set(userId, { ...current, [chartId]: saved });
+  }
+
+  async getSavedSizes(userId: string): Promise<Record<string, SavedSize>> {
+    return this.saved.get(userId) ?? {};
   }
 }

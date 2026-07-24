@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { NotFoundError } from '@persona/shared';
 import { recommendSize } from '@persona/shared';
-import type { Measurement, SizeChart, SizeRecommendation } from '@persona/types';
+import type { FitStyle, Measurement, SizeChart, SizeRecommendation } from '@persona/types';
 import { SIZING_REPOSITORY } from './domain/sizing.repository';
 import type {
   SaveBodyProfileInput,
+  SavedSize,
   SizingRepository,
   StoredBodyProfile,
 } from './domain/sizing.repository';
@@ -48,9 +49,27 @@ export class SizingService {
     userId: string,
     chartId: string,
     measurements?: Measurement[],
+    fit?: FitStyle,
   ): Promise<SizeRecommendation> {
     const chart = await this.getChart(chartId);
     const resolved = measurements ?? (await this.repo.getProfile(userId))?.measurements ?? [];
-    return recommendSize(resolved, chart);
+    return recommendSize(resolved, chart, fit !== undefined ? { fit } : undefined);
+  }
+
+  /** Save a recommended size onto the caller's profile; returns all saved sizes. */
+  async saveRecommendation(
+    userId: string,
+    saved: { chartId: string; chartName: string; size: string; fit: FitStyle; confidence: number },
+    savedAt: string,
+  ): Promise<Record<string, SavedSize>> {
+    const { chartId, chartName, size, fit, confidence } = saved;
+    await this.repo.saveRecommendedSize(userId, chartId, {
+      size,
+      fit,
+      confidence,
+      chartName,
+      savedAt,
+    });
+    return this.repo.getSavedSizes(userId);
   }
 }

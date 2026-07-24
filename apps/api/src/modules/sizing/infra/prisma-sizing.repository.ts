@@ -8,6 +8,7 @@ import type { Measurement, SizeChart, SizeChartEntry } from '@persona/types';
 import { PrismaService } from '../../../infra/prisma/prisma.service';
 import type {
   SaveBodyProfileInput,
+  SavedSize,
   SizingRepository,
   StoredBodyProfile,
 } from '../domain/sizing.repository';
@@ -47,6 +48,24 @@ export class PrismaSizingRepository implements SizingRepository {
   async getChart(id: string): Promise<SizeChart | null> {
     const row = await this.prisma.sizeChart.findFirst({ where: { id, deletedAt: null } });
     return row === null ? null : toChart(row);
+  }
+
+  async saveRecommendedSize(userId: string, chartId: string, saved: SavedSize): Promise<void> {
+    const existing = await this.prisma.bodyProfile.findFirst({ where: { userId } });
+    const sizes = { ...((existing?.sizes as Record<string, unknown>) ?? {}), [chartId]: saved };
+    await this.prisma.bodyProfile.upsert({
+      where: { userId },
+      create: { userId, sizes: sizes as Prisma.InputJsonValue },
+      update: { sizes: sizes as Prisma.InputJsonValue },
+    });
+  }
+
+  async getSavedSizes(userId: string): Promise<Record<string, SavedSize>> {
+    const row = await this.prisma.bodyProfile.findFirst({
+      where: { userId },
+      select: { sizes: true },
+    });
+    return (row?.sizes as unknown as Record<string, SavedSize>) ?? {};
   }
 }
 

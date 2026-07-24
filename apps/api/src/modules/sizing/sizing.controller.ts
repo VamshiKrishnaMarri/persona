@@ -14,6 +14,7 @@ import { CurrentUser } from '../auth/token/current-user.decorator';
 import { type AuthenticatedUser, JwtAuthGuard } from '../auth/token/jwt-auth.guard';
 import { RecommendSizeDto } from './dto/recommend-size.dto';
 import { SaveBodyProfileDto } from './dto/save-body-profile.dto';
+import { SaveRecommendationDto } from './dto/save-recommendation.dto';
 import { SizingService } from './sizing.service';
 
 /**
@@ -63,6 +64,15 @@ export class SizingController {
   })
   @ApiOkResponse({ description: 'A size recommendation with confidence and fit notes.' })
   recommend(@CurrentUser() principal: AuthenticatedUser, @Body() dto: RecommendSizeDto) {
-    return this.sizing.recommend(principal.userId, dto.chartId, dto.measurements);
+    return this.sizing.recommend(principal.userId, dto.chartId, dto.measurements, dto.fit);
+  }
+
+  @Post('recommendations')
+  @ApiOperation({ summary: "Save a recommended size onto the caller's profile." })
+  saveRecommendation(
+    @CurrentUser() principal: AuthenticatedUser,
+    @Body() dto: SaveRecommendationDto,
+  ) {
+    return this.sizing.saveRecommendation(principal.userId, dto, new Date().toISOString());
   }
 }

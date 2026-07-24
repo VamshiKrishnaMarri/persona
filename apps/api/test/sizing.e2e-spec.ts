@@ -77,6 +77,37 @@ describe('Sizing (e2e, in-memory)', () => {
     expect(res.body.recommendedSize).toBe('M');
   });
 
+  it('recommends for a requested fit style and explains why', async () => {
+    const res = await http()
+      .post('/api/v1/sizing/recommend')
+      .set('authorization', auth())
+      .send({
+        chartId: DEMO_SIZE_CHART.id,
+        fit: 'relaxed',
+        measurements: [{ key: 'chest', value: 96, source: 'manual' }],
+      })
+      .expect(201);
+    expect(res.body.fit).toBe('relaxed');
+    expect(typeof res.body.explanation).toBe('string');
+    expect(res.body.explanation.length).toBeGreaterThan(0);
+  });
+
+  it('saves a recommended size onto the profile', async () => {
+    const res = await http()
+      .post('/api/v1/sizing/recommendations')
+      .set('authorization', auth())
+      .send({
+        chartId: DEMO_SIZE_CHART.id,
+        chartName: 'Demo',
+        size: 'M',
+        fit: 'regular',
+        confidence: 0.9,
+      })
+      .expect(201);
+    expect(res.body[DEMO_SIZE_CHART.id]?.size).toBe('M');
+    expect(res.body[DEMO_SIZE_CHART.id]?.savedAt).toEqual(expect.any(String));
+  });
+
   it('404s for an unknown chart', async () => {
     await http()
       .post('/api/v1/sizing/recommend')

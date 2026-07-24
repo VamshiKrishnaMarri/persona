@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsOptional, IsUUID, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsUUID, ValidateNested } from 'class-validator';
+import { FIT_STYLES, type FitStyle } from '@persona/types';
 import { MeasurementDto } from './measurement.dto';
 
 /**
@@ -20,4 +21,9 @@ export class RecommendSizeDto {
   @ValidateNested({ each: true })
   @Type(() => MeasurementDto)
   measurements?: MeasurementDto[];
+
+  @ApiPropertyOptional({ enum: FIT_STYLES, default: 'regular', description: 'Desired fit style.' })
+  @IsOptional()
+  @IsIn(FIT_STYLES)
+  fit?: FitStyle;
 }

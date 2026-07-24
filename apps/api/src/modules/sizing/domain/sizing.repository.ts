@@ -12,6 +12,15 @@ export interface SaveBodyProfileInput {
   measurements: Measurement[];
 }
 
+/** A size the shopper saved for a brand chart (kept in the profile). */
+export interface SavedSize {
+  size: string;
+  fit: string;
+  confidence: number;
+  chartName: string;
+  savedAt: string;
+}
+
 /**
  * Persistence boundary for the Sizing module (ADR 0006): the caller's body
  * profile and the brand size charts recommendations run against. One cohesive
@@ -22,6 +31,10 @@ export interface SizingRepository {
   upsertProfile(userId: string, input: SaveBodyProfileInput): Promise<StoredBodyProfile>;
   listCharts(filter?: { garmentCategory?: string }): Promise<SizeChart[]>;
   getChart(id: string): Promise<SizeChart | null>;
+  /** Persist a recommended size for a chart onto the caller's profile. */
+  saveRecommendedSize(userId: string, chartId: string, saved: SavedSize): Promise<void>;
+  /** Sizes the caller has saved, keyed by chart id. */
+  getSavedSizes(userId: string): Promise<Record<string, SavedSize>>;
 }
 
 /** DI token for {@link SizingRepository}. */
