@@ -79,18 +79,26 @@ export interface SizeChart {
   garmentCategory: string;
   /** Optional owning brand. */
   brandId?: string;
+  /** Brand display name (for the recommendation screen); falls back to `name`. */
+  brandName?: string;
   /**
    * Which recommendation strategy to run (Agent 4 registry key). Lets a brand
    * plug in bespoke sizing logic without changing the engine. Defaults to
    * `'range'` — measurement ranges — when unset.
    */
   strategy?: string;
+  /** Fit styles this brand offers for this chart. Defaults to all when unset. */
+  fitStyles?: FitStyle[];
   entries: SizeChartEntry[];
 }
 
 /** How a recommended size fits on a given measurement. */
 export const SIZE_FITS = ['tight', 'snug', 'ideal', 'relaxed', 'loose'] as const;
 export type SizeFit = (typeof SIZE_FITS)[number];
+
+/** The fit style a shopper wants — shifts which size the engine prefers. */
+export const FIT_STYLES = ['slim', 'regular', 'relaxed'] as const;
+export type FitStyle = (typeof FIT_STYLES)[number];
 
 /** Per-measurement fit explanation for the recommended size. */
 export interface FitNote {
@@ -110,6 +118,8 @@ export interface SizeRecommendation {
   recommendedSize: string | null;
   /** Next-best label when the fit is borderline ("between sizes"). */
   alternateSize?: string;
+  /** The fit style this recommendation was computed for. */
+  fit: FitStyle;
   /** 0..1 — chart-measurement coverage × fit quality × estimation confidence. */
   confidence: number;
   /** Per-measurement fit for the recommended size. */
@@ -118,4 +128,6 @@ export interface SizeRecommendation {
   usedKeys: MeasurementKey[];
   /** One-line human summary for the UI. */
   summary: string;
+  /** Richer, natural-language reason referencing specific measurements. */
+  explanation: string;
 }

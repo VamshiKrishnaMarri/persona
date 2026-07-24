@@ -99,14 +99,36 @@ describe('recommendSize', () => {
   it('lets a brand plug in a custom strategy without changing the engine', () => {
     registerSizingStrategy('always-xl', () => ({
       recommendedSize: 'XL',
+      fit: 'regular',
       confidence: 1,
       fitNotes: [],
       usedKeys: [],
       summary: 'Brand rule: always XL.',
+      explanation: 'Brand rule: always XL.',
     }));
     const rec = recommendSize([manual('chest', 100)], { ...TOPS_CHART, strategy: 'always-xl' });
     expect(rec.recommendedSize).toBe('XL');
     // Default charts are unaffected by another brand's registered strategy.
     expect(recommendSize([manual('chest', 100)], TOPS_CHART).recommendedSize).toBe('M');
+  });
+
+  it('adapts the size to the requested fit style at a boundary', () => {
+    // chest 96 fits both S (top of range) and M (bottom of range).
+    const at = [manual('chest', 96)];
+    expect(recommendSize(at, TOPS_CHART, { fit: 'regular' }).recommendedSize).toBe('S');
+    expect(recommendSize(at, TOPS_CHART, { fit: 'slim' }).recommendedSize).toBe('S');
+    // A relaxed fit prefers the roomier size where the body sits low in the range.
+    expect(recommendSize(at, TOPS_CHART, { fit: 'relaxed' }).recommendedSize).toBe('M');
+  });
+
+  it('reports the fit and a natural-language explanation', () => {
+    const rec = recommendSize([manual('chest', 100), manual('waist', 88)], TOPS_CHART, {
+      fit: 'regular',
+    });
+    expect(rec.fit).toBe('regular');
+    expect(rec.explanation).toContain('We recommend M');
+    expect(rec.explanation.toLowerCase()).toContain('because');
+    // References a real measurement by name.
+    expect(rec.explanation.toLowerCase()).toMatch(/chest|waist/);
   });
 });
