@@ -23,15 +23,20 @@ export interface VerifyWardrobeItemInput {
   occasions?: string[];
 }
 
+/** A garment's linked image, projected for display (signed URL, ordered). */
+export interface WardrobeImageView {
+  id: string;
+  status: string;
+  isPrimary: boolean;
+  position: number | null;
+  contentType: string;
+  /** Signed download URL; null while the image has no bytes yet. */
+  url: string | null;
+}
+
 /** Item detail includes its linked images (Slice-3 `GET /wardrobe/items/:id`). */
 export interface WardrobeItemDetail extends WardrobeItem {
-  images: {
-    id: string;
-    status: string;
-    isPrimary: boolean;
-    position: number | null;
-    contentType: string;
-  }[];
+  images: WardrobeImageView[];
 }
 
 function toQuery(f: WardrobeFilters): string {
