@@ -13,10 +13,12 @@ export function GarmentTile({
   item,
   onToggleFavorite,
   onDelete,
+  onOpen,
 }: {
   item: WardrobeItem;
   onToggleFavorite: (item: WardrobeItem) => void;
   onDelete: (item: WardrobeItem) => void;
+  onOpen?: (item: WardrobeItem) => void;
 }): JSX.Element {
   const label = item.name ?? item.subcategory ?? item.category;
 
@@ -39,7 +41,12 @@ export function GarmentTile({
 
   return (
     <View style={styles.tile}>
-      <View style={styles.imgWrap}>
+      <Pressable
+        style={styles.imgWrap}
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${label}`}
+        onPress={() => onOpen?.(item)}
+      >
         {item.imageUrl != null ? (
           <Image source={{ uri: item.imageUrl }} style={styles.img} resizeMode="cover" />
         ) : (
@@ -61,7 +68,7 @@ export function GarmentTile({
             strokeWidth={1.5}
           />
         </Pressable>
-      </View>
+      </Pressable>
       <View style={styles.meta}>
         <AppText size={13} weight="medium" numberOfLines={1} style={styles.name}>
           {label}

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Search, X } from 'lucide-react-native';
 import {
   AppText,
@@ -19,6 +21,7 @@ import { FilterChips } from './components/filter-chips';
 import { GarmentTile } from './components/garment-tile';
 import { useDeleteItem, useToggleFavorite, useWardrobeItems } from './api/queries';
 import type { WardrobeCategory } from './api/types';
+import type { WardrobeStackParamList } from './wardrobe-stack';
 
 /**
  * Wardrobe · My Collection (mockup). Live Slice-3 API via TanStack Query. Thin
@@ -28,6 +31,8 @@ import type { WardrobeCategory } from './api/types';
  */
 export function CollectionScreen(): JSX.Element {
   const insets = useSafeAreaInsets();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<WardrobeStackParamList, 'Collection'>>();
   const [category, setCategory] = useState<WardrobeCategory | undefined>(undefined);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -150,6 +155,7 @@ export function CollectionScreen(): JSX.Element {
           renderItem={({ item }) => (
             <GarmentTile
               item={item}
+              onOpen={(it) => navigation.navigate('GarmentDetail', { item: it })}
               onToggleFavorite={(it) => favorite.mutate({ id: it.id, isFavorite: !it.isFavorite })}
               onDelete={(it) => remove.mutate(it.id)}
             />

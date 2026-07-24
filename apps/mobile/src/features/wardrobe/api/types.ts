@@ -67,13 +67,20 @@ export interface WardrobeFilters {
   offset?: number;
 }
 
-/** Editable attributes (subset used by the client today). */
+/** Editable attributes sent to PATCH /wardrobe/items/:id. */
 export interface UpdateWardrobeItemInput {
   name?: string | null;
   category?: WardrobeCategory;
   subcategory?: string | null;
   brand?: string | null;
   size?: string | null;
+  pattern?: string;
+  formality?: string;
+  primaryColorFamily?: string;
+  colors?: WardrobeColor[];
+  materials?: WardrobeMaterial[];
+  seasons?: string[];
+  occasions?: string[];
   isFavorite?: boolean;
   status?: ItemStatus;
 }

@@ -33,13 +33,16 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
  */
 export function AttributeEditor({
   initial,
+  initialName,
   onChange,
 }: {
   initial: ExtractedAttributes;
+  initialName?: string;
   onChange: (payload: VerifyWardrobeItemInput) => void;
 }): JSX.Element {
   const [name, setName] = useState(
-    initial.subcategory?.value !== undefined ? prettyLabel(initial.subcategory.value) : '',
+    initialName ??
+      (initial.subcategory?.value !== undefined ? prettyLabel(initial.subcategory.value) : ''),
   );
   const [category, setCategory] = useState<string>(initial.category?.value ?? 'other');
   const [subcategory, setSubcategory] = useState(initial.subcategory?.value ?? '');
