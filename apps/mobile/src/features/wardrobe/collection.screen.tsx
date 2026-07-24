@@ -3,12 +3,13 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Search, X } from 'lucide-react-native';
+import { Search, SlidersHorizontal, X } from 'lucide-react-native';
 import {
   AppText,
   EmptyState,
   ErrorState,
   IconButton,
+  Row,
   SearchBar,
   Skeleton,
   colors,
@@ -19,8 +20,15 @@ import { ApiError } from '../../lib/api-client';
 import { track } from '../../lib/analytics';
 import { FilterChips } from './components/filter-chips';
 import { GarmentTile } from './components/garment-tile';
+import {
+  DEFAULT_FILTERS,
+  DEFAULT_SORT,
+  FilterSortSheet,
+  type BrowseFilters,
+  type SortKey,
+} from './components/filter-sort-sheet';
 import { useDeleteItem, useToggleFavorite, useWardrobeItems } from './api/queries';
-import type { WardrobeCategory } from './api/types';
+import type { WardrobeCategory, WardrobeItem } from './api/types';
 import type { WardrobeStackParamList } from './wardrobe-stack';
 
 /**
@@ -29,6 +37,24 @@ import type { WardrobeStackParamList } from './wardrobe-stack';
  * ErrorState, Skeleton) + the feature's GarmentTile/FilterChips. Optimistic
  * favourite/delete; unauthenticated renders a sign-in prompt.
  */
+const sortKey = (it: WardrobeItem): string =>
+  (it.name ?? it.subcategory ?? it.category).toLowerCase();
+
+function sortItems(items: WardrobeItem[], sort: SortKey): WardrobeItem[] {
+  const copy = [...items];
+  switch (sort) {
+    case 'oldest':
+      return copy.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    case 'recently_edited':
+      return copy.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    case 'alphabetical':
+      return copy.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+    case 'newest':
+    default:
+      return copy.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+}
+
 export function CollectionScreen(): JSX.Element {
   const insets = useSafeAreaInsets();
   const navigation =
@@ -36,6 +62,9 @@ export function CollectionScreen(): JSX.Element {
   const [category, setCategory] = useState<WardrobeCategory | undefined>(undefined);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [browseFilters, setBrowseFilters] = useState<BrowseFilters>(DEFAULT_FILTERS);
+  const [browseSort, setBrowseSort] = useState<SortKey>(DEFAULT_SORT);
+  const [sortOpen, setSortOpen] = useState(false);
 
   const query = useWardrobeItems({ status: 'active', category, limit: 100 });
   const favorite = useToggleFavorite();
@@ -49,17 +78,33 @@ export function CollectionScreen(): JSX.Element {
     // Only saved garments belong in the wardrobe. A capture draft is created
     // before/while analysing (aiMetadata null → 'suggested'); it becomes a real
     // garment only when the user taps Save, which marks the analysis 'verified'.
-    const saved = (query.data?.items ?? []).filter(
+    let list = (query.data?.items ?? []).filter(
       (it) => (it.aiMetadata as { status?: string } | null)?.status === 'verified',
     );
+    const f = browseFilters;
+    if (f.favoritesOnly) list = list.filter((it) => it.isFavorite);
+    if (f.colorFamily !== undefined) {
+      list = list.filter(
+        (it) =>
+          it.primaryColorFamily === f.colorFamily ||
+          it.colors.some((c) => c.family === f.colorFamily),
+      );
+    }
+    if (f.season !== undefined) list = list.filter((it) => it.seasons.includes(f.season as string));
+    if (f.occasion !== undefined) {
+      list = list.filter((it) => it.occasions.includes(f.occasion as string));
+    }
+    if (f.formality !== undefined) list = list.filter((it) => it.formality === f.formality);
     const q = search.trim().toLowerCase();
-    if (q === '') return saved;
-    return saved.filter((it) =>
-      [it.name, it.subcategory, it.brand, it.category].some(
-        (field) => field !== null && field.toLowerCase().includes(q),
-      ),
-    );
-  }, [query.data, search]);
+    if (q !== '') {
+      list = list.filter((it) =>
+        [it.name, it.subcategory, it.brand, it.category].some(
+          (field) => field !== null && field.toLowerCase().includes(q),
+        ),
+      );
+    }
+    return sortItems(list, browseSort);
+  }, [query.data, search, browseFilters, browseSort]);
 
   const toggleSearch = (): void => {
     setSearchOpen((open) => {
@@ -69,7 +114,13 @@ export function CollectionScreen(): JSX.Element {
   };
 
   const isUnauthenticated = query.error instanceof ApiError && query.error.status === 401;
-  const filtered = search.trim() !== '' || category !== undefined;
+  const anyBrowseFilter =
+    browseFilters.favoritesOnly ||
+    browseFilters.colorFamily !== undefined ||
+    browseFilters.season !== undefined ||
+    browseFilters.occasion !== undefined ||
+    browseFilters.formality !== undefined;
+  const filtered = search.trim() !== '' || category !== undefined || anyBrowseFilter;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
@@ -77,11 +128,18 @@ export function CollectionScreen(): JSX.Element {
         <AppText weight="semibold" size={24}>
           My Collection
         </AppText>
-        <IconButton
-          icon={searchOpen ? X : Search}
-          label={searchOpen ? 'Close search' : 'Search wardrobe'}
-          onPress={toggleSearch}
-        />
+        <Row gap="xs">
+          <IconButton
+            icon={SlidersHorizontal}
+            label="Filter and sort"
+            onPress={() => setSortOpen(true)}
+          />
+          <IconButton
+            icon={searchOpen ? X : Search}
+            label={searchOpen ? 'Close search' : 'Search wardrobe'}
+            onPress={toggleSearch}
+          />
+        </Row>
       </View>
 
       {searchOpen ? (
@@ -162,6 +220,15 @@ export function CollectionScreen(): JSX.Element {
           )}
         />
       )}
+
+      <FilterSortSheet
+        visible={sortOpen}
+        onClose={() => setSortOpen(false)}
+        filters={browseFilters}
+        sort={browseSort}
+        onFiltersChange={setBrowseFilters}
+        onSortChange={setBrowseSort}
+      />
     </View>
   );
 }
