@@ -1,5 +1,11 @@
 import { apiFetch } from '../../../lib/api-client';
-import type { BodyProfile, Measurement, SizeChart, SizeRecommendation } from '@persona/types';
+import type {
+  BodyProfile,
+  FitStyle,
+  Measurement,
+  SizeChart,
+  SizeRecommendation,
+} from '@persona/types';
 
 /** The caller's stored body profile. */
 export interface StoredBodyProfile extends BodyProfile {
@@ -27,8 +33,31 @@ export const listSizeCharts = (garmentCategory?: string): Promise<SizeChart[]> =
 export const recommendSize = (
   chartId: string,
   measurements?: Measurement[],
+  fit?: FitStyle,
 ): Promise<SizeRecommendation> =>
   apiFetch<SizeRecommendation>('/sizing/recommend', {
     method: 'POST',
-    body: JSON.stringify(measurements !== undefined ? { chartId, measurements } : { chartId }),
+    body: JSON.stringify({
+      chartId,
+      ...(measurements !== undefined ? { measurements } : {}),
+      ...(fit !== undefined ? { fit } : {}),
+    }),
+  });
+
+/** A saved size keyed by chart id, as returned by the save endpoint. */
+export type SavedSizes = Record<
+  string,
+  { size: string; fit: string; confidence: number; chartName: string; savedAt: string }
+>;
+
+export const saveRecommendation = (input: {
+  chartId: string;
+  chartName: string;
+  size: string;
+  fit: FitStyle;
+  confidence: number;
+}): Promise<SavedSizes> =>
+  apiFetch<SavedSizes>('/sizing/recommendations', {
+    method: 'POST',
+    body: JSON.stringify(input),
   });

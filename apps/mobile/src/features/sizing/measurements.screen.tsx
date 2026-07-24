@@ -88,7 +88,9 @@ export function MeasurementsScreen(): JSX.Element {
         onSuccess: (recommendation) =>
           navigation.navigate('Recommendation', {
             recommendation,
+            chartId,
             chartName: selectedChart?.name ?? 'Size chart',
+            measurements,
           }),
       },
     );
