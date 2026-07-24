@@ -81,6 +81,10 @@ export interface SizeChart {
   brandId?: string;
   /** Brand display name (for the recommendation screen); falls back to `name`. */
   brandName?: string;
+  /** Brand accent colour (hex), used for the brand mark and screen accents. */
+  accentColor?: string;
+  /** One-line fit philosophy, e.g. "Boxy, oversized streetwear". */
+  fitPhilosophy?: string;
   /**
    * Which recommendation strategy to run (Agent 4 registry key). Lets a brand
    * plug in bespoke sizing logic without changing the engine. Defaults to

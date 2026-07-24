@@ -84,6 +84,9 @@ function toChart(row: PrismaSizeChart): SizeChart {
     name: row.name,
     garmentCategory: row.garmentCategory,
     ...(row.brandId !== null ? { brandId: row.brandId } : {}),
+    ...(row.brandName !== null ? { brandName: row.brandName } : {}),
+    ...(row.accentColor !== null ? { accentColor: row.accentColor } : {}),
+    ...(row.fitPhilosophy !== null ? { fitPhilosophy: row.fitPhilosophy } : {}),
     ...(row.strategy !== null ? { strategy: row.strategy } : {}),
     entries: (row.entries as unknown as SizeChartEntry[]) ?? [],
   };

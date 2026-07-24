@@ -391,6 +391,11 @@ model SizeChart {
   name            String
   garmentCategory String  @map("garment_category")
   brandId         String? @map("brand_id") @db.Uuid
+  brandName       String? @map("brand_name")
+  /// Brand accent colour (hex) for the brand mark + screen accents.
+  accentColor     String? @map("accent_color")
+  /// One-line fit philosophy, e.g. "Boxy, oversized streetwear".
+  fitPhilosophy   String? @map("fit_philosophy")
   /// Recommendation strategy key (Agent 4 registry); null ⇒ default 'range'.
   strategy        String?
   /// JSON: [{ label, ranges: [{ key, minCm, maxCm }] }]
