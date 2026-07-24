@@ -18,6 +18,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { MediaModule } from './modules/media/media.module';
 import { WardrobeModule } from './modules/wardrobe/wardrobe.module';
+import { SizingModule } from './modules/sizing/sizing.module';
 import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { MemoryModule } from './modules/memory/memory.module';
 import { ContextModule } from './modules/context/context.module';
@@ -91,6 +92,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
     // Seams (implemented in later slices — docs/0011-roadmap.md):
     MediaModule,
     WardrobeModule,
+    SizingModule,
     RecommendationsModule,
     MemoryModule,
     ContextModule,

@@ -118,6 +118,9 @@ model BodyProfile {
   id             String @id @default(uuid()) @db.Uuid
   userId         String @unique @map("user_id") @db.Uuid
   heightCm       Int?   @map("height_cm")
+  weightKg       Float? @map("weight_kg")
+  /// JSON: [{ key, value, source, confidence? }] — sparse body measurements (cm).
+  measurements   Json   @default("[]")
   /// JSON: sizes per garment category.
   sizes          Json   @default("{}")
   /// JSON: fit preferences (loose/fitted, etc.).
@@ -377,4 +380,28 @@ model WardrobeItem {
   @@index([status])
   @@index([deletedAt])
   @@map("wardrobe_items")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sizing (Phase 2 — Avatar MVP): brand size charts drive size recommendations.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model SizeChart {
+  id              String  @id @default(uuid()) @db.Uuid
+  name            String
+  garmentCategory String  @map("garment_category")
+  brandId         String? @map("brand_id") @db.Uuid
+  /// Recommendation strategy key (Agent 4 registry); null ⇒ default 'range'.
+  strategy        String?
+  /// JSON: [{ label, ranges: [{ key, minCm, maxCm }] }]
+  entries         Json    @default("[]")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@index([garmentCategory])
+  @@index([brandId])
+  @@index([deletedAt])
+  @@map("size_charts")
 }
