@@ -116,14 +116,14 @@ export function CaptureScreen(): JSX.Element {
           <View style={styles.fill}>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
               <AppText weight="semibold" size={20}>
-                Here&apos;s what we found
+                {capture.analysis !== null ? "Here's what we found" : 'Add the details'}
               </AppText>
               <AppText tone="secondary" size={14}>
-                Edit anything that isn&apos;t right, then save it to your wardrobe.
+                {capture.analysis !== null
+                  ? "Edit anything that isn't right, then save it to your wardrobe."
+                  : "Enter the garment's details, then save it to your wardrobe."}
               </AppText>
-              {capture.analysis !== null ? (
-                <AttributeEditor initial={capture.analysis} onChange={setEdited} />
-              ) : null}
+              <AttributeEditor initial={capture.analysis ?? {}} onChange={setEdited} />
               {capture.error !== null ? (
                 <AppText tone="secondary" size={13}>
                   {capture.error}
@@ -143,11 +143,12 @@ export function CaptureScreen(): JSX.Element {
         ) : (
           <View style={styles.center}>
             <ErrorState
-              title="Analysis paused"
-              message={capture.error ?? 'Your photos are saved.'}
+              title="Couldn't read it automatically"
+              message={capture.error ?? 'Your photos are saved — add the details yourself.'}
               onRetry={() => void capture.analyze()}
             />
-            <View style={styles.errorBack}>
+            <View style={styles.errorActions}>
+              <GradientButton label="Enter details manually" onPress={capture.beginManualEntry} />
               <Button label="Back to photos" variant="ghost" onPress={capture.backToCapture} />
             </View>
           </View>
@@ -176,5 +177,10 @@ const styles = StyleSheet.create({
   centerNote: { marginTop: spacing.xs },
   stages: { marginTop: spacing['2xl'], alignSelf: 'stretch', paddingHorizontal: spacing.md },
   addAnother: { marginTop: spacing.sm },
-  errorBack: { width: 180 },
+  errorActions: {
+    alignSelf: 'stretch',
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.lg,
+  },
 });

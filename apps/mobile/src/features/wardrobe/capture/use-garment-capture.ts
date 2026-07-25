@@ -97,6 +97,7 @@ export function useGarmentCapture(): {
   retry: (key: string) => void;
   analyze: () => Promise<void>;
   backToCapture: () => void;
+  beginManualEntry: () => void;
   reset: () => void;
   analysis: ExtractedAttributes | null;
   saving: boolean;
@@ -257,6 +258,17 @@ export function useGarmentCapture(): {
     setPhase('capturing');
   }, []);
 
+  /**
+   * Skip AI and go straight to manual detail entry (blank review). Used when AI
+   * analysis fails or is rate-limited — the person's photos are already saved,
+   * so they can always finish by entering the details themselves.
+   */
+  const beginManualEntry = useCallback((): void => {
+    setError(null);
+    setAnalysis(null);
+    setPhase('done');
+  }, []);
+
   const reset = useCallback((): void => {
     draftItemId.current = null;
     setPhotos([]);
@@ -299,6 +311,7 @@ export function useGarmentCapture(): {
     retry,
     analyze,
     backToCapture,
+    beginManualEntry,
     reset,
     analysis,
     saving,
