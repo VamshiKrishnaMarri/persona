@@ -93,7 +93,7 @@ export class AttributeNormalizer {
     };
 
     const category = member(mapToken(raw.category, CATEGORY_SYNONYMS), WARDROBE_CATEGORIES);
-    if (raw.category !== undefined) {
+    if (raw.category != null) {
       if (category !== null) add('category', category);
       else {
         add('category', 'other');
@@ -103,20 +103,19 @@ export class AttributeNormalizer {
 
     const primary = member(mapToken(raw.primaryColor, COLOR_SYNONYMS), COLOR_FAMILIES);
     if (primary !== null) add('primaryColorFamily', primary);
-    else if (raw.primaryColor !== undefined)
-      warnings.push(`dropped primaryColor "${raw.primaryColor}"`);
+    else if (raw.primaryColor != null) warnings.push(`dropped primaryColor "${raw.primaryColor}"`);
 
-    if (raw.subcategory !== undefined && raw.subcategory.trim() !== '') {
+    if (typeof raw.subcategory === 'string' && raw.subcategory.trim() !== '') {
       add('subcategory', raw.subcategory.trim().slice(0, 80));
     }
 
     const pattern = member(token(raw.pattern), PATTERNS);
     if (pattern !== null) add('pattern', pattern);
-    else if (raw.pattern !== undefined) warnings.push(`dropped pattern "${raw.pattern}"`);
+    else if (raw.pattern != null) warnings.push(`dropped pattern "${raw.pattern}"`);
 
     const formality = member(token(raw.formality), FORMALITIES);
     if (formality !== null) add('formality', formality);
-    else if (raw.formality !== undefined) warnings.push(`dropped formality "${raw.formality}"`);
+    else if (raw.formality != null) warnings.push(`dropped formality "${raw.formality}"`);
 
     const colors = (raw.colors ?? [])
       .map((c) => normalizeColor(c))
@@ -125,9 +124,11 @@ export class AttributeNormalizer {
     if (colors.length > 0) add('colors', colors);
 
     const materials = (raw.materials ?? [])
-      .filter((m) => typeof m.name === 'string' && m.name.trim() !== '')
+      .filter((m): m is { name: string; percentage?: number | null } => {
+        return m != null && typeof m.name === 'string' && m.name.trim() !== '';
+      })
       .map((m) => ({
-        name: (m.name as string).trim().toLowerCase().slice(0, 50),
+        name: m.name.trim().toLowerCase().slice(0, 50),
         ...(typeof m.percentage === 'number'
           ? { percentage: Math.min(100, Math.max(0, Math.round(m.percentage))) }
           : {}),
@@ -148,7 +149,7 @@ export class AttributeNormalizer {
 const clamp01 = (n: number): number => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
 
 /** Lowercase + collapse spaces/hyphens to underscores. */
-function token(value: string | undefined): string | null {
+function token(value: string | null | undefined): string | null {
   if (typeof value !== 'string' || value.trim() === '') return null;
   return value
     .trim()
@@ -157,7 +158,10 @@ function token(value: string | undefined): string | null {
 }
 
 /** Tokenize, then apply a synonym map. */
-function mapToken(value: string | undefined, synonyms: Record<string, string>): string | null {
+function mapToken(
+  value: string | null | undefined,
+  synonyms: Record<string, string>,
+): string | null {
   const t = token(value);
   if (t === null) return null;
   return synonyms[t] ?? t;
@@ -170,7 +174,7 @@ function member<T extends readonly string[]>(value: string | null, list: T): T[n
 }
 
 function uniqueMembers<T extends readonly string[]>(
-  values: readonly string[] | undefined,
+  values: readonly (string | null)[] | null | undefined,
   synonyms: Record<string, string>,
   list: T,
 ): T[number][] {
@@ -182,11 +186,10 @@ function uniqueMembers<T extends readonly string[]>(
   return [...out];
 }
 
-function normalizeColor(c: {
-  name?: string;
-  family?: string;
-  hex?: string;
-}): { family: string; name?: string; hex?: string } | null {
+function normalizeColor(
+  c: { name?: string | null; family?: string | null; hex?: string | null } | null,
+): { family: string; name?: string; hex?: string } | null {
+  if (c == null) return null;
   const family = member(mapToken(c.family, COLOR_SYNONYMS), COLOR_FAMILIES);
   if (family === null) return null;
   const hex =

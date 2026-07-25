@@ -37,18 +37,24 @@ export interface DetectionReport {
 /**
  * Stage 3 output — raw, provider-vocabulary attributes. Loosely typed on
  * purpose; it is the un-normalized shape and is NEVER persisted to the domain.
+ * Every field is nullable: a real model (per the extraction prompt) returns
+ * `null` for anything it can't determine, so the normalizer must treat null and
+ * absent identically.
  */
 export interface RawGarmentAttributes {
-  readonly category?: string;
-  readonly subcategory?: string;
-  readonly primaryColor?: string;
-  readonly colors?: readonly { name?: string; family?: string; hex?: string }[];
-  readonly materials?: readonly { name?: string; percentage?: number }[];
-  readonly pattern?: string;
-  readonly formality?: string;
-  readonly seasons?: readonly string[];
-  readonly occasions?: readonly string[];
-  readonly confidence?: Record<string, number>;
+  readonly category?: string | null;
+  readonly subcategory?: string | null;
+  readonly primaryColor?: string | null;
+  readonly colors?:
+    | readonly ({ name?: string | null; family?: string | null; hex?: string | null } | null)[]
+    | null;
+  readonly materials?:
+    readonly ({ name?: string | null; percentage?: number | null } | null)[] | null;
+  readonly pattern?: string | null;
+  readonly formality?: string | null;
+  readonly seasons?: readonly (string | null)[] | null;
+  readonly occasions?: readonly (string | null)[] | null;
+  readonly confidence?: Record<string, number> | null;
 }
 
 /** A single normalized, validated suggestion: canonical value + confidence. */
