@@ -57,8 +57,13 @@ export const serverEnvSchema = z.object({
 
   /** Google Gemini API key — enables the real vision adapter (AI_VISION_PROVIDER=gemini). */
   GEMINI_API_KEY: z.string().min(1).optional(),
-  /** Gemini model id used for garment vision analysis. */
-  GEMINI_MODEL: z.string().min(1).default('gemini-2.0-flash'),
+  /**
+   * Gemini model id for vision. Default `gemini-flash-latest` — validated to have
+   * quota + vision on our key during activation (2026-07-25), where the older
+   * `gemini-2.0-flash` returned 429 RESOURCE_EXHAUSTED. Override to pin a specific
+   * model when we intentionally migrate. See docs/0022-gemini-activation.md.
+   */
+  GEMINI_MODEL: z.string().min(1).default('gemini-flash-latest'),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
