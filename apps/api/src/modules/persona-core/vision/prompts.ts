@@ -8,7 +8,7 @@ import type { JsonSchema } from '@persona/shared';
  */
 
 export const DETECTION_VERSION = 'garment-detect@1';
-export const EXTRACTION_PROMPT_VERSION = 'garment-extract@1';
+export const EXTRACTION_PROMPT_VERSION = 'garment-extract@2';
 
 /** Stage 2 — detection: assess whether a garment is present and where. */
 export const DETECTION_PROMPT =
@@ -38,10 +38,18 @@ export const DETECTION_SCHEMA: JsonSchema = {
 
 /** Stage 3 — extraction: structured attributes for the detected garment. */
 export const EXTRACTION_PROMPT =
-  'Extract structured attributes for the garment: category, subcategory, colors ' +
-  '(with family and hex), materials, pattern, formality, seasons, occasions. ' +
-  'Provide a confidence in [0,1] per attribute. Do not guess brand, size, or ' +
-  'condition.';
+  'Extract structured attributes for the single garment in the image. For these ' +
+  'fields use ONLY the exact allowed values (lowercase, underscores):\n' +
+  '- category: top | bottom | one_piece | outerwear | footwear | accessory | undergarment | other\n' +
+  '- pattern: solid | striped | checked | floral | graphic | dotted | textured | other\n' +
+  '- formality: very_casual | casual | smart_casual | business | formal\n' +
+  '- each colors[].family: black | white | gray | beige | brown | red | orange | yellow | green | blue | purple | pink | multi | other\n' +
+  '- seasons[]: spring | summer | fall | winter | all_season\n' +
+  '- occasions[]: casual | work | formal | active | lounge | evening | special\n' +
+  'Also give a short free-text subcategory (e.g. "t-shirt", "blazer"), colors ' +
+  '(family + hex), and materials (name + optional percentage). Provide a ' +
+  'confidence in [0,1] per attribute. Return null for anything you cannot ' +
+  'determine confidently; do not guess brand, size, or condition.';
 
 export const EXTRACTION_SCHEMA: JsonSchema = {
   type: 'object',
