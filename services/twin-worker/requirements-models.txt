@@ -1,0 +1,11 @@
+# Optional heavy dependencies for real OSS-model inference (GPU box only).
+# The worker runs fully without these — model stages degrade to their mocks.
+# Install on a CUDA host: pip install -r requirements-models.txt
+#
+# Pin torch to the CUDA build appropriate for the host (see pytorch.org).
+torch>=2.2
+torchvision>=0.17
+pillow>=10.0
+
+# segmenting → BiRefNet (Hugging Face; set BIREFNET_WEIGHTS=ZhengPeng7/BiRefNet)
+transformers>=4.40
