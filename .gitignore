@@ -46,3 +46,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Python
+__pycache__/
+*.pyc
+_artifacts/
