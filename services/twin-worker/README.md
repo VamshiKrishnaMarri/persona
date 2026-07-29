@@ -61,6 +61,10 @@ suite here validates gating, fallback, and each model's input→artifact plumbin
 via injected fake models. Install the heavy deps only on that host:
 `pip install -r requirements-models.txt`.
 
+To validate real inference model-by-model on a GPU host, follow
+[GPU_VALIDATION.md](GPU_VALIDATION.md) — enable/verify/rollback steps, acceptance
+criteria, and exit sign-off, with no changes to the frozen pipeline.
+
 ## Boundary contract (must match the NestJS side)
 - Queue: `twin-generate` (env `TWIN_QUEUE`)
 - Job data: `{ twinId, userId, heightCm, weightKg?, imageRefs: [{view, storageKey}] }`
