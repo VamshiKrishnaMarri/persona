@@ -2,3 +2,8 @@ export * from './common';
 export * from './intents';
 export * from './ai';
 export * from './sizing';
+export * from './stylist';
+export * from './advisor';
+export * from './extraction';
+export * from './avatar';
+export * from './human-core';

@@ -8,102 +8,67 @@ import {
   Button,
   ErrorState,
   GradientButton,
-  Row,
+  ImagePlaceholder,
   Screen,
   StagedProgress,
   spacing,
 } from '@persona/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import type { MainTabsParamList } from '../../../navigation/main-tabs';
-import type { VerifyWardrobeItemInput } from '../api/wardrobe-api';
 import { wardrobeKeys } from '../api/queries';
-import { AttributeEditor } from './components/attribute-editor';
-import { PhotoSlot } from './components/photo-slot';
-import {
-  CAPTURE_SLOTS,
-  useGarmentCapture,
-  type CapturePhoto,
-  type PhotoSlot as SlotName,
-} from './use-garment-capture';
+import { GarmentCandidateCard } from './components/garment-candidate-card';
+import { useGarmentCapture } from './use-garment-capture';
 
 /**
- * Garment Capture Experience — the full journey from choosing a photo to a
- * successful analysis. Composed exclusively from `@persona/ui` (+ the feature's
- * PhotoSlot). Camera/gallery, multi-photo slots, resilient uploads, and the
- * ADR-0011 staged-progress animation. Feature logic lives in `useGarmentCapture`.
+ * Multi-Garment Capture. One photo of a full look → the server detects, crops,
+ * and catalogues every garment → the person reviews the detected pieces,
+ * deselects any that are wrong, and saves the rest as INDEPENDENT wardrobe items.
+ * The original photo is temporary analysis input; each garment keeps its crop.
  */
 export function CaptureScreen(): JSX.Element {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp<MainTabsParamList>>();
   const capture = useGarmentCapture();
   const qc = useQueryClient();
-  const [sheetSlot, setSheetSlot] = useState<SlotName | null>(null);
-  const [edited, setEdited] = useState<VerifyWardrobeItemInput | null>(null);
-
-  const photoFor = (slot: SlotName): CapturePhoto | undefined =>
-    capture.photos.find((p) => p.slot === slot);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const onSave = async (): Promise<void> => {
-    if (edited === null) return;
-    const ok = await capture.save(edited);
-    if (!ok) return;
+    const saved = await capture.save();
+    if (saved === null || saved === 0) return;
     await qc.invalidateQueries({ queryKey: wardrobeKeys.lists() });
     capture.reset();
     navigation.navigate('Wardrobe');
   };
 
   const pickInto = (source: 'camera' | 'gallery'): void => {
-    const slot = sheetSlot;
-    setSheetSlot(null);
-    if (slot !== null) void capture.pick(source, slot);
+    setSheetOpen(false);
+    void capture.pick(source);
   };
 
   return (
     <Screen>
       <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
         <AppText weight="semibold" size={24} style={styles.title}>
-          Add a garment
+          Add garments
         </AppText>
 
         {capture.phase === 'capturing' ? (
-          <View style={styles.fill}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
-              <AppText tone="secondary" size={14}>
-                Add a few photos — front, back, and a detail shot help. We&apos;ll analyze the
-                first.
-              </AppText>
-              <Row gap="md">
-                {CAPTURE_SLOTS.map(({ slot, label }) => (
-                  <PhotoSlot
-                    key={slot}
-                    label={label}
-                    photo={photoFor(slot)}
-                    onPress={() => setSheetSlot(slot)}
-                    onRetry={() => {
-                      const p = photoFor(slot);
-                      if (p !== undefined) capture.retry(p.key);
-                    }}
-                  />
-                ))}
-              </Row>
-              {capture.error !== null ? (
-                <AppText tone="secondary" size={13}>
-                  {capture.error}
-                </AppText>
-              ) : null}
-            </ScrollView>
-            <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
-              {capture.canAnalyze ? (
-                <GradientButton label="Analyze garment" onPress={() => void capture.analyze()} />
-              ) : (
-                <Button label="Analyze garment" variant="ghost" disabled />
-              )}
+          <View style={styles.center}>
+            <ImagePlaceholder label="One photo, every piece" style={styles.hero} />
+            <AppText weight="semibold" size={18} style={styles.heroTitle}>
+              Snap your whole outfit
+            </AppText>
+            <AppText tone="secondary" size={14} style={styles.heroNote}>
+              Take one photo — Persona finds each garment, crops it, and catalogues them all.
+            </AppText>
+            <View style={styles.heroCta}>
+              <GradientButton label="Take or choose a photo" onPress={() => setSheetOpen(true)} />
             </View>
           </View>
-        ) : capture.phase === 'analyzing' ? (
+        ) : capture.phase === 'extracting' || capture.phase === 'saving' ? (
           <View style={styles.center}>
             <AppText weight="semibold" size={20}>
-              Analyzing your garment
+              {capture.phase === 'saving' ? 'Saving your garments' : 'Reading your outfit'}
             </AppText>
             <AppText tone="secondary" size={14} style={styles.centerNote}>
               This takes a few seconds.
@@ -112,54 +77,50 @@ export function CaptureScreen(): JSX.Element {
               <StagedProgress stages={capture.stages} activeIndex={capture.stageIndex} />
             </View>
           </View>
-        ) : capture.phase === 'done' ? (
+        ) : capture.phase === 'review' ? (
           <View style={styles.fill}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
-              <AppText weight="semibold" size={20}>
-                {capture.analysis !== null ? "Here's what we found" : 'Add the details'}
-              </AppText>
-              <AppText tone="secondary" size={14}>
-                {capture.analysis !== null
-                  ? "Edit anything that isn't right, then save it to your wardrobe."
-                  : "Enter the garment's details, then save it to your wardrobe."}
-              </AppText>
-              <AttributeEditor initial={capture.analysis ?? {}} onChange={setEdited} />
-              {capture.error !== null ? (
-                <AppText tone="secondary" size={13}>
-                  {capture.error}
-                </AppText>
-              ) : null}
+            <AppText tone="secondary" size={14} style={styles.reviewIntro}>
+              Found {capture.candidates.length} garment
+              {capture.candidates.length === 1 ? '' : 's'}. Deselect anything that isn&apos;t right,
+              then save.
+            </AppText>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
+              {capture.candidates.map((c, i) => (
+                <GarmentCandidateCard
+                  key={c.key}
+                  candidate={c}
+                  index={i}
+                  onToggle={() => capture.toggle(c.key)}
+                  onEdit={(patch) => capture.edit(c.key, patch)}
+                />
+              ))}
             </ScrollView>
             <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
-              <GradientButton
-                label={capture.saving ? 'Saving…' : 'Save to wardrobe'}
-                onPress={() => void onSave()}
-              />
-              <View style={styles.addAnother}>
-                <Button label="Add another" variant="ghost" onPress={capture.reset} />
+              {capture.selectedCount > 0 ? (
+                <GradientButton
+                  label={`Save ${String(capture.selectedCount)} garment${capture.selectedCount === 1 ? '' : 's'}`}
+                  onPress={() => void onSave()}
+                />
+              ) : (
+                <Button label="Select at least one garment" variant="ghost" disabled />
+              )}
+              <View style={styles.retake}>
+                <Button label="Retake photo" variant="ghost" onPress={capture.reset} />
               </View>
             </View>
           </View>
         ) : (
           <View style={styles.center}>
             <ErrorState
-              title="Couldn't read it automatically"
-              message={capture.error ?? 'Your photos are saved — add the details yourself.'}
-              onRetry={() => void capture.analyze()}
+              title="Couldn't read that photo"
+              message={capture.error ?? 'Try a clearer, full-length shot.'}
+              onRetry={capture.reset}
             />
-            <View style={styles.errorActions}>
-              <GradientButton label="Enter details manually" onPress={capture.beginManualEntry} />
-              <Button label="Back to photos" variant="ghost" onPress={capture.backToCapture} />
-            </View>
           </View>
         )}
       </View>
 
-      <BottomSheet
-        visible={sheetSlot !== null}
-        onClose={() => setSheetSlot(null)}
-        title="Add a photo"
-      >
+      <BottomSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} title="Add a photo">
         <Button label="Take a photo" onPress={() => pickInto('camera')} />
         <Button label="Choose from gallery" variant="ghost" onPress={() => pickInto('gallery')} />
       </BottomSheet>
@@ -171,16 +132,15 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   fill: { flex: 1 },
   title: { marginBottom: spacing.lg },
-  body: { gap: spacing.lg, paddingBottom: spacing.lg },
-  footer: { paddingTop: spacing.sm },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  hero: { width: '100%', height: 220, marginBottom: spacing.lg },
+  heroTitle: { textAlign: 'center' },
+  heroNote: { textAlign: 'center', marginTop: spacing.xs, paddingHorizontal: spacing.lg, lineHeight: 20 },
+  heroCta: { alignSelf: 'stretch', marginTop: spacing.xl },
   centerNote: { marginTop: spacing.xs },
   stages: { marginTop: spacing['2xl'], alignSelf: 'stretch', paddingHorizontal: spacing.md },
-  addAnother: { marginTop: spacing.sm },
-  errorActions: {
-    alignSelf: 'stretch',
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.lg,
-  },
+  reviewIntro: { marginBottom: spacing.md, lineHeight: 20 },
+  list: { gap: spacing.md, paddingBottom: spacing.lg },
+  footer: { paddingTop: spacing.sm },
+  retake: { marginTop: spacing.sm },
 });

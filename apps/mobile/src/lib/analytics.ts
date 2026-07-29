@@ -13,7 +13,9 @@ export type AnalyticsEvent =
   | 'wardrobe_item_updated'
   | 'item_create_started'
   | 'photo_uploaded'
-  | 'garment_analysis_requested';
+  | 'garment_analysis_requested'
+  | 'garment_extraction_requested'
+  | 'garments_saved';
 
 export type AnalyticsProps = Record<string, string | number | boolean>;
 

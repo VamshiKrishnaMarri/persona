@@ -8,6 +8,7 @@ import type { JsonSchema } from '@persona/shared';
  */
 
 export const DETECTION_VERSION = 'garment-detect@1';
+export const MULTI_DETECTION_VERSION = 'garment-detect-multi@1';
 export const EXTRACTION_PROMPT_VERSION = 'garment-extract@2';
 
 /** Stage 2 — detection: assess whether a garment is present and where. */
@@ -33,6 +34,49 @@ export const DETECTION_SCHEMA: JsonSchema = {
       },
     },
     notes: { type: 'array', items: { type: 'string' } },
+  },
+};
+
+/**
+ * Multi-detection: locate EVERY distinct wearable garment in one image (a
+ * full-body photo commonly shows several). Assessment only — no attributes.
+ */
+export const MULTI_DETECTION_PROMPT =
+  'You are a garment detector. Find EVERY distinct wearable garment visible in ' +
+  'the image — a full-body photo typically shows several (e.g. a top, trousers, ' +
+  'shoes, a jacket, a bag). For each garment return a tight bounding box that ' +
+  'encloses just that item, a confidence in [0,1], and a coarse label from: top, ' +
+  'bottom, one_piece, outerwear, footwear, accessory, other. Bounding-box ' +
+  'coordinates are fractions of the image in [0,1]: x,y is the top-left corner, ' +
+  'width,height the size. Do NOT return boxes for skin, hair, background, or ' +
+  'non-wearable objects. Do not merge two garments into one box; list them ' +
+  'separately. If no garment is present, return an empty list.';
+
+export const MULTI_DETECTION_SCHEMA: JsonSchema = {
+  type: 'object',
+  required: ['garments'],
+  properties: {
+    garments: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['boundingBox', 'confidence'],
+        properties: {
+          label: { type: 'string' },
+          confidence: { type: 'number' },
+          boundingBox: {
+            type: 'object',
+            required: ['x', 'y', 'width', 'height'],
+            properties: {
+              x: { type: 'number' },
+              y: { type: 'number' },
+              width: { type: 'number' },
+              height: { type: 'number' },
+            },
+          },
+        },
+      },
+    },
   },
 };
 

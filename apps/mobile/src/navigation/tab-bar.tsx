@@ -1,10 +1,10 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { House, Plus, Ruler, Shirt, User, type LucideIcon } from 'lucide-react-native';
+import { Plus, Ruler, Shirt, Sparkles, User, type LucideIcon } from 'lucide-react-native';
 import { BottomNavigation, type NavItem } from '@persona/ui';
 
 const ICONS: Record<string, LucideIcon> = {
-  Home: House,
+  Style: Sparkles,
   Wardrobe: Shirt,
   Add: Plus,
   Fit: Ruler,
@@ -21,9 +21,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps): JSX.Element {
   const items: NavItem[] = state.routes.map((route) => ({
     key: route.name,
     label: route.name,
-    icon: ICONS[route.name] ?? House,
+    icon: ICONS[route.name] ?? Sparkles,
   }));
-  const activeKey = state.routes[state.index]?.name ?? 'Home';
+  const activeKey = state.routes[state.index]?.name ?? 'Style';
 
   return (
     <BottomNavigation

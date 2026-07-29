@@ -40,6 +40,15 @@ export interface StoragePort {
   /** Issue a signed URL for a direct client ← storage download. */
   createDownloadUrl(key: string, expiresInSeconds?: number): Promise<string>;
   /**
+   * Read an object's raw bytes server-side, or null if absent. Client photo
+   * bytes still never transit the API (they PUT/GET direct via signed URLs);
+   * this is for server-derived assets — e.g. cropping one uploaded photo into
+   * per-garment images.
+   */
+  getObject(key: string): Promise<Buffer | null>;
+  /** Write bytes server-side (a derived asset such as a garment crop). */
+  putObject(key: string, body: Buffer, contentType: string): Promise<void>;
+  /**
    * Read an object's authoritative metadata; null if the object is absent.
    * Used to validate a client's direct upload after the fact (the presigned
    * PUT itself enforces neither size nor content type).

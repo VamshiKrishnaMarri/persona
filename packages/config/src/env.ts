@@ -64,6 +64,21 @@ export const serverEnvSchema = z.object({
    * model when we intentionally migrate. See docs/0022-gemini-activation.md.
    */
   GEMINI_MODEL: z.string().min(1).default('gemini-flash-latest'),
+
+  /**
+   * Active 3D-avatar generation provider. `mock` produces a real (small) GLB +
+   * preview locally with no external API — the default, so avatar generation
+   * works offline and in CI. `hunyuan`/`instantmesh` are real reconstruction
+   * backends added as adapters behind `AvatarProvider`; swapping is a config
+   * change, never a business-logic edit.
+   */
+  AVATAR_PROVIDER: z.enum(['mock', 'hunyuan', 'instantmesh']).default('mock'),
+  /** Tencent Hunyuan3D API key — required only when AVATAR_PROVIDER=hunyuan. */
+  HUNYUAN_API_KEY: z.string().min(1).optional(),
+  /** Hunyuan3D endpoint base URL (override for region/self-hosted). */
+  HUNYUAN_ENDPOINT: z.string().url().optional(),
+  /** InstantMesh endpoint base URL — required only when AVATAR_PROVIDER=instantmesh. */
+  INSTANTMESH_ENDPOINT: z.string().url().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

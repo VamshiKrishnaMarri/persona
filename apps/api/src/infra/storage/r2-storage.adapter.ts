@@ -83,6 +83,29 @@ export class R2StorageAdapter implements StoragePort {
     });
   }
 
+  async getObject(key: string): Promise<Buffer | null> {
+    const { client, bucket } = this.ensureConfigured();
+    try {
+      const res = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+      const bytes = await res.Body?.transformToByteArray();
+      return bytes === undefined ? null : Buffer.from(bytes);
+    } catch (err: unknown) {
+      const name = (err as { name?: string }).name;
+      const status = (err as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+      if (name === 'NotFound' || name === 'NoSuchKey' || status === 404) {
+        return null;
+      }
+      throw err;
+    }
+  }
+
+  async putObject(key: string, body: Buffer, contentType: string): Promise<void> {
+    const { client, bucket } = this.ensureConfigured();
+    await client.send(
+      new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }),
+    );
+  }
+
   async head(key: string): Promise<StoredObject | null> {
     const { client, bucket } = this.ensureConfigured();
     try {

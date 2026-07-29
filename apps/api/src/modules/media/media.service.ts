@@ -8,6 +8,7 @@ import {
   isAllowedImageContentType,
   ALLOWED_IMAGE_CONTENT_TYPES,
   MAX_UPLOAD_BYTES,
+  type AllowedImageContentType,
 } from './allowed-content-types';
 import type { MarkUploadedInput, WardrobeImage } from './domain/wardrobe-image.entity';
 import { WARDROBE_IMAGE_REPOSITORY } from './domain/wardrobe-image.repository';
@@ -93,6 +94,26 @@ export class MediaService {
 
     return this.images.markUploaded(imageId, userId, {
       sizeBytes: object.contentLength, // authoritative, read from storage
+      width: input.width,
+      height: input.height,
+    });
+  }
+
+  /**
+   * Store a server-derived image (e.g. a per-garment crop) and return its
+   * reference, already marked uploaded. The bytes are written server-side via
+   * the storage port — this is the one path where image bytes legitimately
+   * transit the API (deriving assets), unlike the direct client upload path.
+   */
+  async storeDerivedImage(
+    userId: string,
+    input: { bytes: Buffer; contentType: AllowedImageContentType; width?: number; height?: number },
+  ): Promise<WardrobeImage> {
+    const storageKey = `wardrobe/${userId}/${randomUUID()}.${IMAGE_EXTENSION[input.contentType]}`;
+    await this.storage.putObject(storageKey, input.bytes, input.contentType);
+    const image = await this.images.create({ userId, storageKey, contentType: input.contentType });
+    return this.images.markUploaded(image.id, userId, {
+      sizeBytes: input.bytes.length,
       width: input.width,
       height: input.height,
     });

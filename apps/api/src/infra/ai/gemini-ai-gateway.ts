@@ -1,5 +1,6 @@
 import type {
   AiStructuredResponse,
+  AiStructuredTextRequest,
   AiTextRequest,
   AiTextResponse,
   AiVisionRequest,
@@ -25,6 +26,9 @@ const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 /** Default output budget for a structured vision response (headroom for JSON). */
 const VISION_MAX_TOKENS = 2048;
+
+/** Default output budget for structured text reasoning (multi-outfit JSON is large). */
+const STRUCTURED_MAX_TOKENS = 4096;
 
 /**
  * Pull the model's text out of a Gemini response, failing loudly on the modes
@@ -84,6 +88,37 @@ export class GeminiAiGateway implements IAiGateway {
     const json = await this.call([{ text: request.prompt }], request.system, request.maxTokens);
     const text = (json.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('');
     return { text, provider: 'gemini' };
+  }
+
+  async generateStructured<T>(
+    request: AiStructuredTextRequest,
+  ): Promise<AiStructuredResponse<T>> {
+    const startedAt = Date.now();
+
+    const instruction =
+      `${request.prompt}\n\n` +
+      `Respond ONLY with a JSON object matching this schema:\n` +
+      `${JSON.stringify(request.schema)}\n\n` +
+      `Return valid JSON with no commentary.`;
+
+    const json = await this.call(
+      [{ text: instruction }],
+      request.system,
+      request.maxTokens ?? STRUCTURED_MAX_TOKENS,
+      true,
+    );
+
+    const data = parseJson<T>(extractText(json));
+    return {
+      data,
+      provider: 'gemini',
+      model: this.options.model,
+      usage: {
+        inputTokens: json.usageMetadata?.promptTokenCount ?? 0,
+        outputTokens: json.usageMetadata?.candidatesTokenCount ?? 0,
+      },
+      latencyMs: Date.now() - startedAt,
+    };
   }
 
   async analyzeImage<T>(request: AiVisionRequest): Promise<AiStructuredResponse<T>> {

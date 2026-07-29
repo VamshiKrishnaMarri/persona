@@ -22,6 +22,8 @@ export class InMemoryStorage implements StoragePort {
   private readonly declared = new Map<string, string>();
   /** Objects "uploaded" by a client (populated via {@link simulateUpload}). */
   private readonly objects = new Map<string, StoredObject>();
+  /** Raw bytes written server-side via {@link putObject}, per key. */
+  private readonly bytes = new Map<string, Buffer>();
 
   async createUploadUrl(input: CreateUploadUrlInput): Promise<PresignedUpload> {
     this.issued.add(input.key);
@@ -42,9 +44,19 @@ export class InMemoryStorage implements StoragePort {
     return this.objects.get(key) ?? null;
   }
 
+  async getObject(key: string): Promise<Buffer | null> {
+    return this.bytes.get(key) ?? null;
+  }
+
+  async putObject(key: string, body: Buffer, contentType: string): Promise<void> {
+    this.bytes.set(key, body);
+    this.objects.set(key, { contentLength: body.length, contentType });
+  }
+
   async delete(key: string): Promise<void> {
     this.issued.delete(key);
     this.objects.delete(key);
+    this.bytes.delete(key);
     this.deleted.add(key);
   }
 

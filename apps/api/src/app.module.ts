@@ -19,6 +19,9 @@ import { UsersModule } from './modules/users/users.module';
 import { MediaModule } from './modules/media/media.module';
 import { WardrobeModule } from './modules/wardrobe/wardrobe.module';
 import { SizingModule } from './modules/sizing/sizing.module';
+import { AdvisorModule } from './modules/advisor/advisor.module';
+import { AvatarModule } from './modules/avatar/avatar.module';
+import { HumanCoreModule } from './modules/human-core/human-core.module';
 import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { MemoryModule } from './modules/memory/memory.module';
 import { ContextModule } from './modules/context/context.module';
@@ -93,6 +96,9 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
     MediaModule,
     WardrobeModule,
     SizingModule,
+    AdvisorModule,
+    AvatarModule,
+    HumanCoreModule,
     RecommendationsModule,
     MemoryModule,
     ContextModule,

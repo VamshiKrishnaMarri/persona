@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type {
   AiStructuredResponse,
+  AiStructuredTextRequest,
   AiTextRequest,
   AiTextResponse,
   AiVisionRequest,
@@ -26,6 +27,25 @@ export class StubAiGateway implements IAiGateway {
 
   async generateText(_request: AiTextRequest): Promise<AiTextResponse> {
     return { text: '[stub]', provider: 'stub' };
+  }
+
+  /**
+   * The stub has no wardrobe context (that lives in the caller's prompt), so it
+   * can't assemble real outfits. It returns an empty result — the AI Stylist is
+   * a real-provider feature (gemini). This keeps the port total and lets the
+   * pipeline be wired/tested without a paid API; services inject a fake gateway
+   * with canned outfits for unit tests.
+   */
+  async generateStructured<T>(
+    _request: AiStructuredTextRequest,
+  ): Promise<AiStructuredResponse<T>> {
+    return {
+      data: { outfits: [] } as unknown as T,
+      provider: 'stub',
+      model: 'stub-reasoner-v0',
+      usage: { inputTokens: 256, outputTokens: 8 },
+      latencyMs: 5,
+    };
   }
 
   async analyzeImage<T>(request: AiVisionRequest): Promise<AiStructuredResponse<T>> {

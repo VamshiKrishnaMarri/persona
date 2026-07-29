@@ -41,6 +41,20 @@ export interface AiImageRef {
   readonly contentType: string;
 }
 
+/**
+ * A structured request from a *text* prompt (no image) — the `text` +
+ * `structured` reasoning path. The AI Stylist uses this to reason over the
+ * wardrobe and return outfits as JSON. Prompt + schema live above the gateway.
+ */
+export interface AiStructuredTextRequest {
+  /** The task prompt (e.g. the wardrobe inventory + styling brief). */
+  readonly prompt: string;
+  readonly system?: string;
+  /** Provider-agnostic JSON Schema the structured result must satisfy. */
+  readonly schema: JsonSchema;
+  readonly maxTokens?: number;
+}
+
 /** A structured, image-conditioned request (the `vision` + `structured` path). */
 export interface AiVisionRequest {
   readonly images: readonly AiImageRef[];
@@ -81,6 +95,14 @@ export interface IAiGateway {
 
   /** Generate free-form text. */
   generateText(request: AiTextRequest): Promise<AiTextResponse>;
+
+  /**
+   * Structured reasoning over a text prompt (the `text` + `structured`
+   * capability). Returns validated structured data plus provenance. Prompts and
+   * schemas live above the gateway; only adapters import a vendor SDK. The AI
+   * Stylist uses this to turn a wardrobe + brief into outfits.
+   */
+  generateStructured<T>(request: AiStructuredTextRequest): Promise<AiStructuredResponse<T>>;
 
   /**
    * Structured understanding of one or more images (the `vision` + `structured`

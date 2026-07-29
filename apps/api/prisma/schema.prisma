@@ -85,6 +85,7 @@ model User {
   consents       Consent[]
   wardrobeItems  WardrobeItem[]
   wardrobeImages WardrobeImage[]
+  avatars        Avatar[]
 
   @@index([deletedAt])
   @@map("users")
@@ -409,4 +410,56 @@ model SizeChart {
   @@index([brandId])
   @@index([deletedAt])
   @@map("size_charts")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Avatar (Digital Twin) — a persistent 3D avatar generated from guided photos.
+// Provider-agnostic: `provider` + `version` record which backend produced the
+// mesh, so the app never depends on one. Assets live in R2 (keys, never bytes);
+// the schema is designed for regenerate/versioning/undo without later changes.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Lifecycle of an avatar generation job.
+enum AvatarStatus {
+  queued /// job accepted, not yet started
+  processing /// pipeline running (validate → preprocess → provider → optimize)
+  ready /// mesh + preview stored, avatar usable
+  failed /// an expected failure (bad photos, provider down, timeout, …)
+
+  @@map("avatar_status")
+}
+
+model Avatar {
+  id     String       @id @default(uuid()) @db.Uuid
+  userId String       @map("user_id") @db.Uuid
+  /// Which generation backend produced this avatar (e.g. "mock", "hunyuan").
+  provider String
+  status   AvatarStatus @default(queued)
+  /// Monotonic per-user version, so multiple avatars / regenerations coexist.
+  version  Int          @default(1)
+
+  /// R2 object keys (never bytes). Null until the pipeline stores them.
+  meshStorageKey    String? @map("mesh_storage_key")
+  previewStorageKey String? @map("preview_storage_key")
+  meshFormat        String  @default("glb") @map("mesh_format")
+
+  /// Inputs captured from the wizard (height/weight); photos are NOT persisted
+  /// here — they are temporary R2 inputs deleted after generation by default.
+  heightCm Float? @map("height_cm")
+  weightKg Float? @map("weight_kg")
+
+  /// Provider/pipeline provenance + any diagnostics (JSON, never raw provider blobs).
+  metadata Json?
+  /// A human-readable reason when `status = failed`.
+  failureReason String? @map("failure_reason")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([deletedAt])
+  @@map("avatars")
 }

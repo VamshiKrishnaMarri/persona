@@ -12,6 +12,9 @@ function fakeGateway(
   return {
     capabilities: ['vision', 'structured'],
     generateText: async () => ({ text: '', provider: 'stub' }),
+    generateStructured: (async () => {
+      throw new Error('not used in measurement estimation');
+    }) as IAiGateway['generateStructured'],
     analyzeImage: (async (req: AiVisionRequest) => {
       onRequest?.(req);
       return {
