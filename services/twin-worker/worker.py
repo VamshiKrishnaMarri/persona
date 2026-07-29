@@ -9,7 +9,7 @@ Boundary contract (must match the NestJS side):
   Queue name:  "twin-generate"
   Job data:    { twinId, userId, heightCm, weightKg?, imageRefs: [{view, storageKey}] }
   Progress:    job.updateProgress({ stage, pct, message })   # matches TwinProgress
-  Result:      { canonicalHuman, storageKey }                # written to storage + returned
+  Result:      { canonicalHuman, storageKey, metrics }        # metrics is additive/optional
 """
 from __future__ import annotations
 
@@ -20,7 +20,13 @@ from typing import Any
 
 from bullmq import Worker  # bullmq (python) — Apache-2.0
 
-from stages import run_pipeline, StageError
+from pipeline import (
+    CancellationToken,
+    StageError,
+    StageEvent,
+    TwinPipelineContext,
+    build_default_pipeline,
+)
 
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
 QUEUE_NAME = os.environ.get("TWIN_QUEUE", "twin-generate")
@@ -55,23 +61,37 @@ async def process(job: Any, _token: str) -> dict[str, Any]:
     user_id = data.get("userId", "unknown")
     print(f"[twin-worker] job {job.id} twin={twin_id} start")
 
+    loop = asyncio.get_event_loop()
+
     async def report(stage: str, pct: int) -> None:
         await job.updateProgress({"stage": stage, "pct": pct, "message": STAGE_LABELS.get(stage, stage)})
 
-    def on_stage(stage: str, pct: int) -> None:
-        # bridge sync stage callback → async progress (best-effort)
-        asyncio.get_event_loop().create_task(report(stage, pct))
+    def on_event(event: StageEvent) -> None:
+        # Bridge the pipeline's sync progress event → async job progress.
+        loop.create_task(report(event.stage, event.pct))
 
-    try:
-        human = run_pipeline(data, on_stage)
-        key = store_canonical_human(twin_id, user_id, human)
-        await report("exporting", 95)
-        print(f"[twin-worker] job {job.id} ready → {key}")
-        return {"canonicalHuman": human, "storageKey": key}
-    except StageError as e:
-        # Expected failure → surfaced as a failed result, never a crash.
-        print(f"[twin-worker] job {job.id} failed: {e}")
-        raise
+    pipeline = build_default_pipeline()
+    ctx = TwinPipelineContext(job=data, cancel_token=CancellationToken())
+    ctx.emit = on_event
+    # Mock stages are fast + non-blocking; a real (model) pipeline offloads
+    # `pipeline.run` to a thread executor so the event loop keeps serving.
+    result = pipeline.run(ctx)
+
+    if result.status != "ready" or result.human is None:
+        print(f"[twin-worker] job {job.id} {result.status} at {result.failed_stage}: {result.error}")
+        raise StageError(result.error or f"pipeline {result.status}")
+
+    key = store_canonical_human(twin_id, user_id, result.human)
+    await report("exporting", 100)
+    print(
+        f"[twin-worker] job {job.id} ready → {key} "
+        f"(confidence={result.metrics.overall_confidence}, {result.metrics.total_ms:.0f}ms)"
+    )
+    return {
+        "canonicalHuman": result.human,
+        "storageKey": key,
+        "metrics": result.metrics.as_dict(),
+    }
 
 
 def main() -> None:
