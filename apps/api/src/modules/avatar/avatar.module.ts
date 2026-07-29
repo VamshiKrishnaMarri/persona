@@ -1,64 +1,50 @@
 import { Module } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import type { ServerEnv } from '@persona/config';
-import { MediaModule } from '../media/media.module';
 import { AvatarController } from './avatar.controller';
 import { AvatarService } from './avatar.service';
 import { AVATAR_REPOSITORY } from './entities/avatar.entity';
+import { GlbExporter } from './exporters/glb.exporter';
+import { DefaultMeshAssembler } from './generators/mesh-assembler';
 import { InMemoryAvatarRepository } from './infra/in-memory-avatar.repository';
-import { AvatarValidationService } from './pipeline/validation.service';
-import { AvatarPreprocessingService } from './pipeline/preprocessing.service';
-import { AvatarReconstructionService } from './pipeline/reconstruction.service';
-import { AvatarOptimizationService } from './pipeline/optimization.service';
+import {
+  ASSET_EXPORTER,
+  MESH_ASSEMBLER,
+  PREVIEW_RENDERER,
+  SPEC_RASTERIZER,
+} from './interfaces/avatar.interfaces';
+import { DefaultPreviewRenderer } from './previews/preview.builder';
+import { SvgSpecRasterizer } from './renderers/svg-spec.rasterizer';
 import { AvatarStorageService } from './storage/avatar-storage.service';
-import { AVATAR_PROVIDER, type AvatarProvider } from './providers/avatar-provider.interface';
-import { MockAvatarProvider } from './providers/mock.provider';
-import { HunyuanAvatarProvider } from './providers/hunyuan.provider';
-import { InstantMeshAvatarProvider } from './providers/instantmesh.provider';
+import { AvatarVersionFactory } from './versions/avatar-version.factory';
 
 /**
- * Avatar (Digital Twin) module. A completely standalone platform capability —
- * it depends only on Media (source photos) + global infra (queue, storage), and
- * is deliberately decoupled from the Stylist/Advisor/Wardrobe so future
- * try-on/shopping features can build on the avatar without coupling here.
+ * Avatar (Digital Twin) module — a PURE OUTPUT capability. It converts the
+ * `CanonicalHuman` + `CanonicalBody` produced by Human Core into immutable visual
+ * assets (GLB, preview, thumbnail, versioned reference). It performs NO
+ * reconstruction/perception/measurement and references NO AI model — those live
+ * exclusively in Human Core. The dependency direction is strictly
+ * Human Core → Avatar → consumers; this module imports nothing from Human Core
+ * (it receives canonical objects across the wire) and only relies on global infra
+ * (STORAGE).
  *
- * Two swap points, both pure DI:
- * - `AVATAR_PROVIDER` — the generation backend, selected by `AVATAR_PROVIDER`
- *   config (mock | hunyuan | instantmesh). Business logic never changes.
- * - `AVATAR_REPOSITORY` — persistence. Bound to the in-memory adapter today;
- *   the Prisma adapter (`PrismaAvatarRepository`) is a drop-in once the `avatars`
- *   table is pushed.
+ * Every capability is a swap point behind a port, so future formats/renderers
+ * (USDZ/FBX, GL renderer, clothing/hair/animation) plug in with no change here:
+ * - `MESH_ASSEMBLER`   — canonical → renderable spec (pure transform)
+ * - `ASSET_EXPORTER`   — spec → transportable mesh asset (GLB today)
+ * - `SPEC_RASTERIZER`  — spec → one raster (SVG/sharp today; GL later)
+ * - `PREVIEW_RENDERER` — spec → preview + thumbnail deliverables
+ * - `AVATAR_REPOSITORY`— persistence (in-memory today; Prisma is a drop-in)
  */
 @Module({
-  imports: [MediaModule],
   controllers: [AvatarController],
   providers: [
     AvatarService,
-    AvatarValidationService,
-    AvatarPreprocessingService,
-    AvatarReconstructionService,
-    AvatarOptimizationService,
     AvatarStorageService,
+    AvatarVersionFactory,
+    { provide: MESH_ASSEMBLER, useClass: DefaultMeshAssembler },
+    { provide: ASSET_EXPORTER, useClass: GlbExporter },
+    { provide: SPEC_RASTERIZER, useClass: SvgSpecRasterizer },
+    { provide: PREVIEW_RENDERER, useClass: DefaultPreviewRenderer },
     { provide: AVATAR_REPOSITORY, useClass: InMemoryAvatarRepository },
-    {
-      provide: AVATAR_PROVIDER,
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<ServerEnv, true>): AvatarProvider => {
-        const provider = config.get('AVATAR_PROVIDER', { infer: true });
-        if (provider === 'hunyuan') {
-          return new HunyuanAvatarProvider({
-            apiKey: config.get('HUNYUAN_API_KEY', { infer: true }),
-            endpoint: config.get('HUNYUAN_ENDPOINT', { infer: true }),
-          });
-        }
-        if (provider === 'instantmesh') {
-          return new InstantMeshAvatarProvider({
-            endpoint: config.get('INSTANTMESH_ENDPOINT', { infer: true }),
-          });
-        }
-        return new MockAvatarProvider();
-      },
-    },
   ],
   exports: [AvatarService],
 })

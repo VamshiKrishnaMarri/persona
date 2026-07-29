@@ -7,6 +7,7 @@ import type { Avatar } from '../entities/avatar.entity';
 export interface AvatarAssets {
   readonly meshGlb: Buffer;
   readonly previewPng: Buffer;
+  readonly thumbnailPng?: Buffer;
   readonly format: string;
 }
 
@@ -26,13 +27,29 @@ export class AvatarStorageService {
     avatarId: string,
     version: number,
     assets: AvatarAssets,
-  ): Promise<{ meshStorageKey: string; previewStorageKey: string }> {
+  ): Promise<{
+    meshStorageKey: string;
+    previewStorageKey: string;
+    thumbnailStorageKey: string | null;
+  }> {
     const base = `avatars/${userId}/${avatarId}`;
     const meshStorageKey = `${base}/model-v${String(version)}.${assets.format}`;
     const previewStorageKey = `${base}/preview-v${String(version)}.png`;
-    await this.storage.putObject(meshStorageKey, assets.meshGlb, 'model/gltf-binary');
-    await this.storage.putObject(previewStorageKey, assets.previewPng, 'image/png');
-    return { meshStorageKey, previewStorageKey };
+    const thumbnailStorageKey =
+      assets.thumbnailPng !== undefined ? `${base}/thumb-v${String(version)}.png` : null;
+    await Promise.all([
+      this.storage.putObject(meshStorageKey, assets.meshGlb, 'model/gltf-binary'),
+      this.storage.putObject(previewStorageKey, assets.previewPng, 'image/png'),
+      thumbnailStorageKey !== null && assets.thumbnailPng !== undefined
+        ? this.storage.putObject(thumbnailStorageKey, assets.thumbnailPng, 'image/png')
+        : Promise.resolve(),
+    ]);
+    return { meshStorageKey, previewStorageKey, thumbnailStorageKey };
+  }
+
+  /** Sign a single stored key (e.g. a thumbnail held in version metadata). */
+  async signOne(key: string | null): Promise<string | null> {
+    return key === null ? null : this.storage.createDownloadUrl(key);
   }
 
   /** Short-lived signed URLs for a stored avatar (null while keys are unset). */
