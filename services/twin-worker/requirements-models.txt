@@ -19,3 +19,6 @@ transformers>=4.40
 rtmlib>=0.0.13
 onnxruntime>=1.17
 numpy>=1.24
+
+# depth_estimation → Metric3D via torch.hub ("yvanyin/metric3d"; auto-fetches
+# weights) or a local checkpoint (METRIC3D_WEIGHTS). Uses torch/torchvision above.

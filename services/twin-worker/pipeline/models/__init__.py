@@ -11,6 +11,7 @@ commit.
 from __future__ import annotations
 
 from ..mock_stages import (
+    DepthEstimationStage,
     HumanParsingStage,
     PoseEstimationStage,
     SegmentingStage,
@@ -19,6 +20,7 @@ from ..mock_stages import (
 from ..runner import Pipeline
 from .base import Availability, ModelStage, torch_device
 from .birefnet import BiRefNetStage
+from .metric3d import Metric3dStage
 from .rtmpose import RtmPoseStage
 from .schp import SchpStage
 
@@ -29,6 +31,7 @@ __all__ = [
     "BiRefNetStage",
     "SchpStage",
     "RtmPoseStage",
+    "Metric3dStage",
     "build_model_pipeline",
 ]
 
@@ -42,4 +45,5 @@ def build_model_pipeline(**kwargs) -> Pipeline:
     pipeline.replace("segmenting", BiRefNetStage(SegmentingStage(), **kwargs))
     pipeline.replace("human_parsing", SchpStage(HumanParsingStage(), **kwargs))
     pipeline.replace("pose_estimation", RtmPoseStage(PoseEstimationStage(), **kwargs))
+    pipeline.replace("depth_estimation", Metric3dStage(DepthEstimationStage(), **kwargs))
     return pipeline
