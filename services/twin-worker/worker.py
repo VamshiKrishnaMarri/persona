@@ -1,9 +1,11 @@
 """
 Human Core twin-worker — consumes `twin.generate` jobs from BullMQ (Redis),
-runs the (mock) pipeline stages, produces a CanonicalHuman, stores it, and
-reports stage progress. This is the self-hosted GPU service in the frozen
-architecture (docs/0024 ADR-003); real OSS models replace the mock stages one
-at a time. Runs with ZERO GPU/models today so the execution boundary is provable.
+runs the Twin Pipeline, produces a CanonicalHuman, stores it, and reports stage
+progress. This is the self-hosted GPU service in the frozen architecture
+(docs/0024 ADR-003). It runs the real OSS-model pipeline
+(`build_model_pipeline`); each model slot degrades to its mock when the model's
+deps/weights/GPU are unavailable, so the worker runs everywhere (set
+`TWIN_FORCE_MOCK=1` to force mocks) and the execution boundary stays provable.
 
 Boundary contract (must match the NestJS side):
   Queue name:  "twin-generate"
@@ -25,11 +27,19 @@ from pipeline import (
     StageError,
     StageEvent,
     TwinPipelineContext,
-    build_default_pipeline,
 )
+from pipeline.models import build_model_pipeline
 
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
 QUEUE_NAME = os.environ.get("TWIN_QUEUE", "twin-generate")
+# Operational override: force every model slot to its mock (e.g. staging/CI).
+FORCE_MOCK = os.environ.get("TWIN_FORCE_MOCK", "").lower() in ("1", "true", "yes")
+
+
+def make_pipeline():
+    """The real model pipeline; each slot degrades to its mock when the model is
+    unavailable (no GPU/weights), so this is safe to use in every environment."""
+    return build_model_pipeline(force_fallback=True) if FORCE_MOCK else build_model_pipeline()
 
 STAGE_LABELS = {
     "validating": "Checking your photos",
@@ -70,7 +80,7 @@ async def process(job: Any, _token: str) -> dict[str, Any]:
         # Bridge the pipeline's sync progress event → async job progress.
         loop.create_task(report(event.stage, event.pct))
 
-    pipeline = build_default_pipeline()
+    pipeline = make_pipeline()
     ctx = TwinPipelineContext(job=data, cancel_token=CancellationToken())
     ctx.emit = on_event
     # Mock stages are fast + non-blocking; a real (model) pipeline offloads
