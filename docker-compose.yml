@@ -1,0 +1,24 @@
+# Human Core execution boundary — Redis (BullMQ) + the Python twin-worker.
+# `docker compose up --build` stands up the queue + worker so the NestJS API
+# (run separately: pnpm --filter @persona/api dev, with QUEUE_DRIVER=bullmq +
+# REDIS_URL=redis://localhost:6379) can dispatch twin.generate jobs end-to-end.
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+
+  twin-worker:
+    build: ./services/twin-worker
+    depends_on:
+      - redis
+    environment:
+      REDIS_URL: redis://redis:6379
+      TWIN_QUEUE: twin-generate
+      ARTIFACT_DIR: /artifacts
+    volumes:
+      - twin-artifacts:/artifacts
+
+volumes:
+  twin-artifacts:

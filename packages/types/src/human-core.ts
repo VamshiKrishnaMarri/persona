@@ -10,6 +10,52 @@
  * rigged GLB) is an *output* built from these — not the core itself.
  */
 
+/**
+ * Stage-based progress for a long-running twin generation job. The worker emits
+ * these so the mobile app shows *what* the AI is doing (not a generic spinner).
+ * Ordered; `ready`/`failed` are terminal.
+ */
+export const TWIN_STAGES = [
+  'queued',
+  'validating',
+  'segmenting',
+  'human_parsing',
+  'pose_estimation',
+  'depth_estimation',
+  'body_reconstruction',
+  'rigging',
+  'exporting',
+  'ready',
+  'failed',
+] as const;
+export type TwinStage = (typeof TWIN_STAGES)[number];
+
+/** Human-readable labels for the mobile progress UI. */
+export const TWIN_STAGE_LABELS: Record<TwinStage, string> = {
+  queued: 'Queued',
+  validating: 'Checking your photos',
+  segmenting: 'Isolating you from the background',
+  human_parsing: 'Understanding body parts',
+  pose_estimation: 'Reading your pose',
+  depth_estimation: 'Estimating depth',
+  body_reconstruction: 'Building your body',
+  rigging: 'Adding a skeleton',
+  exporting: 'Finishing your model',
+  ready: 'Ready',
+  failed: 'Something went wrong',
+};
+
+/** Which stages are terminal (job no longer running). */
+export const TWIN_TERMINAL_STAGES: readonly TwinStage[] = ['ready', 'failed'];
+
+/** A progress event streamed while a twin generates. */
+export interface TwinProgress {
+  readonly stage: TwinStage;
+  /** 0..100 overall. */
+  readonly pct: number;
+  readonly message: string;
+}
+
 /** One estimated measurement with the confidence the pipeline assigns it. */
 export interface CanonicalMeasurement {
   /** Centimetres. */
