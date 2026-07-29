@@ -35,6 +35,32 @@ from pipeline import build_default_pipeline
 pipeline = build_default_pipeline().replace("segmenting", BiRefNetStage())
 ```
 
+## OSS models (`pipeline/models/`)
+
+Each slot has a real model-backed stage that **degrades to its mock** when the
+model's deps/weights/device are unavailable (CI, no GPU) — so the worker runs
+everywhere and `build_model_pipeline()` behaves like the mock pipeline until a
+GPU host is present. Degradation is recorded on a `<slot>Backend` artifact, never
+silent.
+
+| Slot | Model | Weights / setup |
+| --- | --- | --- |
+| `segmenting` | BiRefNet | `BIREFNET_WEIGHTS` (HF id or path) |
+| `human_parsing` | SCHP | repo on PYTHONPATH + `SCHP_WEIGHTS` |
+| `pose_estimation` | RTMPose (rtmlib) | auto-fetched ONNX |
+| `depth_estimation` | Metric3D | torch.hub or `METRIC3D_WEIGHTS` |
+| `body_reconstruction` | Anny | Blender/`bpy` + `ANNY_ASSETS` |
+
+```python
+from pipeline.models import build_model_pipeline
+pipeline = build_model_pipeline()            # real where available, else mock
+```
+
+Real (weight-backed) inference is validated on a GPU/Blender host; the test
+suite here validates gating, fallback, and each model's input→artifact plumbing
+via injected fake models. Install the heavy deps only on that host:
+`pip install -r requirements-models.txt`.
+
 ## Boundary contract (must match the NestJS side)
 - Queue: `twin-generate` (env `TWIN_QUEUE`)
 - Job data: `{ twinId, userId, heightCm, weightKg?, imageRefs: [{view, storageKey}] }`

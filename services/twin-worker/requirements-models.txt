@@ -22,3 +22,8 @@ numpy>=1.24
 
 # depth_estimation → Metric3D via torch.hub ("yvanyin/metric3d"; auto-fetches
 # weights) or a local checkpoint (METRIC3D_WEIGHTS). Uses torch/torchvision above.
+
+# body_reconstruction → Anny (NAVER), Blender-based. Needs a Blender runtime:
+#   pip install bpy   (headless Blender wheel; large)
+# plus the Anny package + assets, with ANNY_ASSETS=/path/to/anny/assets.
+bpy>=4.0
