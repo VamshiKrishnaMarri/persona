@@ -8,7 +8,13 @@
  * agnostic: `ShoppingSuggestion` describes what to acquire, never where to buy.
  * Reuses the Stylist's shared vocab ([[stylist]]).
  */
-import type { OutfitConfidenceLevel, OutfitItem, OutfitRole, StyleFit, StyleOccasion } from './stylist';
+import type {
+  OutfitConfidenceLevel,
+  OutfitItem,
+  OutfitRole,
+  StyleFit,
+  StyleOccasion,
+} from './stylist';
 
 /**
  * How the advisor should source garments:

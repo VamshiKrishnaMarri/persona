@@ -52,12 +52,35 @@ function buildBoxGlb(height: number): Buffer {
   const hz = 0.13;
   // 8 corners
   const positions = new Float32Array([
-    -hx, -hy, -hz, hx, -hy, -hz, hx, hy, -hz, -hx, hy, -hz,
-    -hx, -hy, hz, hx, -hy, hz, hx, hy, hz, -hx, hy, hz,
+    -hx,
+    -hy,
+    -hz,
+    hx,
+    -hy,
+    -hz,
+    hx,
+    hy,
+    -hz,
+    -hx,
+    hy,
+    -hz,
+    -hx,
+    -hy,
+    hz,
+    hx,
+    -hy,
+    hz,
+    hx,
+    hy,
+    hz,
+    -hx,
+    hy,
+    hz,
   ]);
   // 12 triangles (36 indices)
   const indices = new Uint16Array([
-    0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 3, 7, 0, 7, 4, 1, 5, 6, 1, 6, 2, 3, 2, 6, 3, 6, 7, 0, 4, 5, 0, 5, 1,
+    0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 3, 7, 0, 7, 4, 1, 5, 6, 1, 6, 2, 3, 2, 6, 3, 6, 7, 0, 4,
+    5, 0, 5, 1,
   ]);
 
   const posBytes = Buffer.from(positions.buffer, positions.byteOffset, positions.byteLength);

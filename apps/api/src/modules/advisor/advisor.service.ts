@@ -251,9 +251,10 @@ function normalizeMissing(raw: readonly (RawMissing | null)[]): ShoppingSuggesti
     const itemType = typeof m.itemType === 'string' ? m.itemType.trim() : '';
     if (itemType === '') continue; // a suggestion with no item is meaningless
     const roleStr = typeof m.role === 'string' ? m.role.trim() : '';
-    const role = (ROLE_ORDER as Record<string, number>)[roleStr] !== undefined
-      ? (roleStr as OutfitRole)
-      : 'accessory';
+    const role =
+      (ROLE_ORDER as Record<string, number>)[roleStr] !== undefined
+        ? (roleStr as OutfitRole)
+        : 'accessory';
     out.push({
       role,
       itemType,
@@ -279,7 +280,9 @@ function toPrice(
   return { min: Math.min(min, max), max: Math.max(min, max), currency: DEFAULT_CURRENCY };
 }
 
-function normalizeInsights(raw: readonly ({ observation?: string | null; suggestion?: string | null } | null)[]): WardrobeInsight[] {
+function normalizeInsights(
+  raw: readonly ({ observation?: string | null; suggestion?: string | null } | null)[],
+): WardrobeInsight[] {
   const out: WardrobeInsight[] = [];
   for (const i of raw) {
     const observation = typeof i?.observation === 'string' ? i.observation.trim() : '';
@@ -287,13 +290,19 @@ function normalizeInsights(raw: readonly ({ observation?: string | null; suggest
     out.push({
       observation,
       suggestion:
-        typeof i?.suggestion === 'string' && i.suggestion.trim() !== '' ? i.suggestion.trim() : null,
+        typeof i?.suggestion === 'string' && i.suggestion.trim() !== ''
+          ? i.suggestion.trim()
+          : null,
     });
   }
   return out;
 }
 
-function buildNotice(requested: AdvisorMode, effective: AdvisorMode, outfitCount: number): string | null {
+function buildNotice(
+  requested: AdvisorMode,
+  effective: AdvisorMode,
+  outfitCount: number,
+): string | null {
   if (!(ADVISOR_MODES as readonly string[]).includes(requested)) return null;
   if (requested !== 'inspire' && effective === 'inspire') {
     return "Your wardrobe is empty, so I've styled these from scratch to inspire you — add pieces you like and I'll build around them.";

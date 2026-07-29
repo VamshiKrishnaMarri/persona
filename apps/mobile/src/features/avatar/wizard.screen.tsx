@@ -22,7 +22,12 @@ import type { AvatarStackParamList } from './avatar-stack';
 
 type Nav = NativeStackNavigationProp<AvatarStackParamList, 'AvatarWizard'>;
 
-const TIPS = ['Full body, head to feet', 'Good, even lighting', 'Plain background if you can', 'No mirror shots or sitting'];
+const TIPS = [
+  'Full body, head to feet',
+  'Good, even lighting',
+  'Plain background if you can',
+  'No mirror shots or sitting',
+];
 
 /**
  * Create your avatar — one photo is all it takes. The AI generates a 3D digital
@@ -41,7 +46,8 @@ export function AvatarWizardScreen(): JSX.Element {
   const [sheet, setSheet] = useState(false);
 
   const heightCm = Number(height);
-  const heightValid = !addHeight || (Number.isFinite(heightCm) && heightCm >= 50 && heightCm <= 260);
+  const heightValid =
+    !addHeight || (Number.isFinite(heightCm) && heightCm >= 50 && heightCm <= 260);
   const canGenerate = photo !== null && heightValid && gen.phase === 'idle';
 
   const pick = async (source: 'camera' | 'gallery'): Promise<void> => {
@@ -51,9 +57,14 @@ export function AvatarWizardScreen(): JSX.Element {
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return;
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.85 };
+    const opts: ImagePicker.ImagePickerOptions = {
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.85,
+    };
     const res =
-      source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+      source === 'camera'
+        ? await ImagePicker.launchCameraAsync(opts)
+        : await ImagePicker.launchImageLibraryAsync(opts);
     if (res.canceled || res.assets.length === 0) return;
     const asset = res.assets[0];
     if (asset !== undefined) setPhoto({ uri: asset.uri, type: asset.mimeType ?? 'image/jpeg' });
@@ -76,57 +87,97 @@ export function AvatarWizardScreen(): JSX.Element {
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.header}>
         <IconButton icon={ChevronLeft} label="Back" onPress={() => navigation.goBack()} />
-        <AppText size={18} weight="semibold">Create your avatar</AppText>
+        <AppText size={18} weight="semibold">
+          Create your avatar
+        </AppText>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <AppText size={26} weight="semibold">One full-length photo</AppText>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+      >
+        <AppText size={26} weight="semibold">
+          One full-length photo
+        </AppText>
         <AppText tone="secondary" size={14} style={styles.sub}>
           That&apos;s it — the AI builds your 3D digital twin from a single photo.
         </AppText>
 
         <Pressable onPress={() => setSheet(true)} style={styles.dropzone}>
-          <ImagePlaceholder uri={photo?.uri} label={photo === null ? 'Tap to add your photo' : undefined} style={styles.silhouette} />
+          <ImagePlaceholder
+            uri={photo?.uri}
+            label={photo === null ? 'Tap to add your photo' : undefined}
+            style={styles.silhouette}
+          />
         </Pressable>
         {photo !== null ? (
           <Pressable onPress={() => setSheet(true)} hitSlop={8} style={styles.retake}>
-            <AppText size={13} tone="secondary">Choose a different photo</AppText>
+            <AppText size={13} tone="secondary">
+              Choose a different photo
+            </AppText>
           </Pressable>
         ) : (
           <View style={styles.tips}>
             {TIPS.map((t) => (
               <View key={t} style={styles.tip}>
                 <Check size={14} color={colors.gold[400]} strokeWidth={2.5} />
-                <AppText size={13} tone="secondary">{t}</AppText>
+                <AppText size={13} tone="secondary">
+                  {t}
+                </AppText>
               </View>
             ))}
           </View>
         )}
 
-        <Pressable onPress={() => setAddHeight((v) => !v)} style={styles.optionRow} accessibilityRole="switch" accessibilityState={{ checked: addHeight }}>
+        <Pressable
+          onPress={() => setAddHeight((v) => !v)}
+          style={styles.optionRow}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: addHeight }}
+        >
           <View style={styles.optionText}>
-            <AppText size={15} weight="medium">Add my height</AppText>
-            <AppText size={12} tone="tertiary">Optional — makes your twin true-to-scale for sizing</AppText>
+            <AppText size={15} weight="medium">
+              Add my height
+            </AppText>
+            <AppText size={12} tone="tertiary">
+              Optional — makes your twin true-to-scale for sizing
+            </AppText>
           </View>
           <View style={[styles.toggle, addHeight ? styles.toggleOn : null]}>
             <View style={[styles.knob, addHeight ? styles.knobOn : null]} />
           </View>
         </Pressable>
         {addHeight ? (
-          <TextField label="HEIGHT (CM)" value={height} onChangeText={setHeight} placeholder="178" />
+          <TextField
+            label="HEIGHT (CM)"
+            value={height}
+            onChangeText={setHeight}
+            placeholder="178"
+          />
         ) : null}
 
-        {gen.error !== null ? <AppText size={13} tone="secondary" style={styles.err}>{gen.error}</AppText> : null}
+        {gen.error !== null ? (
+          <AppText size={13} tone="secondary" style={styles.err}>
+            {gen.error}
+          </AppText>
+        ) : null}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
         {canGenerate || busy ? (
           <GradientButton
-            label={busy ? (gen.phase === 'uploading' ? 'Uploading…' : 'Starting…') : 'Generate my avatar'}
+            label={
+              busy ? (gen.phase === 'uploading' ? 'Uploading…' : 'Starting…') : 'Generate my avatar'
+            }
             onPress={() => void onGenerate()}
           />
         ) : (
-          <Button label={photo === null ? 'Add a photo to continue' : 'Enter a valid height'} variant="ghost" disabled />
+          <Button
+            label={photo === null ? 'Add a photo to continue' : 'Enter a valid height'}
+            variant="ghost"
+            disabled
+          />
         )}
       </View>
 
@@ -149,11 +200,25 @@ const styles = StyleSheet.create({
   tips: { gap: spacing.sm },
   tip: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   optionRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm,
-    padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.black[800],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.black[800],
   },
   optionText: { flex: 1, gap: 2 },
-  toggle: { width: 46, height: 28, borderRadius: 14, backgroundColor: colors.black[600], padding: 3, justifyContent: 'center' },
+  toggle: {
+    width: 46,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.black[600],
+    padding: 3,
+    justifyContent: 'center',
+  },
   toggleOn: { backgroundColor: colors.gold[500] },
   knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.ivory[100] },
   knobOn: { alignSelf: 'flex-end' },

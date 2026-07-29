@@ -36,9 +36,7 @@ export class StubAiGateway implements IAiGateway {
    * pipeline be wired/tested without a paid API; services inject a fake gateway
    * with canned outfits for unit tests.
    */
-  async generateStructured<T>(
-    _request: AiStructuredTextRequest,
-  ): Promise<AiStructuredResponse<T>> {
+  async generateStructured<T>(_request: AiStructuredTextRequest): Promise<AiStructuredResponse<T>> {
     return {
       data: { outfits: [] } as unknown as T,
       provider: 'stub',

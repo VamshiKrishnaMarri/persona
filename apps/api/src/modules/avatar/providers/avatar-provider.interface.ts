@@ -52,7 +52,12 @@ export const AVATAR_PROVIDER = Symbol('AVATAR_PROVIDER');
 export class AvatarProviderError extends Error {
   constructor(
     message: string,
-    readonly reason: 'unavailable' | 'timeout' | 'rate_limited' | 'low_confidence' | 'invalid_input' = 'unavailable',
+    readonly reason:
+      | 'unavailable'
+      | 'timeout'
+      | 'rate_limited'
+      | 'low_confidence'
+      | 'invalid_input' = 'unavailable',
   ) {
     super(message);
     this.name = 'AvatarProviderError';

@@ -104,7 +104,11 @@ export class GarmentExtractionService {
   private async cropAndCatalogue(
     userId: string,
     sourceKey: string,
-    detected: { boundingBox: ExtractedGarment['boundingBox']; confidence: number; label: string | null },
+    detected: {
+      boundingBox: ExtractedGarment['boundingBox'];
+      confidence: number;
+      label: string | null;
+    },
   ): Promise<ExtractedGarment | null> {
     const crop = await this.cropper.crop(userId, sourceKey, detected.boundingBox);
     if (crop === null) return null;

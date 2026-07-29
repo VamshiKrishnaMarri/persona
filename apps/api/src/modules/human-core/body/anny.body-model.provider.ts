@@ -33,7 +33,10 @@ export class AnnyBodyModelProvider implements BodyModelProvider {
       );
     }
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => controller.abort(),
+      this.options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    );
     try {
       const res = await fetch(`${this.options.workerUrl}/body/estimate`, {
         method: 'POST',
@@ -42,7 +45,9 @@ export class AnnyBodyModelProvider implements BodyModelProvider {
         signal: controller.signal,
       });
       if (!res.ok) {
-        throw new BodyModelUnavailableError(`twin-worker body/estimate failed (${String(res.status)}).`);
+        throw new BodyModelUnavailableError(
+          `twin-worker body/estimate failed (${String(res.status)}).`,
+        );
       }
       return normalize((await res.json()) as Record<string, unknown>, human);
     } catch (err) {
@@ -57,7 +62,8 @@ export class AnnyBodyModelProvider implements BodyModelProvider {
 /** Map the worker's raw response into the canonical body shape. */
 function normalize(raw: Record<string, unknown>, human: CanonicalHuman): CanonicalBody {
   const shapeParams = (raw.shapeParams as Record<string, number> | undefined) ?? {};
-  const refined = (raw.refinedMeasurements as CanonicalBody['refinedMeasurements'] | undefined) ??
+  const refined =
+    (raw.refinedMeasurements as CanonicalBody['refinedMeasurements'] | undefined) ??
     human.estimatedMeasurements;
   return {
     provider: 'anny',

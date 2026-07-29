@@ -56,9 +56,13 @@ export const EXTRACT_STAGES = [
 /** Flatten normalised suggestion attributes into an editable/saveable payload. */
 function toEdited(a: ExtractedAttributes): VerifyWardrobeItemInput {
   return {
-    ...(a.category !== undefined ? { category: a.category.value as VerifyWardrobeItemInput['category'] } : {}),
+    ...(a.category !== undefined
+      ? { category: a.category.value as VerifyWardrobeItemInput['category'] }
+      : {}),
     ...(a.subcategory !== undefined ? { subcategory: a.subcategory.value } : {}),
-    ...(a.primaryColorFamily !== undefined ? { primaryColorFamily: a.primaryColorFamily.value } : {}),
+    ...(a.primaryColorFamily !== undefined
+      ? { primaryColorFamily: a.primaryColorFamily.value }
+      : {}),
     ...(a.pattern !== undefined ? { pattern: a.pattern.value } : {}),
     ...(a.formality !== undefined ? { formality: a.formality.value } : {}),
     ...(a.colors !== undefined ? { colors: a.colors.value } : {}),
@@ -182,9 +186,7 @@ export function useGarmentCapture(): {
   );
 
   const toggle = useCallback((key: string): void => {
-    setCandidates((prev) =>
-      prev.map((c) => (c.key === key ? { ...c, selected: !c.selected } : c)),
-    );
+    setCandidates((prev) => prev.map((c) => (c.key === key ? { ...c, selected: !c.selected } : c)));
   }, []);
 
   const edit = useCallback((key: string, patch: VerifyWardrobeItemInput): void => {

@@ -135,7 +135,12 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   hero: { width: '100%', height: 220, marginBottom: spacing.lg },
   heroTitle: { textAlign: 'center' },
-  heroNote: { textAlign: 'center', marginTop: spacing.xs, paddingHorizontal: spacing.lg, lineHeight: 20 },
+  heroNote: {
+    textAlign: 'center',
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.lg,
+    lineHeight: 20,
+  },
   heroCta: { alignSelf: 'stretch', marginTop: spacing.xl },
   centerNote: { marginTop: spacing.xs },
   stages: { marginTop: spacing['2xl'], alignSelf: 'stretch', paddingHorizontal: spacing.md },

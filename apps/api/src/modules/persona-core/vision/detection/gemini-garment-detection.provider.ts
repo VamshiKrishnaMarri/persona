@@ -3,7 +3,10 @@ import { AI_GATEWAY } from '@persona/shared';
 import type { AiImageRef, IAiGateway } from '@persona/shared';
 import type { BoundingBox, DetectedGarment } from '@persona/types';
 import { MULTI_DETECTION_PROMPT, MULTI_DETECTION_SCHEMA } from '../prompts';
-import type { DetectionProviderResult, GarmentDetectionProvider } from './garment-detection.provider';
+import type {
+  DetectionProviderResult,
+  GarmentDetectionProvider,
+} from './garment-detection.provider';
 
 interface RawDetection {
   garments?: unknown;
@@ -42,9 +45,7 @@ export class GeminiGarmentDetectionProvider implements GarmentDetectionProvider 
     });
 
     const raw = Array.isArray(res.data.garments) ? res.data.garments : [];
-    const garments = raw
-      .map(toDetectedGarment)
-      .filter((g): g is DetectedGarment => g !== null);
+    const garments = raw.map(toDetectedGarment).filter((g): g is DetectedGarment => g !== null);
 
     return {
       garments,

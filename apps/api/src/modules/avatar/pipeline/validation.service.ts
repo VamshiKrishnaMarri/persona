@@ -42,7 +42,9 @@ export class AvatarValidationService {
       if (f.width < MIN_WIDTH || f.height < MIN_HEIGHT) {
         reasons.push(`${view} photo is too low-resolution — use a clear, full-length shot.`);
       } else if (f.width > f.height) {
-        reasons.push(`${view} photo looks landscape — hold the phone upright for a full-length portrait.`);
+        reasons.push(
+          `${view} photo looks landscape — hold the phone upright for a full-length portrait.`,
+        );
       }
     }
     if (f.sizeBytes !== null && f.sizeBytes < MIN_BYTES) {

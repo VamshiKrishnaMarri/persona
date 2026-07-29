@@ -1,7 +1,11 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { CanonicalBody, CanonicalHuman } from '@persona/types';
 import { BODY_MODEL_PROVIDER, type BodyModelProvider } from './body/body-model.provider';
-import { PERCEPTION_PROVIDER, type PerceptionInput, type PerceptionProvider } from './perception/perception.provider';
+import {
+  PERCEPTION_PROVIDER,
+  type PerceptionInput,
+  type PerceptionProvider,
+} from './perception/perception.provider';
 
 /** The engine's result: the source-of-truth human + the provider-agnostic body. */
 export interface HumanCoreResult {

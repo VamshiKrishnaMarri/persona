@@ -15,7 +15,11 @@ import { MockAvatarProvider } from '../providers/mock.provider';
 import { AvatarProviderError, type AvatarProvider } from '../providers/avatar-provider.interface';
 
 /** A JobQueue that runs the handler inline + awaits it, so tests see terminal state. */
-const inlineQueue: JobQueue = { enqueue: async (_n, h) => { await h(); } };
+const inlineQueue: JobQueue = {
+  enqueue: async (_n, h) => {
+    await h();
+  },
+};
 
 /** Build a WardrobeImage record for a source photo. */
 function srcImage(id: string, over: Partial<WardrobeImage> = {}): WardrobeImage {
@@ -43,10 +47,16 @@ interface Harness {
   storage: InMemoryStorage;
 }
 
-async function makeHarness(opts: { provider?: AvatarProvider; images?: Record<string, WardrobeImage> } = {}): Promise<Harness> {
+async function makeHarness(
+  opts: { provider?: AvatarProvider; images?: Record<string, WardrobeImage> } = {},
+): Promise<Harness> {
   const storage = new InMemoryStorage();
   // Put real JPEG bytes behind the two source keys so preprocessing (sharp) works.
-  const jpeg = await sharp({ create: { width: 800, height: 1200, channels: 3, background: { r: 120, g: 120, b: 120 } } }).jpeg().toBuffer();
+  const jpeg = await sharp({
+    create: { width: 800, height: 1200, channels: 3, background: { r: 120, g: 120, b: 120 } },
+  })
+    .jpeg()
+    .toBuffer();
   await storage.putObject('src/front.jpg', jpeg, 'image/jpeg');
   await storage.putObject('src/side.jpg', jpeg, 'image/jpeg');
 
@@ -78,7 +88,12 @@ async function makeHarness(opts: { provider?: AvatarProvider; images?: Record<st
   return { service, repo, storage };
 }
 
-const REQ: CreateAvatarRequest = { heightCm: 178, weightKg: 74, frontImageId: 'front', sideImageId: 'side' };
+const REQ: CreateAvatarRequest = {
+  heightCm: 178,
+  weightKg: 74,
+  frontImageId: 'front',
+  sideImageId: 'side',
+};
 const GLB_MAGIC = 0x46546c67;
 
 describe('AvatarService', () => {
@@ -148,7 +163,12 @@ describe('AvatarService', () => {
       name: 'spy',
       generateAvatar: async () => {
         called = true;
-        return new MockAvatarProvider().generateAvatar({ userId: 'u1', frontImage: Buffer.alloc(0), sideImage: Buffer.alloc(0), heightCm: 178 });
+        return new MockAvatarProvider().generateAvatar({
+          userId: 'u1',
+          frontImage: Buffer.alloc(0),
+          sideImage: Buffer.alloc(0),
+          heightCm: 178,
+        });
       },
     };
     const tiny = {
@@ -168,7 +188,11 @@ describe('AvatarService', () => {
     const first = await service.create('u1', REQ);
     // The first run deletes the temporary source photos (as designed), so
     // regenerate uses fresh uploads — model that by re-putting the source bytes.
-    const jpeg = await sharp({ create: { width: 800, height: 1200, channels: 3, background: { r: 120, g: 120, b: 120 } } }).jpeg().toBuffer();
+    const jpeg = await sharp({
+      create: { width: 800, height: 1200, channels: 3, background: { r: 120, g: 120, b: 120 } },
+    })
+      .jpeg()
+      .toBuffer();
     await storage.putObject('src/front.jpg', jpeg, 'image/jpeg');
     await storage.putObject('src/side.jpg', jpeg, 'image/jpeg');
     const second = await service.regenerate('u1', REQ);

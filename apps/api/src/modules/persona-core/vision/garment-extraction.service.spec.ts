@@ -40,10 +40,15 @@ interface Fakes {
 
 function makeService(f: Fakes): GarmentExtractionService {
   const config = { get: () => true } as unknown as ConfigService<ServerEnv, true>;
-  const storage = { createDownloadUrl: async (k: string) => `signed://${k}` } as unknown as StoragePort;
+  const storage = {
+    createDownloadUrl: async (k: string) => `signed://${k}`,
+  } as unknown as StoragePort;
   const media = { getImage: async () => image('src') } as unknown as MediaService;
   const quality = {
-    assess: () => ({ acceptable: f.qualityAcceptable ?? true, reasons: f.qualityAcceptable === false ? ['too small'] : [] }),
+    assess: () => ({
+      acceptable: f.qualityAcceptable ?? true,
+      reasons: f.qualityAcceptable === false ? ['too small'] : [],
+    }),
   } as unknown as ImageQualityGate;
   return new GarmentExtractionService(
     config,
@@ -59,7 +64,11 @@ function makeService(f: Fakes): GarmentExtractionService {
 
 const detectorWith = (n: number): Partial<GarmentDetectionProvider> => ({
   detect: async () => ({
-    garments: Array.from({ length: n }, (_, i) => ({ boundingBox: BOX, confidence: 0.9 - i * 0.1, label: 'top' })),
+    garments: Array.from({ length: n }, (_, i) => ({
+      boundingBox: BOX,
+      confidence: 0.9 - i * 0.1,
+      label: 'top',
+    })),
     provider: 'gemini',
     model: 'gemini-flash-latest',
     usage: { inputTokens: 0, outputTokens: 0 },
@@ -91,7 +100,11 @@ describe('GarmentExtractionService', () => {
   });
 
   it('detects, crops, and catalogues every garment into independent candidates', async () => {
-    const service = makeService({ detector: detectorWith(3), cropper: okCropper, extractor: okExtractor });
+    const service = makeService({
+      detector: detectorWith(3),
+      cropper: okCropper,
+      extractor: okExtractor,
+    });
     const result = await service.extract('u1', 'src');
 
     expect(result.rejected).toBeNull();
@@ -108,7 +121,18 @@ describe('GarmentExtractionService', () => {
     let detectCalled = false;
     const service = makeService({
       qualityAcceptable: false,
-      detector: { detect: async () => { detectCalled = true; return { garments: [], provider: 'x', model: 'y', usage: { inputTokens: 0, outputTokens: 0 }, latencyMs: 0 }; } },
+      detector: {
+        detect: async () => {
+          detectCalled = true;
+          return {
+            garments: [],
+            provider: 'x',
+            model: 'y',
+            usage: { inputTokens: 0, outputTokens: 0 },
+            latencyMs: 0,
+          };
+        },
+      },
       cropper: okCropper,
       extractor: okExtractor,
     });
@@ -120,7 +144,11 @@ describe('GarmentExtractionService', () => {
 
   it('degrades gracefully (retryable notice, not a crash) when detection is rate-limited', async () => {
     const service = makeService({
-      detector: { detect: async () => { throw new Error('Gemini request failed (429): quota'); } },
+      detector: {
+        detect: async () => {
+          throw new Error('Gemini request failed (429): quota');
+        },
+      },
       cropper: okCropper,
       extractor: okExtractor,
     });
@@ -137,7 +165,11 @@ describe('GarmentExtractionService', () => {
         return n === 1 ? null : image(`crop-${String(n)}`); // first crop fails
       },
     };
-    const service = makeService({ detector: detectorWith(3), cropper: flakyCropper, extractor: okExtractor });
+    const service = makeService({
+      detector: detectorWith(3),
+      cropper: flakyCropper,
+      extractor: okExtractor,
+    });
     const result = await service.extract('u1', 'src');
     expect(result.garments).toHaveLength(2);
   });
@@ -148,7 +180,11 @@ describe('GarmentExtractionService', () => {
         throw new Error('429 rate limited');
       },
     };
-    const service = makeService({ detector: detectorWith(1), cropper: okCropper, extractor: failingExtractor });
+    const service = makeService({
+      detector: detectorWith(1),
+      cropper: okCropper,
+      extractor: failingExtractor,
+    });
     const result = await service.extract('u1', 'src');
     expect(result.garments).toHaveLength(1);
     expect(result.garments[0]?.attributes).toEqual({});

@@ -62,7 +62,8 @@ export function OutfitsScreen(): JSX.Element {
     }
   }, [query.isSuccess, fade]);
 
-  const reject = (title: string): void => setAvoid((prev) => (prev.includes(title) ? prev : [...prev, title]));
+  const reject = (title: string): void =>
+    setAvoid((prev) => (prev.includes(title) ? prev : [...prev, title]));
 
   const data = query.data;
 

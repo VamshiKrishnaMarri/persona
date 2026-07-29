@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { CANONICAL_HUMAN_SCHEMA_VERSION, type CanonicalHuman, type CanonicalMeasurement } from '@persona/types';
+import {
+  CANONICAL_HUMAN_SCHEMA_VERSION,
+  type CanonicalHuman,
+  type CanonicalMeasurement,
+} from '@persona/types';
 import { HUMAN_CORE_PIPELINE_VERSION } from '../human-core.version';
 import type { PerceptionInput, PerceptionProvider } from './perception.provider';
 

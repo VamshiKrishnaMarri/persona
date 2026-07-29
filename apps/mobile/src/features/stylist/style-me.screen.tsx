@@ -32,7 +32,13 @@ const WEATHER: readonly { label: string; value: string }[] = [
 ];
 
 const COLORS = ['Black', 'White', 'Navy', 'Beige', 'Olive', 'Grey', 'Brown', 'Burgundy'] as const;
-const PROMPTS = ['Old money', 'Korean streetwear', 'Luxury minimalism', 'Wedding guest', 'Interview'] as const;
+const PROMPTS = [
+  'Old money',
+  'Korean streetwear',
+  'Luxury minimalism',
+  'Wedding guest',
+  'Interview',
+] as const;
 
 const titleCase = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -74,7 +80,11 @@ export function StyleMeScreen(): JSX.Element {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.lg }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.header}>
           <AppText size={13} tone="accent" weight="medium" tracking={2}>
             PERSONA ADVISOR
@@ -142,7 +152,12 @@ export function StyleMeScreen(): JSX.Element {
         </AppText>
         <View style={styles.chips}>
           {STYLE_FITS.map((f) => (
-            <Chip key={f} label={titleCase(f)} selected={fit === f} onPress={() => setFit((p) => (p === f ? null : f))} />
+            <Chip
+              key={f}
+              label={titleCase(f)}
+              selected={fit === f}
+              onPress={() => setFit((p) => (p === f ? null : f))}
+            />
           ))}
         </View>
 
@@ -151,7 +166,12 @@ export function StyleMeScreen(): JSX.Element {
         </AppText>
         <View style={styles.chips}>
           {WEATHER.map((w) => (
-            <Chip key={w.value} label={w.label} selected={weather === w.value} onPress={() => setWeather((p) => (p === w.value ? null : w.value))} />
+            <Chip
+              key={w.value}
+              label={w.label}
+              selected={weather === w.value}
+              onPress={() => setWeather((p) => (p === w.value ? null : w.value))}
+            />
           ))}
         </View>
 
@@ -160,13 +180,23 @@ export function StyleMeScreen(): JSX.Element {
         </AppText>
         <View style={styles.chips}>
           {COLORS.map((c) => (
-            <Chip key={c} label={c} selected={likedColors.includes(c)} onPress={() => toggleColor(c)} />
+            <Chip
+              key={c}
+              label={c}
+              selected={likedColors.includes(c)}
+              onPress={() => toggleColor(c)}
+            />
           ))}
         </View>
 
         {mode !== 'wardrobe' ? (
           <View style={styles.budget}>
-            <TextField label="BUDGET (OPTIONAL)" value={budget} onChangeText={setBudget} placeholder="e.g. under $200" />
+            <TextField
+              label="BUDGET (OPTIONAL)"
+              value={budget}
+              onChangeText={setBudget}
+              placeholder="e.g. under $200"
+            />
           </View>
         ) : null}
       </ScrollView>

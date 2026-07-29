@@ -80,7 +80,12 @@ export class AvatarService {
   }
 
   /** The async pipeline body — safe off the request path; always terminal. */
-  async run(userId: string, avatarId: string, version: number, req: CreateAvatarRequest): Promise<void> {
+  async run(
+    userId: string,
+    avatarId: string,
+    version: number,
+    req: CreateAvatarRequest,
+  ): Promise<void> {
     try {
       await this.repo.update(avatarId, userId, { status: 'processing' });
 
@@ -132,7 +137,9 @@ export class AvatarService {
         meshFormat: 'glb',
         metadata: result.metadata,
       });
-      this.logger.log(`avatar ${avatarId} ready (provider=${this.reconstruction.providerName}, v${String(version)})`);
+      this.logger.log(
+        `avatar ${avatarId} ready (provider=${this.reconstruction.providerName}, v${String(version)})`,
+      );
 
       // Original photos are temporary inputs — remove their bytes by default.
       await this.assets.deleteSources(

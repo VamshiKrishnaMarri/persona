@@ -53,7 +53,8 @@ export function useAvatarGeneration(): {
         ...(input.weightKg !== undefined ? { weightKg: input.weightKg } : {}),
         ...(sideImageId !== undefined ? { sideImageId } : {}),
       };
-      const avatar = input.regenerate === true ? await regenerateAvatar(body) : await createAvatar(body);
+      const avatar =
+        input.regenerate === true ? await regenerateAvatar(body) : await createAvatar(body);
       return avatar.id;
     } catch {
       setError("Couldn't start your avatar. Check your connection and try again.");

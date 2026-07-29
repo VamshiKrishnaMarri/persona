@@ -32,7 +32,10 @@ export class InstantMeshAvatarProvider implements AvatarProvider {
 
   async generateAvatar(input: AvatarGenerationRequest): Promise<AvatarGenerationResult> {
     if (this.config.endpoint === undefined) {
-      throw new AvatarProviderError('InstantMesh is not configured (INSTANTMESH_ENDPOINT).', 'unavailable');
+      throw new AvatarProviderError(
+        'InstantMesh is not configured (INSTANTMESH_ENDPOINT).',
+        'unavailable',
+      );
     }
     try {
       const controller = new AbortController();
@@ -47,13 +50,17 @@ export class InstantMeshAvatarProvider implements AvatarProvider {
           }),
           signal: controller.signal,
         });
-        if (res.status === 429) throw new AvatarProviderError('InstantMesh rate-limited.', 'rate_limited');
+        if (res.status === 429)
+          throw new AvatarProviderError('InstantMesh rate-limited.', 'rate_limited');
         if (!res.ok) throw new AvatarProviderError(`InstantMesh HTTP ${String(res.status)}.`);
         const data = (await res.json()) as { meshUrl?: string; previewUrl?: string };
-        if (data.meshUrl === undefined) throw new AvatarProviderError('InstantMesh returned no mesh.');
+        if (data.meshUrl === undefined)
+          throw new AvatarProviderError('InstantMesh returned no mesh.');
         const [meshGlb, previewPng] = await Promise.all([
           fetchBytes(data.meshUrl),
-          data.previewUrl !== undefined ? fetchBytes(data.previewUrl) : Promise.resolve(Buffer.alloc(0)),
+          data.previewUrl !== undefined
+            ? fetchBytes(data.previewUrl)
+            : Promise.resolve(Buffer.alloc(0)),
         ]);
         return { meshGlb, previewPng, format: 'glb', metadata: { provider: this.name } };
       } finally {
@@ -64,13 +71,17 @@ export class InstantMeshAvatarProvider implements AvatarProvider {
       if ((err as Error).name === 'AbortError') {
         throw new AvatarProviderError('InstantMesh timed out.', 'timeout');
       }
-      throw new AvatarProviderError(`InstantMesh generation failed: ${(err as Error).message}`, 'unavailable');
+      throw new AvatarProviderError(
+        `InstantMesh generation failed: ${(err as Error).message}`,
+        'unavailable',
+      );
     }
   }
 }
 
 async function fetchBytes(url: string): Promise<Buffer> {
   const res = await fetch(url);
-  if (!res.ok) throw new AvatarProviderError(`InstantMesh asset download failed (${String(res.status)}).`);
+  if (!res.ok)
+    throw new AvatarProviderError(`InstantMesh asset download failed (${String(res.status)}).`);
   return Buffer.from(await res.arrayBuffer());
 }

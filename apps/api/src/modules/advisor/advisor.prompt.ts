@@ -189,7 +189,7 @@ function inventoryBlock(garments: readonly AdvisorGarment[]): string {
 const CLOSING =
   'Return exactly THREE distinct looks, best first — vary silhouette, palette, or ' +
   'layering so they are meaningfully different. Also return 2–3 `insights`: honest ' +
-  "observations about the wardrobe's gaps or opportunities (e.g. \"many casual tops " +
+  'observations about the wardrobe\'s gaps or opportunities (e.g. "many casual tops ' +
   'but no formal shoes", "a navy blazer would unlock several office looks"). Ground ' +
   'every explanation in the specific pieces by name.';
 

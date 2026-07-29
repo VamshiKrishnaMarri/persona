@@ -11,7 +11,11 @@ export class CreateAvatarDto {
   @IsUUID()
   frontImageId!: string;
 
-  @ApiPropertyOptional({ minimum: 50, maximum: 260, description: 'Height in cm (for accurate scale/sizing).' })
+  @ApiPropertyOptional({
+    minimum: 50,
+    maximum: 260,
+    description: 'Height in cm (for accurate scale/sizing).',
+  })
   @IsOptional()
   @IsNumber()
   @Min(50)
@@ -25,7 +29,10 @@ export class CreateAvatarDto {
   @Max(400)
   weightKg?: number;
 
-  @ApiPropertyOptional({ format: 'uuid', description: 'Optional side-view photo id (better depth).' })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Optional side-view photo id (better depth).',
+  })
   @IsOptional()
   @IsUUID()
   sideImageId?: string;

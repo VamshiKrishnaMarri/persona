@@ -19,7 +19,9 @@ export class AdvisorController {
   constructor(private readonly advisor: AdvisorService) {}
 
   @Post('advise')
-  @ApiOperation({ summary: 'Curate looks for an intent — from the wardrobe, completed, or from scratch.' })
+  @ApiOperation({
+    summary: 'Curate looks for an intent — from the wardrobe, completed, or from scratch.',
+  })
   @ApiOkResponse({ description: 'Up to three looks with owned pieces, suggestions, and insights.' })
   advise(@CurrentUser() principal: AuthenticatedUser, @Body() dto: AdviseDto) {
     return this.advisor.advise(principal.userId, {

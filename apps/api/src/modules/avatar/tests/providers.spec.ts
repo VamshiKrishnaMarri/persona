@@ -1,4 +1,7 @@
-import type { AvatarGenerationRequest, AvatarProvider } from '../providers/avatar-provider.interface';
+import type {
+  AvatarGenerationRequest,
+  AvatarProvider,
+} from '../providers/avatar-provider.interface';
 import { AvatarProviderError } from '../providers/avatar-provider.interface';
 import { MockAvatarProvider } from '../providers/mock.provider';
 import { HunyuanAvatarProvider } from '../providers/hunyuan.provider';

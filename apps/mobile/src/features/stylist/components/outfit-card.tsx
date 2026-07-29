@@ -86,7 +86,12 @@ export function OutfitCard({
   onReject: () => void;
 }): JSX.Element {
   const accent = CONFIDENCE_COLOR[outfit.confidence];
-  const tag = outfit.owned.length === 0 ? 'Shopping look' : outfit.complete ? 'Wearable now' : 'Add a few pieces';
+  const tag =
+    outfit.owned.length === 0
+      ? 'Shopping look'
+      : outfit.complete
+        ? 'Wearable now'
+        : 'Add a few pieces';
 
   return (
     <View style={styles.card}>
@@ -102,12 +107,20 @@ export function OutfitCard({
         <View style={[styles.pill, { borderColor: accent }]}>
           <View style={[styles.dot, { backgroundColor: accent }]} />
           <AppText size={12} weight="medium" tone="secondary">
-            {outfit.confidence === 'high' ? 'High' : outfit.confidence === 'medium' ? 'Medium' : 'Low'}
+            {outfit.confidence === 'high'
+              ? 'High'
+              : outfit.confidence === 'medium'
+                ? 'Medium'
+                : 'Low'}
           </AppText>
         </View>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.tiles}
+      >
         {outfit.owned.map((item) => (
           <OwnedTile key={`o-${item.garmentId}`} item={item} />
         ))}
@@ -131,7 +144,9 @@ export function OutfitCard({
               <View style={styles.missingBody}>
                 <AppText size={14} weight="medium">
                   {m.itemType}
-                  {m.color !== null ? <AppText size={14} tone="tertiary">{`  ·  ${m.color}`}</AppText> : null}
+                  {m.color !== null ? (
+                    <AppText size={14} tone="tertiary">{`  ·  ${m.color}`}</AppText>
+                  ) : null}
                   {priceLabel(m.price) !== null ? (
                     <AppText size={13} tone="accent">{`   ${priceLabel(m.price) ?? ''}`}</AppText>
                   ) : null}
@@ -217,8 +232,19 @@ const styles = StyleSheet.create({
   priDot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
   missingBody: { flex: 1, gap: 2 },
   missingReason: { lineHeight: 18 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
   reasonRow: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   reason: { flex: 1, lineHeight: 18 },
-  reject: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xs, paddingLeft: spacing.sm },
+  reject: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingLeft: spacing.sm,
+  },
 });

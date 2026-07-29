@@ -24,8 +24,16 @@ describe('GeminiGarmentDetectionProvider', () => {
   it('parses multiple garments with boxes + labels', async () => {
     const provider = new GeminiGarmentDetectionProvider(
       gatewayReturning([
-        { label: 'top', confidence: 0.9, boundingBox: { x: 0.1, y: 0.05, width: 0.5, height: 0.4 } },
-        { label: 'footwear', confidence: 0.8, boundingBox: { x: 0.3, y: 0.8, width: 0.3, height: 0.15 } },
+        {
+          label: 'top',
+          confidence: 0.9,
+          boundingBox: { x: 0.1, y: 0.05, width: 0.5, height: 0.4 },
+        },
+        {
+          label: 'footwear',
+          confidence: 0.8,
+          boundingBox: { x: 0.3, y: 0.8, width: 0.3, height: 0.15 },
+        },
       ]),
     );
     const res = await provider.detect(REF);
@@ -37,7 +45,9 @@ describe('GeminiGarmentDetectionProvider', () => {
 
   it('clamps out-of-range boxes and trims them to stay in-frame', async () => {
     const provider = new GeminiGarmentDetectionProvider(
-      gatewayReturning([{ label: 'top', confidence: 2, boundingBox: { x: 0.8, y: 0.8, width: 0.9, height: 0.9 } }]),
+      gatewayReturning([
+        { label: 'top', confidence: 2, boundingBox: { x: 0.8, y: 0.8, width: 0.9, height: 0.9 } },
+      ]),
     );
     const res = await provider.detect(REF);
     const g = res.garments[0];
@@ -50,9 +60,17 @@ describe('GeminiGarmentDetectionProvider', () => {
   it('drops degenerate (zero-area) boxes and unknown labels become null', async () => {
     const provider = new GeminiGarmentDetectionProvider(
       gatewayReturning([
-        { label: 'weird', confidence: 0.7, boundingBox: { x: 0.2, y: 0.2, width: 0.4, height: 0.4 } },
+        {
+          label: 'weird',
+          confidence: 0.7,
+          boundingBox: { x: 0.2, y: 0.2, width: 0.4, height: 0.4 },
+        },
         { label: 'top', confidence: 0.5, boundingBox: { x: 0.5, y: 0.5, width: 0, height: 0.3 } }, // degenerate
-        { label: 'shoes', confidence: 0.5, boundingBox: { x: 0, y: 0, width: 'nope', height: 0.3 } }, // invalid
+        {
+          label: 'shoes',
+          confidence: 0.5,
+          boundingBox: { x: 0, y: 0, width: 'nope', height: 0.3 },
+        }, // invalid
       ]),
     );
     const res = await provider.detect(REF);

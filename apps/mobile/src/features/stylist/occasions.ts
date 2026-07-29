@@ -1,4 +1,12 @@
-import { Briefcase, Coffee, Dumbbell, Heart, PartyPopper, Plane, type LucideIcon } from 'lucide-react-native';
+import {
+  Briefcase,
+  Coffee,
+  Dumbbell,
+  Heart,
+  PartyPopper,
+  Plane,
+  type LucideIcon,
+} from 'lucide-react-native';
 import type { StyleOccasion } from '@persona/types';
 
 /** Presentation metadata for each occasion — icon + a one-line stylist cue. */

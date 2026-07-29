@@ -5,7 +5,11 @@ import type { WardrobeItemListEntry, WardrobeService } from '../wardrobe/wardrob
 import type { RawAdvice } from './advisor.prompt';
 import { AdvisorService } from './advisor.service';
 
-function item(id: string, category: WardrobeCategory, over: Partial<WardrobeItemListEntry> = {}): WardrobeItemListEntry {
+function item(
+  id: string,
+  category: WardrobeCategory,
+  over: Partial<WardrobeItemListEntry> = {},
+): WardrobeItemListEntry {
   return {
     id,
     userId: 'u1',
@@ -47,7 +51,13 @@ function makeService(
   const gateway = {
     generateStructured: async (req: AiStructuredTextRequest) => {
       seen.prompt = req.prompt;
-      return { data: raw, provider: 'stub', model: 'fake', usage: { inputTokens: 0, outputTokens: 0 }, latencyMs: 1 };
+      return {
+        data: raw,
+        provider: 'stub',
+        model: 'fake',
+        usage: { inputTokens: 0, outputTokens: 0 },
+        latencyMs: 1,
+      };
     },
   } as unknown as IAiGateway;
   return { service: new AdvisorService(wardrobe, gateway), seen };
@@ -166,9 +176,30 @@ describe('AdvisorService', () => {
           title: 'Quiet Luxury',
           owned: [],
           missing: [
-            { role: 'top', itemType: 'ecru cashmere crewneck', reason: 'Foundation.', priority: 'high', priceMin: 120, priceMax: 260 },
-            { role: 'bottom', itemType: 'charcoal wool trousers', reason: 'Drapes cleanly.', priority: 'high', priceMin: 90, priceMax: 180 },
-            { role: 'shoes', itemType: 'minimal leather sneakers', reason: 'Understated.', priority: 'medium', priceMin: 100, priceMax: 220 },
+            {
+              role: 'top',
+              itemType: 'ecru cashmere crewneck',
+              reason: 'Foundation.',
+              priority: 'high',
+              priceMin: 120,
+              priceMax: 260,
+            },
+            {
+              role: 'bottom',
+              itemType: 'charcoal wool trousers',
+              reason: 'Drapes cleanly.',
+              priority: 'high',
+              priceMin: 90,
+              priceMax: 180,
+            },
+            {
+              role: 'shoes',
+              itemType: 'minimal leather sneakers',
+              reason: 'Understated.',
+              priority: 'medium',
+              priceMin: 100,
+              priceMax: 220,
+            },
           ],
           explanation: 'A restrained, tonal look from scratch.',
           confidence: 'high',
@@ -192,7 +223,16 @@ describe('AdvisorService', () => {
     const items = [item('a', 'top'), item('b', 'bottom')];
     const raw: RawAdvice = {
       intent: 'x',
-      outfits: [{ title: 't', owned: [], missing: [{ role: 'top', itemType: 'linen shirt', reason: 'r', priority: 'medium' }], explanation: 'e', confidence: 'medium', confidenceReason: 'c' }],
+      outfits: [
+        {
+          title: 't',
+          owned: [],
+          missing: [{ role: 'top', itemType: 'linen shirt', reason: 'r', priority: 'medium' }],
+          explanation: 'e',
+          confidence: 'medium',
+          confidenceReason: 'c',
+        },
+      ],
     };
     const { service, seen } = makeService(items, raw);
     await service.advise('u1', { mode: 'inspire', style: 'beach vacation' });
@@ -203,7 +243,18 @@ describe('AdvisorService', () => {
 
   it('passes rejected looks into the prompt so they are not repeated', async () => {
     const items = [item('a', 'top'), item('b', 'bottom'), item('c', 'footwear')];
-    const raw: RawAdvice = { intent: 'x', outfits: [{ title: 't', owned: [{ role: 'top', ref: 'w1' }], explanation: 'e', confidence: 'low', confidenceReason: 'c' }] };
+    const raw: RawAdvice = {
+      intent: 'x',
+      outfits: [
+        {
+          title: 't',
+          owned: [{ role: 'top', ref: 'w1' }],
+          explanation: 'e',
+          confidence: 'low',
+          confidenceReason: 'c',
+        },
+      ],
+    };
     const { service, seen } = makeService(items, raw);
     const req: AdviceRequest = { mode: 'wardrobe', avoid: ['Easy Monochrome', 'Rugged Layers'] };
     await service.advise('u1', req);

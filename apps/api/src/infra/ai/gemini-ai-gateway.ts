@@ -90,9 +90,7 @@ export class GeminiAiGateway implements IAiGateway {
     return { text, provider: 'gemini' };
   }
 
-  async generateStructured<T>(
-    request: AiStructuredTextRequest,
-  ): Promise<AiStructuredResponse<T>> {
+  async generateStructured<T>(request: AiStructuredTextRequest): Promise<AiStructuredResponse<T>> {
     const startedAt = Date.now();
 
     const instruction =

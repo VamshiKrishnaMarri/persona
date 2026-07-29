@@ -62,7 +62,9 @@ export class PrismaAvatarRepository implements AvatarRepository {
         ...(patch.status !== undefined ? { status: patch.status } : {}),
         ...(patch.provider !== undefined ? { provider: patch.provider } : {}),
         ...(patch.meshStorageKey !== undefined ? { meshStorageKey: patch.meshStorageKey } : {}),
-        ...(patch.previewStorageKey !== undefined ? { previewStorageKey: patch.previewStorageKey } : {}),
+        ...(patch.previewStorageKey !== undefined
+          ? { previewStorageKey: patch.previewStorageKey }
+          : {}),
         ...(patch.meshFormat !== undefined ? { meshFormat: patch.meshFormat } : {}),
         ...(patch.metadata !== undefined ? { metadata: patch.metadata as object } : {}),
         ...(patch.failureReason !== undefined ? { failureReason: patch.failureReason } : {}),

@@ -79,7 +79,14 @@ describe('HumanCoreService (engine)', () => {
     expect(canonicalHuman.estimatedMeasurements.chest?.valueCm).toBeGreaterThan(0);
     // the CanonicalHuman shape is identical regardless of which body model ran
     expect(Object.keys(canonicalHuman)).toEqual(
-      expect.arrayContaining(['schemaVersion', 'heightCm', 'estimatedMeasurements', 'bodyShape', 'confidence', 'metadata']),
+      expect.arrayContaining([
+        'schemaVersion',
+        'heightCm',
+        'estimatedMeasurements',
+        'bodyShape',
+        'confidence',
+        'metadata',
+      ]),
     );
   });
 

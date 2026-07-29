@@ -48,7 +48,10 @@ export class HunyuanAvatarProvider implements AvatarProvider {
 
   async generateAvatar(input: AvatarGenerationRequest): Promise<AvatarGenerationResult> {
     if (this.config.apiKey === undefined) {
-      throw new AvatarProviderError('Hunyuan3D is not configured (HUNYUAN_API_KEY).', 'unavailable');
+      throw new AvatarProviderError(
+        'Hunyuan3D is not configured (HUNYUAN_API_KEY).',
+        'unavailable',
+      );
     }
     const deadline = Date.now() + this.timeoutMs;
     try {
@@ -66,7 +69,10 @@ export class HunyuanAvatarProvider implements AvatarProvider {
       };
     } catch (err) {
       if (err instanceof AvatarProviderError) throw err;
-      throw new AvatarProviderError(`Hunyuan3D generation failed: ${(err as Error).message}`, 'unavailable');
+      throw new AvatarProviderError(
+        `Hunyuan3D generation failed: ${(err as Error).message}`,
+        'unavailable',
+      );
     }
   }
 
@@ -86,15 +92,23 @@ export class HunyuanAvatarProvider implements AvatarProvider {
     return data.jobId;
   }
 
-  private async poll(jobId: string, deadline: number): Promise<Required<Pick<StatusResponse, 'meshUrl' | 'previewUrl'>>> {
+  private async poll(
+    jobId: string,
+    deadline: number,
+  ): Promise<Required<Pick<StatusResponse, 'meshUrl' | 'previewUrl'>>> {
     for (;;) {
       if (Date.now() > deadline) throw new AvatarProviderError('Hunyuan3D timed out.', 'timeout');
       const res = await this.call(`/v1/image-to-3d/jobs/${jobId}`, { method: 'GET' });
       const data = (await res.json()) as StatusResponse;
-      if (data.status === 'succeeded' && data.meshUrl !== undefined && data.previewUrl !== undefined) {
+      if (
+        data.status === 'succeeded' &&
+        data.meshUrl !== undefined &&
+        data.previewUrl !== undefined
+      ) {
         return { meshUrl: data.meshUrl, previewUrl: data.previewUrl };
       }
-      if (data.status === 'failed') throw new AvatarProviderError('Hunyuan3D reported a failed job.');
+      if (data.status === 'failed')
+        throw new AvatarProviderError('Hunyuan3D reported a failed job.');
       await sleep(POLL_INTERVAL_MS);
     }
   }
@@ -108,14 +122,16 @@ export class HunyuanAvatarProvider implements AvatarProvider {
         ...(init.headers ?? {}),
       },
     });
-    if (res.status === 429) throw new AvatarProviderError('Hunyuan3D rate-limited.', 'rate_limited');
+    if (res.status === 429)
+      throw new AvatarProviderError('Hunyuan3D rate-limited.', 'rate_limited');
     if (!res.ok) throw new AvatarProviderError(`Hunyuan3D HTTP ${String(res.status)}.`);
     return res;
   }
 
   private async download(url: string): Promise<Buffer> {
     const res = await fetch(url);
-    if (!res.ok) throw new AvatarProviderError(`Hunyuan3D asset download failed (${String(res.status)}).`);
+    if (!res.ok)
+      throw new AvatarProviderError(`Hunyuan3D asset download failed (${String(res.status)}).`);
     return Buffer.from(await res.arrayBuffer());
   }
 }

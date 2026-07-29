@@ -55,7 +55,10 @@ export class AdviseDto {
   @MaxLength(80)
   weather?: string;
 
-  @ApiPropertyOptional({ type: [String], description: 'Titles of looks already rejected this session.' })
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Titles of looks already rejected this session.',
+  })
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(12)

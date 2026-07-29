@@ -38,8 +38,12 @@ export class AvatarStorageService {
   /** Short-lived signed URLs for a stored avatar (null while keys are unset). */
   async signedUrls(avatar: Avatar): Promise<{ meshUrl: string | null; previewUrl: string | null }> {
     const [meshUrl, previewUrl] = await Promise.all([
-      avatar.meshStorageKey !== null ? this.storage.createDownloadUrl(avatar.meshStorageKey) : Promise.resolve(null),
-      avatar.previewStorageKey !== null ? this.storage.createDownloadUrl(avatar.previewStorageKey) : Promise.resolve(null),
+      avatar.meshStorageKey !== null
+        ? this.storage.createDownloadUrl(avatar.meshStorageKey)
+        : Promise.resolve(null),
+      avatar.previewStorageKey !== null
+        ? this.storage.createDownloadUrl(avatar.previewStorageKey)
+        : Promise.resolve(null),
     ]);
     return { meshUrl, previewUrl };
   }
