@@ -20,12 +20,15 @@ export class TwinGenerationController {
 
   @Post()
   @ApiOperation({ summary: 'Start twin generation (async); returns a jobId to poll.' })
-  create(@CurrentUser() principal: AuthenticatedUser, @Body() dto: GenerateTwinDto) {
-    return this.generation.generate(principal.userId, {
+  async create(@CurrentUser() principal: AuthenticatedUser, @Body() dto: GenerateTwinDto) {
+    const { twinId, jobId } = await this.generation.generate(principal.userId, {
       ...(dto.heightCm !== undefined ? { heightCm: dto.heightCm } : {}),
       ...(dto.weightKg !== undefined ? { weightKg: dto.weightKg } : {}),
       ...(dto.images !== undefined ? { images: dto.images } : {}),
     });
+    // Deliberately omit `driver` — the client must stay transport-agnostic (never
+    // learns in-process vs BullMQ). It returns a domain reference only.
+    return { twinId, jobId };
   }
 
   @Get(':jobId')

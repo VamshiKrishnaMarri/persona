@@ -1,7 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { StylistStack } from '../features/stylist/stylist-stack';
-import { AvatarStack } from '../features/avatar/avatar-stack';
+import { TwinStack } from '../features/twin/twin-stack';
 import { WardrobeStack } from '../features/wardrobe/wardrobe-stack';
 import type { WardrobeStackParamList } from '../features/wardrobe/wardrobe-stack';
 import { CaptureScreen } from '../features/wardrobe/capture/capture.screen';
@@ -32,7 +32,7 @@ export function MainTabs(): JSX.Element {
       <Tab.Screen name="Wardrobe" component={WardrobeStack} />
       <Tab.Screen name="Add" component={CaptureScreen} />
       <Tab.Screen name="Fit" component={SizingStack} />
-      <Tab.Screen name="Profile" component={AvatarStack} />
+      <Tab.Screen name="Profile" component={TwinStack} />
     </Tab.Navigator>
   );
 }

@@ -56,6 +56,56 @@ export interface TwinProgress {
   readonly message: string;
 }
 
+/**
+ * Client-facing generation status (the shape `GET /human-core/twin/:jobId`
+ * returns). Provider- and transport-agnostic: the client never sees which body
+ * model, perception model, or queue produced it.
+ */
+export interface TwinStatusView {
+  readonly jobId: string;
+  readonly twinId: string;
+  readonly stage: TwinStage;
+  readonly pct: number;
+  readonly message: string;
+  readonly canonicalHuman: CanonicalHuman | null;
+  readonly canonicalHumanRef: string | null;
+  readonly failureReason: string | null;
+}
+
+/**
+ * The persisted handle a client keeps for a generation — enough to reconnect and
+ * resume polling after an app restart. A domain object, never a provider response.
+ */
+export interface TwinReference {
+  readonly twinId: string;
+  readonly jobId: string;
+  readonly createdAt: string;
+}
+
+/**
+ * The client-side lifecycle phase shown in the UI. Derived from the server
+ * `TwinStage` plus client-only conditions: `retrying` (a transient poll/network
+ * error is being re-attempted) and `cancelled` (the user backed out) never come
+ * from the server.
+ */
+export const TWIN_PHASES = [
+  'queued',
+  'running',
+  'retrying',
+  'failed',
+  'cancelled',
+  'completed',
+] as const;
+export type TwinPhase = (typeof TWIN_PHASES)[number];
+
+/** Map a server stage to a client phase (retrying/cancelled are client-only). */
+export function twinPhaseForStage(stage: TwinStage): Exclude<TwinPhase, 'retrying' | 'cancelled'> {
+  if (stage === 'queued') return 'queued';
+  if (stage === 'ready') return 'completed';
+  if (stage === 'failed') return 'failed';
+  return 'running';
+}
+
 /** One estimated measurement with the confidence the pipeline assigns it. */
 export interface CanonicalMeasurement {
   /** Centimetres. */
