@@ -10,10 +10,16 @@ commit.
 """
 from __future__ import annotations
 
-from ..mock_stages import HumanParsingStage, SegmentingStage, build_default_pipeline
+from ..mock_stages import (
+    HumanParsingStage,
+    PoseEstimationStage,
+    SegmentingStage,
+    build_default_pipeline,
+)
 from ..runner import Pipeline
 from .base import Availability, ModelStage, torch_device
 from .birefnet import BiRefNetStage
+from .rtmpose import RtmPoseStage
 from .schp import SchpStage
 
 __all__ = [
@@ -22,6 +28,7 @@ __all__ = [
     "torch_device",
     "BiRefNetStage",
     "SchpStage",
+    "RtmPoseStage",
     "build_model_pipeline",
 ]
 
@@ -34,4 +41,5 @@ def build_model_pipeline(**kwargs) -> Pipeline:
     pipeline = build_default_pipeline()
     pipeline.replace("segmenting", BiRefNetStage(SegmentingStage(), **kwargs))
     pipeline.replace("human_parsing", SchpStage(HumanParsingStage(), **kwargs))
+    pipeline.replace("pose_estimation", RtmPoseStage(PoseEstimationStage(), **kwargs))
     return pipeline

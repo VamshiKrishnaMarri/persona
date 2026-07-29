@@ -13,3 +13,9 @@ transformers>=4.40
 # human_parsing → SCHP (Self-Correction-Human-Parsing). Not a pip package:
 # clone GoGoDuck912/Self-Correction-Human-Parsing onto PYTHONPATH and set
 # SCHP_WEIGHTS=/path/to/exp-schp-*.pth. Uses torch/torchvision above.
+
+# pose_estimation → RTMPose via rtmlib (ONNX Runtime; auto-fetches weights).
+# Use onnxruntime-gpu on a CUDA host instead of onnxruntime.
+rtmlib>=0.0.13
+onnxruntime>=1.17
+numpy>=1.24
