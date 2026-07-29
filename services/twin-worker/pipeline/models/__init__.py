@@ -10,16 +10,18 @@ commit.
 """
 from __future__ import annotations
 
-from ..mock_stages import SegmentingStage, build_default_pipeline
+from ..mock_stages import HumanParsingStage, SegmentingStage, build_default_pipeline
 from ..runner import Pipeline
 from .base import Availability, ModelStage, torch_device
 from .birefnet import BiRefNetStage
+from .schp import SchpStage
 
 __all__ = [
     "Availability",
     "ModelStage",
     "torch_device",
     "BiRefNetStage",
+    "SchpStage",
     "build_model_pipeline",
 ]
 
@@ -31,4 +33,5 @@ def build_model_pipeline(**kwargs) -> Pipeline:
     run the mocks deterministically, or ``device=...``)."""
     pipeline = build_default_pipeline()
     pipeline.replace("segmenting", BiRefNetStage(SegmentingStage(), **kwargs))
+    pipeline.replace("human_parsing", SchpStage(HumanParsingStage(), **kwargs))
     return pipeline

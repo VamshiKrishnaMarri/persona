@@ -15,11 +15,12 @@ requires the model stack.
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Any
 
 from ..context import TwinPipelineContext
-from ..stage import Stage, StageResult
+from ..stage import Stage, StageError, StageResult
 
 
 @dataclass
@@ -48,6 +49,25 @@ def torch_device(prefer: str | None = None) -> tuple[bool, str]:
     if mps is not None and mps.is_available():
         return True, "mps"
     return True, "cpu"
+
+
+def load_primary_image(ctx: TwinPipelineContext) -> Any:
+    """Load the job's primary source image (front view preferred) as RGB PIL.
+
+    Production wires an R2 client to fetch bytes by `storageKey`; a `localPath`
+    is supported for GPU-box smoke tests. Raises a non-retryable StageError when
+    no usable image is present so the runner records it rather than crashing.
+    """
+    from PIL import Image
+
+    refs = ctx.job.get("imageRefs") or []
+    if not refs:
+        raise StageError("no imageRefs available", retryable=False)
+    front = next((r for r in refs if isinstance(r, dict) and r.get("view") == "front"), refs[0])
+    path = front.get("localPath") or front.get("storageKey") if isinstance(front, dict) else None
+    if not path or not os.path.exists(path):
+        raise StageError(f"image not fetchable: {path!r}", retryable=False)
+    return Image.open(path).convert("RGB")
 
 
 class ModelStage(Stage):

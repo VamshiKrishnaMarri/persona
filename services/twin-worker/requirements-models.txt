@@ -9,3 +9,7 @@ pillow>=10.0
 
 # segmenting → BiRefNet (Hugging Face; set BIREFNET_WEIGHTS=ZhengPeng7/BiRefNet)
 transformers>=4.40
+
+# human_parsing → SCHP (Self-Correction-Human-Parsing). Not a pip package:
+# clone GoGoDuck912/Self-Correction-Human-Parsing onto PYTHONPATH and set
+# SCHP_WEIGHTS=/path/to/exp-schp-*.pth. Uses torch/torchvision above.
