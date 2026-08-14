@@ -1,0 +1,5 @@
+id,model,garment_category,skin_tone,garment_fidelity,identity,fit_realism,artifacts,would_show,latency_s,failure_tags,reviewer,notes
+c01,kolors,top,light,5,5,4,none,yes,7.2,,alice,clean baseline
+c06,kolors,bottom,light,2,4,2,severe,no,7.8,wrong_length;garment_bleed,alice,bottoms weak
+c07,kolors,top,dark,3,3,3,minor,no,7.1,identity_changed,alice,skin lightened
+# One row per (output, reviewer). Delete these example rows once you start.

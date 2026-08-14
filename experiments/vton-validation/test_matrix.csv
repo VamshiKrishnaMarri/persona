@@ -1,0 +1,18 @@
+id,person_path,garment_path,garment_category,pattern,has_logo,body_type,skin_tone,photo_condition,notes
+c01,people/p1_front.jpg,garments/tee_plain.jpg,top,solid,no,average,light,fullbody_plain_bg,baseline top
+c02,people/p1_front.jpg,garments/buttondown.jpg,top,solid,no,average,light,fullbody_plain_bg,collar/structure
+c03,people/p1_front.jpg,garments/hoodie.jpg,top,solid,yes,average,light,fullbody_plain_bg,logo preservation
+c04,people/p1_front.jpg,garments/tee_pattern.jpg,top,pattern,no,average,light,fullbody_plain_bg,pattern preservation
+c05,people/p1_front.jpg,garments/jacket.jpg,outerwear,solid,no,average,light,fullbody_plain_bg,layering/drape
+c06,people/p1_front.jpg,garments/jeans.jpg,bottom,solid,no,average,light,fullbody_plain_bg,BOTTOMS - hard case
+c07,people/p2_front.jpg,garments/tee_plain.jpg,top,solid,no,slim,dark,fullbody_plain_bg,fairness: dark skin
+c08,people/p2_front.jpg,garments/tee_pattern.jpg,top,pattern,no,slim,dark,busy_bg,fairness + busy bg
+c09,people/p2_front.jpg,garments/dress.jpg,dress,pattern,no,slim,dark,fullbody_plain_bg,full-length dress
+c10,people/p3_front.jpg,garments/hoodie.jpg,top,solid,yes,broad,medium,fullbody_plain_bg,broad build fit
+c11,people/p3_front.jpg,garments/jeans.jpg,bottom,solid,no,broad,medium,fullbody_plain_bg,bottoms + broad
+c12,people/p4_halfbody.jpg,garments/buttondown.jpg,top,solid,no,average,medium,halfbody_good_light,half-body crop
+c13,people/p4_arms_crossed.jpg,garments/tee_plain.jpg,top,solid,no,average,medium,arms_crossed,OCCLUSION - arms
+c14,people/p5_front.jpg,garments/tee_plain.jpg,top,solid,no,average,light,poor_light,low light
+c15,people/p5_front.jpg,garments/skirt.jpg,bottom,pattern,no,average,light,fullbody_plain_bg,patterned bottom
+# Add rows to ~40. Keep: >=6 bottoms/full-length, >=8 varied skin tones, >=4 busy-bg, >=3 occlusion.
+# Put images in ./people and ./garments. Garment images: prefer flat-lay / ghost-mannequin.
