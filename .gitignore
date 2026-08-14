@@ -53,3 +53,9 @@ __pycache__/
 _artifacts/
 .venv/
 .pytest_cache/
+
+# Avatar / Lightning generated outputs (regenerated on the GPU box; not source)
+_avatars/
+_avatars_test/
+phase1_out/
+phase2_out/
