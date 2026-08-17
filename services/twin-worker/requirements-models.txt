@@ -7,8 +7,27 @@ torch>=2.2
 torchvision>=0.17
 pillow>=10.0
 
+# identity → AuraFace (fal/AuraFace-v1, Apache-2.0, InsightFace drop-in; commercial-clean).
+# snapshot_download the pack, then FaceAnalysis(name="auraface"). onnxruntime + CPU-ok.
+insightface>=0.7
+huggingface_hub>=0.24
+
 # segmenting → BiRefNet (Hugging Face; set BIREFNET_WEIGHTS=ZhengPeng7/BiRefNet)
 transformers>=4.40
+
+# --- Avatar Engine providers (verified APIs; see MODEL_REGISTRY.md) ---
+# PSHuman (human-specific; MIT code / CC-BY-4.0 weights; needs >40 GB VRAM, A100-class):
+#   clone github.com/pengHTYX/PSHuman, install its pinned CUDA stack (torch 2.1.0/cu121,
+#   kaolin 0.17, source-built nvdiffrast + pytorch3d), download SMPL-X, set PSHUMAN_REPO.
+#   Free test: HF Space fffiloni/PSHuman. Provider shells out to inference.py.
+# Hunyuan3D-2 (Tencent license; ~6 GB shape / ~16 GB textured): pip install hy3dgen (+ build
+#   hy3dgen/texgen custom_rasterizer & differentiable_renderer for the texture pass).
+# TRELLIS (MIT): repo setup.sh with custom CUDA (flash-attn, spconv, diffoctreerast,
+#   kaolin, nvdiffrast); weights microsoft/TRELLIS-image-large; ≥16 GB VRAM.
+# TripoSR (MIT; ~6 GB, fastest): clone VAST-AI-Research/TripoSR (the `tsr` module) +
+#   pip install -r requirements.txt; needs rembg.
+rembg>=2.0
+trimesh>=4.0
 
 # human_parsing → SCHP (Self-Correction-Human-Parsing). Not a pip package:
 # clone GoGoDuck912/Self-Correction-Human-Parsing onto PYTHONPATH and set

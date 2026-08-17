@@ -27,37 +27,41 @@ exists, mock/no real weights) · `Validating` (running on Lightning AI) · `Vali
 
 | Model | Purpose | Engine / Stage | License | Status |
 |---|---|---|---|---|
-| **InsightFace** | Face detect / align / **identity embedding** | Perception | code MIT · **weights non-commercial research** | Planned |
+| **AuraFace** | Face detect / align / **identity embedding** (InsightFace drop-in) | Perception — **preferred (commercial)** | **Apache-2.0** ✅ | Planned |
+| InsightFace | Same, but **weights non-commercial** | Perception — dev only | code MIT · **weights non-commercial** | superseded by AuraFace |
 | **BiRefNet** | Background removal / subject matting | Perception | **MIT** ✅ | Scaffolded |
 | **SCHP** | Human parsing / clothing segmentation | Perception | **MIT** ✅ | Scaffolded |
 | **RTMPose** | Body landmarks / pose | Perception | **Apache-2.0** ✅ | Scaffolded |
-| **Hunyuan3D** | Image → 3D avatar (GLB) | Avatar Engine — **initial** default (config; the real default is chosen by benchmarks) | Tencent Community (territorial + MAU limits) | Scaffolded |
+| **PSHuman** | Single image → **human** 3D mesh (textured, un-rigged) | Avatar Engine — **human-specific** provider | code **MIT** · weights **CC-BY-4.0** (SMPL-X separate) | Scaffolded |
+| **Hunyuan3D** | Image → 3D (general) | Avatar Engine — provider | Tencent Community (excl. EU/UK/KR · **1M MAU** cap) | Scaffolded |
 | **InstantMesh** | Image → 3D mesh | Avatar Engine — provider | Apache-2.0 (code) | Scaffolded |
-| **TRELLIS** | Image/text → 3D | Avatar Engine — provider | **MIT** ✅ (cleanest) | Scaffolded |
+| **TRELLIS** | Image → 3D | Avatar Engine — provider | **MIT** ✅ (cleanest) | Scaffolded |
 | **TripoSR** | Single image → 3D (fast) | Avatar Engine — provider | **MIT** ✅ | Scaffolded |
 | LivePortrait | Avatar animation (portrait) | Animation (roadmap) | MIT-family | Roadmap |
 | MuseTalk | Lip-sync animation | Animation (roadmap) | check per-repo | Roadmap |
 
-> Licensing note for evidence-based switching: BiRefNet/SCHP/RTMPose are commercially
-> clean. Among 3D generators, **TRELLIS and TripoSR are MIT** — the cleanest for
-> commercial launch; **Hunyuan3D** currently leads on quality but its license restricts
-> some territories and >100M MAU, and **InsightFace's pretrained weights are
-> non-commercial research**. → Hunyuan3D is the quality default; TRELLIS is the clean
-> switch if licensing bites at scale.
+> Licensing note for evidence-based switching: **AuraFace** (Apache-2.0) replaces
+> InsightFace for identity — commercially clean. BiRefNet/SCHP/RTMPose are clean.
+> For a *human* avatar, **PSHuman** is human-specific (MIT/CC-BY) but needs >40 GB VRAM;
+> among general generators **TRELLIS + TripoSR are MIT** (cleanest), while **Hunyuan3D**
+> is Tencent-licensed (excludes EU/UK/South Korea; separate license above **1M MAU**).
+> No single default is assumed — the real default is chosen from `BENCHMARK_RESULTS.md`.
 
 ---
 
 ## Perception models (Phase 1 foundation — feed every capability)
 
-### InsightFace
-- **Purpose:** face detection, alignment, and a 512-d **identity embedding** (the signal that keeps avatars/try-on looking like *the user*).
-- **Provider / version:** DeepInsight · `buffalo_l` (or `antelopev2`) *(confirm on Lightning AI)*.
-- **License:** code MIT; **pretrained models are non-commercial research** — flag for commercial launch.
-- **GPU:** ~2–4 GB *(confirm)*; runs CPU slowly.
-- **Input:** RGB photo. **Output:** face bbox + 5 landmarks + normalized 512-d embedding.
-- **Lightning notebook:** `lightning/phase1_perception.py`.
-- **Status:** Planned (new — the one perception model not yet scaffolded).
-- **Benchmark:** TBD (quality, identity preservation, runtime, GPU).
+### AuraFace — identity (preferred, commercial-clean)
+- **Purpose:** face detection, alignment, and a 512-d **identity embedding** (keeps avatars/try-on looking like *the user*).
+- **Provider / version:** fal · `fal/AuraFace-v1` (ResNet100 ArcFace, retrained on commercial/public data).
+- **API:** **InsightFace drop-in** — `snapshot_download("fal/AuraFace-v1", local_dir="models/auraface")` then `FaceAnalysis(name="auraface", root=".")`; embedding = `faces[0].normed_embedding` (512-d). `.prepare(ctx_id=0)` required.
+- **License:** **Apache-2.0** ✅ (recognition head commercial-clean). *Caveat:* bundled detection/landmark ONNX look like stock InsightFace — verify provenance for strict commercial use.
+- **GPU:** onnxruntime; **CPU-ok** (no torch). ~428 MB weights.
+- **Output:** bbox + landmarks + 512-d L2-normalized embedding. Accuracy slightly below InsightFace ArcFace (weaker on extreme pose).
+- **Lightning notebook:** `lightning/phase1_perception.py`. **Status:** Planned. **Benchmark:** TBD.
+
+### InsightFace — dev/prototype only
+- Same detect→align→embed pipeline (`buffalo_l`), but **pretrained weights are non-commercial** → **superseded by AuraFace** for anything shipping. Fine for local prototyping.
 
 ### BiRefNet
 - **Purpose:** background removal / clean subject matte (foundation for parsing, pose, and avatar input).
@@ -91,15 +95,25 @@ exists, mock/no real weights) · `Validating` (running on Lightning AI) · `Vali
 ## Avatar Engine providers (Phase 2 — CanonicalHuman → GLB)
 
 The **Avatar Engine** is provider-agnostic; the app never depends on any single model.
+No single default is assumed — the real default is chosen from `BENCHMARK_RESULTS.md`.
 
-### Hunyuan3D — initial default (config; real default decided by benchmarks)
-- **Purpose:** image → textured 3D mesh (GLB) for the avatar.
-- **Provider / version:** Tencent · Hunyuan3D-2 / 2.1 *(confirm latest on HF)*.
-- **License:** Tencent Community License — **territorial restrictions + >100M MAU condition**.
-- **GPU:** high, ~16–24 GB+ *(confirm)*.
-- **Input:** subject image (+ optional identity/pose conditioning). **Output:** GLB mesh (+ texture).
-- **Lightning notebook:** `lightning/phase2_avatar_hunyuan3d.py` (Phase 2).
-- **Status:** Scaffolded (`avatar_engine/providers/hunyuan3d.py`, graceful gating; awaiting Lightning validation). **Benchmark:** TBD (quality, identity preservation, runtime, GPU).
+### PSHuman — human-specific (the right model for a *person* avatar)
+- **Purpose:** single image → textured 3D **human** mesh (CVPR 2025, multiview diffusion + ECON remesh). Human-specific → far better for people than general image-to-3D (which produced a generic bust).
+- **Provider / version:** pengHTYX · weights `pengHTYX/PSHuman_Unclip_768_6views` (~3.95 GB).
+- **API:** **CLI, not a Python class** — `python inference.py --config configs/inference-768-6view.yaml pretrained_model_name_or_path=... with_smpl=false validation_dataset.root_dir=<rgba dir>`. Two-stage (multiview → ReMesh). Provider shells out + converts OBJ→GLB.
+- **License:** code **MIT**; weights **CC-BY-4.0** (commercial OK w/ attribution). ⚠️ runtime pulls in **SMPL-X** (separate/non-commercial license) — clear before commercial use.
+- **GPU:** **>40 GB VRAM** (A100/A6000; **won't run on 24 GB**), ~1 min/image. Free test: HF Space `fffiloni/PSHuman` (ZeroGPU).
+- **Input:** RGBA (bg removed), 768. **Output:** per-vertex-colored **OBJ** (un-rigged) → GLB.
+- **Status:** Scaffolded (`avatar_engine/providers/pshuman.py`, needs `PSHUMAN_REPO`). **Benchmark:** TBD.
+
+### Hunyuan3D — general image-to-3D
+- **Purpose:** image → 3D mesh (general; strong on objects, generic on human faces).
+- **Provider / version:** Tencent · `tencent/Hunyuan3D-2` (default, lighter) or `-2.1` (PBR). *Module path differs:* 2.0 `hy3dgen.shapegen`, 2.1 `hy3dshape`/`hy3dpaint`.
+- **License:** Tencent Community — commercial OK **excluding EU/UK/South Korea**; separate license required above **1M MAU**.
+- **GPU:** **~6 GB shape**, **~16 GB shape+texture** (2.0); 10/29 GB (2.1). Texture is a **separate** `Hunyuan3DPaintPipeline` (opt-in via `options["texture"]`).
+- **Input:** **RGBA**. **Output:** untextured `trimesh` → GLB (+ optional texture pass).
+- **Lightning notebook:** `lightning/phase2_avatar_hunyuan3d.py`.
+- **Status:** Scaffolded (`avatar_engine/providers/hunyuan3d.py`). **Benchmark:** TBD.
 
 ### InstantMesh — provider
 - **Purpose:** image → 3D mesh (multiview → mesh).
@@ -109,10 +123,11 @@ The **Avatar Engine** is provider-agnostic; the app never depends on any single 
 - **Status:** Scaffolded (`avatar_engine/providers/instantmesh.py`; repo-based, needs `INSTANTMESH_REPO`). **Benchmark:** TBD.
 
 ### TRELLIS — provider (cleanest license)
-- **Purpose:** image/text → 3D (mesh / Gaussian / radiance).
-- **Provider / version:** Microsoft · TRELLIS.
-- **License:** **MIT** ✅.
-- **GPU:** ~16 GB *(confirm)*. **Input:** image (or text). **Output:** 3D asset (GLB).
+- **Purpose:** image → 3D (Gaussian + mesh → textured GLB).
+- **Provider / version:** Microsoft · **`microsoft/TRELLIS-image-large`** (not `JeffreyXiang/*`).
+- **API:** `TrellisImageTo3DPipeline.from_pretrained(...).cuda()`; `.run(image, seed)` → dict `gaussian`/`radiance_field`/`mesh`; GLB via `postprocessing_utils.to_glb(gaussian[0], mesh[0], simplify=0.95, texture_size=1024)`. Set `SPCONV_ALGO=native` before import.
+- **License:** **MIT** ✅ (code + weights). Install via repo `setup.sh` (custom CUDA: flash-attn, spconv, diffoctreerast, kaolin, nvdiffrast).
+- **GPU:** ≥16 GB (verified on A100/A6000). **Input:** RGB. **Output:** textured GLB.
 - **Status:** Scaffolded (`avatar_engine/providers/trellis.py`). **Benchmark:** TBD.
 
 ### TripoSR — provider (fast, MIT)

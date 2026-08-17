@@ -7,10 +7,12 @@ from ..provider import AvatarProvider
 from .hunyuan3d import Hunyuan3DProvider
 from .instantmesh import InstantMeshProvider
 from .mock import MockAvatarProvider
+from .pshuman import PSHumanProvider
 from .trellis import TRELLISProvider
 from .triposr import TripoSRProvider
 
 __all__ = [
+    "PSHumanProvider",
     "Hunyuan3DProvider",
     "InstantMeshProvider",
     "TRELLISProvider",
@@ -21,9 +23,10 @@ __all__ = [
 
 
 def default_providers() -> list[AvatarProvider]:
-    """Every provider Persona ships. `mock` is always last + always available so the
-    engine can degrade gracefully off-GPU."""
+    """Every provider Persona ships. `pshuman` is the human-specific one; `mock` is
+    always last + always available so the engine can degrade gracefully off-GPU."""
     return [
+        PSHumanProvider(),
         Hunyuan3DProvider(),
         InstantMeshProvider(),
         TRELLISProvider(),

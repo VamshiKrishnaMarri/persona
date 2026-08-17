@@ -1,10 +1,12 @@
 """
-Hunyuan3D provider — image → textured 3D mesh (GLB). The default avatar provider.
+Hunyuan3D provider — image → 3D mesh (GLB). Tencent Hunyuan3D-2 / 2.1 via `hy3dgen`
+(2.0) or `hy3dshape`/`hy3dpaint` (2.1). License: **Tencent Hunyuan3D Community** —
+commercial use allowed BUT excludes the EU/UK/South Korea and requires a separate
+license above **1M MAU** (tracked in MODEL_REGISTRY.md).
 
-Tencent Hunyuan3D-2 via the `hy3dgen` package. Needs torch + a CUDA GPU + the
-weights; otherwise reports unavailable and the engine degrades. License: Tencent
-Community (territorial + MAU conditions) — tracked in MODEL_REGISTRY.md. Weight-backed
-runs are validated on Lightning AI (lightning/phase2_avatar_hunyuan3d.py).
+Shape generation ≈ 6 GB VRAM (2.0); the **texture** pass is a *separate* pipeline
+(`Hunyuan3DPaintPipeline`, needs custom CUDA rasterizer + ~16 GB total) and is
+opt-in via `options["texture"]`. API verified against the Hunyuan3D-2 minimal_demo.
 """
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ from ..provider import Availability, AvatarInput, AvatarProvider, ProviderError,
 from ._base import require_subject_image
 
 MODEL_ENV = "HUNYUAN3D_MODEL"
-DEFAULT_MODEL = "tencent/Hunyuan3D-2"
+DEFAULT_MODEL = "tencent/Hunyuan3D-2"  # 2.0 (lighter). Set to tencent/Hunyuan3D-2.1 for PBR.
 
 
 class Hunyuan3DProvider(AvatarProvider):
@@ -23,7 +25,11 @@ class Hunyuan3DProvider(AvatarProvider):
     model_version = DEFAULT_MODEL
 
     def __init__(self) -> None:
-        self._pipe = None
+        self._shape = None
+        self._paint = None
+
+    def _is_v21(self) -> bool:
+        return "2.1" in self.model_version
 
     def availability(self) -> Availability:
         ok, info = torch_device()
@@ -31,37 +37,53 @@ class Hunyuan3DProvider(AvatarProvider):
             return Availability(False, info)
         if info == "cpu":
             return Availability(False, "hunyuan3d needs a CUDA GPU")
-        try:
-            import hy3dgen  # noqa: F401
-        except Exception as exc:  # noqa: BLE001
-            return Availability(False, f"hy3dgen not installed ({type(exc).__name__})")
         self.model_version = os.environ.get(MODEL_ENV, DEFAULT_MODEL)
+        module = "hy3dshape" if self._is_v21() else "hy3dgen"
+        try:
+            __import__(module)
+        except Exception as exc:  # noqa: BLE001
+            return Availability(False, f"{module} not installed ({type(exc).__name__})")
         return Availability(True)
 
     def load(self) -> None:
-        if self._pipe is not None:
+        if self._shape is not None:
             return
-        from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
-
-        self._pipe = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(self.model_version)
+        if self._is_v21():
+            from hy3dshape.pipelines import Hunyuan3DDiTFlowMatchingPipeline
+        else:
+            from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
+        self._shape = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(self.model_version)
 
     def generate(self, avatar_input: AvatarInput, workdir: str) -> ProviderOutput:
         from PIL import Image
 
-        image = Image.open(require_subject_image(avatar_input)).convert("RGB")
+        image = Image.open(require_subject_image(avatar_input)).convert("RGBA")  # RGBA required
+        warnings: list[str] = []
         try:
-            mesh = self._pipe(image=image)[0]  # shape gen; texture gen is a later stage
+            mesh = self._shape(image=image)[0]  # returns a list of trimesh.Trimesh
+            textured = False
+            if avatar_input.options.get("texture") and not self._is_v21():
+                # Separate texture pipeline (2.0). Heavier (~16 GB) + custom CUDA rasterizer.
+                from hy3dgen.texgen import Hunyuan3DPaintPipeline
+
+                if self._paint is None:
+                    self._paint = Hunyuan3DPaintPipeline.from_pretrained(self.model_version)
+                mesh = self._paint(mesh, image=image)
+                textured = True
+            elif avatar_input.options.get("texture"):
+                warnings.append("texture requested but 2.1 paint pipeline not wired here; shape only")
         except Exception as exc:  # noqa: BLE001 — transient CUDA/OOM ⇒ ProviderError
             raise ProviderError(f"hunyuan3d inference failed: {exc}") from exc
 
         glb = os.path.join(workdir, "avatar.glb")
-        mesh.export(glb)
+        mesh.export(glb)  # trimesh → GLB
         thumb = render_thumbnail(glb, os.path.join(workdir, "thumb.png"))
-        warnings = [] if thumb else ["thumbnail unavailable (no offscreen renderer)"]
+        if not thumb:
+            warnings.append("thumbnail unavailable (no offscreen renderer)")
         return ProviderOutput(
             glb_path=glb,
             thumbnail_path=thumb,
             model_version=self.model_version,
             warnings=warnings,
-            metadata={"model": self.model_version},
+            metadata={"model": self.model_version, "textured": textured},
         )

@@ -21,6 +21,7 @@ from avatar_engine import (
     ProviderError,
     ProviderOutput,
     ProviderUnavailable,
+    PSHumanProvider,
     TRELLISProvider,
     TripoSRProvider,
     build_engine,
@@ -29,7 +30,7 @@ from avatar_engine.provider import AvatarProvider, Availability
 
 GLB_MAGIC = 0x46546C67
 
-REAL_PROVIDERS = [Hunyuan3DProvider, InstantMeshProvider, TRELLISProvider, TripoSRProvider]
+REAL_PROVIDERS = [PSHumanProvider, Hunyuan3DProvider, InstantMeshProvider, TRELLISProvider, TripoSRProvider]
 RESULT_FIELDS = {
     "glb_path", "preview_path", "thumbnail_path", "provider_name", "model_version",
     "generation_time_s", "gpu_memory_gb", "warnings", "metadata",
@@ -69,7 +70,7 @@ def test_real_providers_report_unavailable_without_gpu():
 # --- engine registry + selection --------------------------------------------
 def test_engine_lists_all_providers_and_default():
     e = engine()
-    assert set(e.list_providers()) == {"hunyuan3d", "instantmesh", "trellis", "triposr", "mock"}
+    assert set(e.list_providers()) == {"pshuman", "hunyuan3d", "instantmesh", "trellis", "triposr", "mock"}
     assert e.default_provider == "mock"
 
 

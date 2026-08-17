@@ -1,7 +1,10 @@
 """
-TRELLIS provider — image → 3D (GLB). Microsoft TRELLIS. License: MIT (the cleanest
-of the generators for commercial use — the natural switch if Hunyuan3D's license
-bites at scale). Needs torch + CUDA + weights; otherwise reports unavailable.
+TRELLIS provider — image → 3D (GLB). Microsoft TRELLIS. License: **MIT** (code +
+`microsoft/TRELLIS-image-large` weights) — the cleanest generator for commercial use.
+Needs torch + CUDA (≥16 GB) + the TRELLIS repo installed via its `setup.sh` (custom
+CUDA: flash-attn, spconv, diffoctreerast, kaolin, nvdiffrast); otherwise unavailable.
+
+API verified against github.com/microsoft/TRELLIS example.py.
 """
 from __future__ import annotations
 
@@ -11,8 +14,11 @@ from .._gpu import render_thumbnail, torch_device
 from ..provider import Availability, AvatarInput, AvatarProvider, ProviderError, ProviderOutput
 from ._base import require_subject_image
 
+# TRELLIS reads these at import time (example.py sets them before `import trellis`).
+os.environ.setdefault("SPCONV_ALGO", "native")  # skip the spconv autotune at startup
+
 MODEL_ENV = "TRELLIS_MODEL"
-DEFAULT_MODEL = "JeffreyXiang/TRELLIS-image-large"
+DEFAULT_MODEL = "microsoft/TRELLIS-image-large"  # official repo (not JeffreyXiang/*)
 
 
 class TRELLISProvider(AvatarProvider):
@@ -27,7 +33,7 @@ class TRELLISProvider(AvatarProvider):
         if not ok:
             return Availability(False, info)
         if info == "cpu":
-            return Availability(False, "trellis needs a CUDA GPU")
+            return Availability(False, "trellis needs a CUDA GPU (≥16 GB)")
         try:
             import trellis  # noqa: F401
         except Exception as exc:  # noqa: BLE001
@@ -47,11 +53,18 @@ class TRELLISProvider(AvatarProvider):
         from PIL import Image
         from trellis.utils import postprocessing_utils
 
+        # TRELLIS does its own subject preprocessing; feed a plain RGB image.
         image = Image.open(require_subject_image(avatar_input)).convert("RGB")
+        seed = int(avatar_input.options.get("seed", 1))
         try:
-            outputs = self._pipe.run(image)
-            glb_mesh = postprocessing_utils.to_glb(outputs["gaussian"][0], outputs["mesh"][0])
-        except Exception as exc:  # noqa: BLE001
+            outputs = self._pipe.run(image, seed=seed)  # dict: gaussian / radiance_field / mesh
+            glb_mesh = postprocessing_utils.to_glb(
+                outputs["gaussian"][0],  # appearance (baked into texture)
+                outputs["mesh"][0],  # geometry
+                simplify=0.95,
+                texture_size=1024,
+            )
+        except Exception as exc:  # noqa: BLE001 — transient CUDA/OOM ⇒ ProviderError
             raise ProviderError(f"trellis inference failed: {exc}") from exc
 
         glb = os.path.join(workdir, "avatar.glb")
@@ -63,5 +76,5 @@ class TRELLISProvider(AvatarProvider):
             thumbnail_path=thumb,
             model_version=self.model_version,
             warnings=warnings,
-            metadata={"model": self.model_version},
+            metadata={"model": self.model_version, "seed": seed},
         )

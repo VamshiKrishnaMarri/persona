@@ -80,18 +80,23 @@ def bench(name: str):
     return _B()
 
 # %%
-# --- InsightFace: face bbox + 5 landmarks + 512-d identity embedding ------------------
+# --- AuraFace: face bbox + landmarks + 512-d identity embedding (commercial-clean) ----
+# AuraFace (Apache-2.0) is an InsightFace drop-in — commercial-OK, unlike buffalo_l's
+# non-commercial weights. Same FaceAnalysis API, just a downloaded model pack.
 identity = None
-with bench("insightface"):
+with bench("auraface"):
+    from huggingface_hub import snapshot_download
     from insightface.app import FaceAnalysis
 
-    fa = FaceAnalysis(name="buffalo_l", providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
+    snapshot_download("fal/AuraFace-v1", local_dir="models/auraface")
+    fa = FaceAnalysis(name="auraface", root=".",
+                      providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
     fa.prepare(ctx_id=0 if DEVICE == "cuda" else -1, det_size=(640, 640))
-    faces = fa.get(rgb[:, :, ::-1])  # InsightFace expects BGR
+    faces = fa.get(rgb[:, :, ::-1])  # FaceAnalysis expects BGR
     if faces:
         f = max(faces, key=lambda x: (x.bbox[2] - x.bbox[0]) * (x.bbox[3] - x.bbox[1]))
         identity = {
-            "provider": "insightface/buffalo_l",
+            "provider": "auraface/AuraFace-v1",
             "embedding": f.normed_embedding.astype(float).tolist(),  # 512-d, additive block
             "bbox": [float(v) for v in f.bbox],
             "detScore": float(f.det_score),
@@ -208,7 +213,7 @@ canonical_human = {
     "confidence": round(min(mean_score, identity["detScore"] if identity else mean_score), 3),
     "metadata": {
         "pipelineVersion": "perception@phase1-lightning",
-        "perceptionProvider": "insightface+birefnet+schp+rtmpose",
+        "perceptionProvider": "auraface+birefnet+schp+rtmpose",
         "bodyModelProvider": None,  # set in Phase 2 by the Avatar Engine
     },
     # ADR-011 additive extension — does NOT alter the existing contract:
