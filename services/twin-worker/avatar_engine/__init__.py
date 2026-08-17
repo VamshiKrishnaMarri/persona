@@ -27,6 +27,7 @@ from .provider import (
     ProviderUnavailable,
 )
 from .providers import (
+    AvatarSdkProvider,
     Hunyuan3DProvider,
     InstantMeshProvider,
     MockAvatarProvider,
@@ -47,6 +48,7 @@ __all__ = [
     "ProviderError",
     "ProviderUnavailable",
     "default_providers",
+    "AvatarSdkProvider",
     "PSHumanProvider",
     "Hunyuan3DProvider",
     "InstantMeshProvider",

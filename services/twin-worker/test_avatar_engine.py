@@ -15,6 +15,7 @@ from avatar_engine import (
     AvatarEngine,
     AvatarInput,
     AvatarResult,
+    AvatarSdkProvider,
     Hunyuan3DProvider,
     InstantMeshProvider,
     MockAvatarProvider,
@@ -30,7 +31,7 @@ from avatar_engine.provider import AvatarProvider, Availability
 
 GLB_MAGIC = 0x46546C67
 
-REAL_PROVIDERS = [PSHumanProvider, Hunyuan3DProvider, InstantMeshProvider, TRELLISProvider, TripoSRProvider]
+REAL_PROVIDERS = [AvatarSdkProvider, PSHumanProvider, Hunyuan3DProvider, InstantMeshProvider, TRELLISProvider, TripoSRProvider]
 RESULT_FIELDS = {
     "glb_path", "preview_path", "thumbnail_path", "provider_name", "model_version",
     "generation_time_s", "gpu_memory_gb", "warnings", "metadata",
@@ -70,7 +71,7 @@ def test_real_providers_report_unavailable_without_gpu():
 # --- engine registry + selection --------------------------------------------
 def test_engine_lists_all_providers_and_default():
     e = engine()
-    assert set(e.list_providers()) == {"pshuman", "hunyuan3d", "instantmesh", "trellis", "triposr", "mock"}
+    assert set(e.list_providers()) == {"avatarsdk", "pshuman", "hunyuan3d", "instantmesh", "trellis", "triposr", "mock"}
     assert e.default_provider == "mock"
 
 
@@ -90,8 +91,8 @@ def test_select_unknown_provider_raises():
 
 
 # --- config-driven default ---------------------------------------------------
-def test_build_engine_default_is_hunyuan3d():
-    assert build_engine().default_provider == "hunyuan3d"
+def test_build_engine_default_is_avatarsdk():
+    assert build_engine().default_provider == "avatarsdk"
 
 
 def test_build_engine_default_is_config_driven(monkeypatch):

@@ -7,6 +7,10 @@ torch>=2.2
 torchvision>=0.17
 pillow>=10.0
 
+# avatar (DEFAULT) → Avatar SDK / MetaPerson (hosted; any selfie → full-body rigged GLB).
+# No GPU — just HTTP. Set AVATARSDK_CLIENT_ID + AVATARSDK_CLIENT_SECRET.
+requests>=2.28
+
 # identity → AuraFace (fal/AuraFace-v1, Apache-2.0, InsightFace drop-in; commercial-clean).
 # snapshot_download the pack, then FaceAnalysis(name="auraface"). onnxruntime + CPU-ok.
 insightface>=0.7

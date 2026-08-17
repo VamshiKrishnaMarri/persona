@@ -32,7 +32,8 @@ exists, mock/no real weights) · `Validating` (running on Lightning AI) · `Vali
 | **BiRefNet** | Background removal / subject matting | Perception | **MIT** ✅ | Scaffolded |
 | **SCHP** | Human parsing / clothing segmentation | Perception | **MIT** ✅ | Scaffolded |
 | **RTMPose** | Body landmarks / pose | Perception | **Apache-2.0** ✅ | Scaffolded |
-| **PSHuman** | Single image → **human** 3D mesh (textured, un-rigged) | Avatar Engine — **human-specific** provider | code **MIT** · weights **CC-BY-4.0** (SMPL-X separate) | Scaffolded |
+| **Avatar SDK / MetaPerson** | Any selfie → **full-body rigged dressable** GLB (hosted) | Avatar Engine — **default** (the product requirement) | Commercial SaaS (1st avatar free, then per-avatar credits) | Scaffolded |
+| **PSHuman** | Single image → **human** 3D mesh (bust, un-rigged) | Avatar Engine — OSS human-specific | code **MIT** · weights **CC-BY-4.0** (SMPL-X separate) | Scaffolded |
 | **Hunyuan3D** | Image → 3D (general) | Avatar Engine — provider | Tencent Community (excl. EU/UK/KR · **1M MAU** cap) | Scaffolded |
 | **InstantMesh** | Image → 3D mesh | Avatar Engine — provider | Apache-2.0 (code) | Scaffolded |
 | **TRELLIS** | Image → 3D | Avatar Engine — provider | **MIT** ✅ (cleanest) | Scaffolded |
@@ -95,9 +96,23 @@ exists, mock/no real weights) · `Validating` (running on Lightning AI) · `Vali
 ## Avatar Engine providers (Phase 2 — CanonicalHuman → GLB)
 
 The **Avatar Engine** is provider-agnostic; the app never depends on any single model.
-No single default is assumed — the real default is chosen from `BENCHMARK_RESULTS.md`.
 
-### PSHuman — human-specific (the right model for a *person* avatar)
+> **Key finding (user-validated):** OSS reconstruction models (PSHuman/Hunyuan3D/TRELLIS/
+> TripoSR) rebuild only *what's in the photo* — a selfie → a **bust**, not a full body, and
+> likeness is weak. Persona's requirement is *any selfie → complete full-body avatar*, which
+> is a **generation** task. Only a hosted SaaS (Avatar SDK / Avaturn) does that. → `avatarsdk`
+> is the **default**; the OSS providers remain for object/experimental 3D and degrade to mock.
+
+### Avatar SDK / MetaPerson — default (any selfie → full-body rigged avatar)
+- **Purpose:** hosted generation — one selfie → **complete, rigged, dressable full-body** GLB. The only thing that meets the product requirement (no GPU on our side).
+- **Provider / version:** avatarsdk.com · Cloud API, pipeline `metaperson_2.0` (full-body realistic; subtype male/female).
+- **API (verified):** OAuth2 client_credentials `POST /o/token/` → `POST /players/` → `POST /avatars/` (multipart photo + params) → poll `GET /avatars/{code}/` → `GET /avatars/{code}/exports/` → download GLB (ZIP) `.../files/avatar/file/`. Rigged + blendshapes + outfit.
+- **License / cost:** commercial SaaS — **first avatar free, then per-avatar credits (no subscription)**; Pro ~$800/mo for volume. Ships the generated GLBs in-product under their commercial terms.
+- **Setup:** `AVATARSDK_CLIENT_ID` + `AVATARSDK_CLIENT_SECRET` (dashboard: accounts.avatarsdk.com). Needs `requests`. No GPU.
+- **Status:** Scaffolded (`avatar_engine/providers/avatarsdk.py`, full flow doc-grounded; gates to mock without creds). **Benchmark:** TBD (likeness, full-body quality, runtime, cost).
+- **Alternative:** **Avaturn** (avaturn.me) — same category (selfie → full-body rigged GLB), Pro $800/mo.
+
+### PSHuman — OSS human-specific (bust, not full body)
 - **Purpose:** single image → textured 3D **human** mesh (CVPR 2025, multiview diffusion + ECON remesh). Human-specific → far better for people than general image-to-3D (which produced a generic bust).
 - **Provider / version:** pengHTYX · weights `pengHTYX/PSHuman_Unclip_768_6views` (~3.95 GB).
 - **API:** **CLI, not a Python class** — `python inference.py --config configs/inference-768-6view.yaml pretrained_model_name_or_path=... with_smpl=false validation_dataset.root_dir=<rgba dir>`. Two-stage (multiview → ReMesh). Provider shells out + converts OBJ→GLB.
